@@ -4,28 +4,25 @@
 <h1 align="center">Cheghad</h1>
 
 <p align="center">
-
-[![GitHub Release](https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/issues)
-[![GitHub License](https://img.shields.io/github/license/mmdparsa-dev/Cheghad?style=flat-square)](https://github.com/mmdparsa-dev/Cheghad/blob/main/LICENSE)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/commits/main)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Material 3](https://img.shields.io/badge/Material%203-Expressive-757575?style=flat-square&logo=materialdesign&logoColor=white)](https://m3.material.io/)
-[![Room](https://img.shields.io/badge/Room3-Database-6DB33F?style=flat-square)](https://developer.android.com/training/data-storage/room)
-[![Retrofit](https://img.shields.io/badge/Retrofit-Networking-48B983?style=flat-square)](https://square.github.io/retrofit/)
-
+  <a href="https://github.com/mmdparsa-dev/Cheghad/releases">
+    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=for-the-badge&logo=github&color=181717" />
+  </a>
+  <a href="https://github.com/mmdparsa-dev/Cheghad/blob/main/LICENSE">
+    <img alt="GitHub License" src="https://img.shields.io/github/license/mmdparsa-dev/Cheghad?style=for-the-badge&color=30363D" />
+  </a>
+  <a href="https://kotlinlang.org/">
+    <img alt="100% Kotlin" src="https://img.shields.io/badge/100%25-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" />
+  </a>
+  <a href="https://developer.android.com/jetpack/compose">
+    <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" />
+  </a>
+  <a href="https://m3.material.io/">
+    <img alt="Material 3" src="https://img.shields.io/badge/Material%203-Expressive-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white" />
+  </a>
 </p>
 
 <p align="center">
   <b>A simple, lightweight open-source Android app for checking currency and coin prices.</b>
-</p>
-
-<p align="center">
-  <a href="README.fa.md">فارسی</a>
-  •
-  <a href="#what-is-cheghad">English</a>
 </p>
 
 ---
