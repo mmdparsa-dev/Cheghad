@@ -1,0 +1,21 @@
+About Cheghad
+
+Cheghad is a lightweight, open-source app for checking live currency and coin prices.
+
+Cheghad is built with Material 3 Expressive, focusing on speed, simplicity, a smooth user experience, and quick access to information.
+
+
+
+Features
+
+Modern UI: Built with Material 3 Expressive, featuring light and dark themes, technical charts, and layouts that adapt to different screen sizes.
+
+Offline Support: Locally stored data using Room Database, giving you quick access to saved information even without an internet connection.
+
+Smart Sync: Fetching new data from APIs, updating information with Retrofit, and handling background operations with Kotlin Coroutines.
+
+Alerts & Reminders: Set up price alerts and get reminders to keep track of prices and the information that matters to you.
+
+Lightweight & Fast: Focused on performance, efficient resource usage, and a smooth experience with Jetpack Compose.
+
+Open Source: Public source code with the freedom to explore, contribute, and help improve the projec

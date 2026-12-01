@@ -1,0 +1,2 @@
+
+Cheghad is a lightweight, open-source app that lets you check the latest currency and coin prices.
