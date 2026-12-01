@@ -1,206 +1,99 @@
 <p align="center">
   <img width="200" alt="LogoCheghad" src="https://github.com/user-attachments/assets/7488ac10-8447-4dc9-bd53-6630f9c6d9ad" />
 </p>
-<h1 align="center">Cheghad (چقد) 🪙</h1>
+<h1 align="center">Cheghad</h1>
 
 <p align="center">
 
-[![GitHub Release](https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=flat-square\&logo=github)](https://github.com/mmdparsa-dev/Cheghad/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/mmdparsa-dev/Cheghad?style=flat-square\&logo=github)](https://github.com/mmdparsa-dev/Cheghad/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/mmdparsa-dev/Cheghad?style=flat-square\&logo=github)](https://github.com/mmdparsa-dev/Cheghad/issues)
+[![GitHub Release](https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/issues)
 [![GitHub License](https://img.shields.io/github/license/mmdparsa-dev/Cheghad?style=flat-square)](https://github.com/mmdparsa-dev/Cheghad/blob/main/LICENSE)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/mmdparsa-dev/Cheghad?style=flat-square\&logo=github)](https://github.com/mmdparsa-dev/Cheghad/commits/main)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?style=flat-square\&logo=kotlin\&logoColor=white)](https://kotlinlang.org/)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=flat-square\&logo=jetpackcompose\&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Material 3](https://img.shields.io/badge/Material%203-Expressive-757575?style=flat-square\&logo=materialdesign\&logoColor=white)](https://m3.material.io/)
+[![GitHub Last Commit](https://img.shields.io/github/last-commit/mmdparsa-dev/Cheghad?style=flat-square&logo=github)](https://github.com/mmdparsa-dev/Cheghad/commits/main)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![Material 3](https://img.shields.io/badge/Material%203-Expressive-757575?style=flat-square&logo=materialdesign&logoColor=white)](https://m3.material.io/)
 [![Room](https://img.shields.io/badge/Room3-Database-6DB33F?style=flat-square)](https://developer.android.com/training/data-storage/room)
 [![Retrofit](https://img.shields.io/badge/Retrofit-Networking-48B983?style=flat-square)](https://square.github.io/retrofit/)
 
 </p>
 
 <p align="center">
-  <b>چقد یه اپلیکیشن سبک و متن‌باز برای دیدن لحظه‌ای قیمت ارز و سکه‌ست.</b>
+  <b>A simple, lightweight open-source Android app for checking currency and coin prices.</b>
 </p>
 
 <p align="center">
-  <a href="#فارسی">🇮🇷 فارسی</a>
+  <a href="README.fa.md">فارسی</a>
   •
-  <a href="#english">🇬🇧 English</a>
+  <a href="#what-is-cheghad">English</a>
 </p>
 
 ---
 
-## فارسی
+### What is Cheghad?
 
-### 📱 درباره چقد
+Cheghad is a simple, lightweight Android app for checking currency and coin prices.
 
-چقد یه اپلیکیشن سبک و متن‌باز برای دیدن لحظه‌ای قیمت ارز و سکه هست.
-
-چقد با استفاده از جدیدترین رویکردهای توسعه اندروید و رابط کاربری **Material 3 Expressive** ساخته شده و تمرکز آن روی **سرعت، سادگی، تجربه کاربری روان و دسترسی سریع به اطلاعات** است.
-
-این پروژه با **Kotlin** و **Jetpack Compose** توسعه داده شده و از معماری Offline-First برای ارائه تجربه‌ای سریع و قابل‌اعتماد استفاده می‌کند.
+It is built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive** for a clear, smooth experience. Recent prices are saved locally so you can still view them when you are offline.
 
 ---
 
-### ✨ ویژگی‌ها
+### What’s inside
 
-- 🎨 **رابط کاربری مدرن**
+- **UI & Look**
+  - Material 3 Expressive components
+  - Light and dark themes
+  - Price charts to track movement
+  - Adapts across screen sizes
 
-  * طراحی شده با Material 3 Expressive
-  * پشتیبانی از حالت روشن و تاریک
-  * نمودار تکنیکال
-  * طراحی سازگار با اندازه‌های مختلف صفحه‌نمایش
+- **Offline support**
+  - Local caching with Room3
+  - View saved rates without an active connection
 
-- ⚡ **کار کردن به صورت آفلاین**
+- **Live updates**
+  - Fetches prices via Retrofit
+  - Background work handled with Kotlin Coroutines
 
-  * ذخیره اطلاعات به‌صورت محلی
-  * استفاده از Room Database
-  * دسترسی سریع به اطلاعات ذخیره‌شده حتی بدون اینترنت
+- **Alerts & reminders**
+  - Set price alerts for items you watch
+  - Reminders to check rates when needed
 
-- 🔄 **همگام‌سازی هوشمند**
-
-  * دریافت اطلاعات جدید از API
-  * بروزرسانی داده‌ها با Retrofit
-  * استفاده از Kotlin Coroutines برای عملیات غیرهمزمان
-
-- 🔔 **هشدارها و یادآورها**
-
-  * امکان تعریف هشدارهای مالی
-  * یادآوری برای پیگیری قیمت‌ها و اطلاعات موردنظر
-
-- 🚀 **سبک و سریع**
-
-  * تمرکز روی عملکرد و مصرف بهینه منابع
-  * رابط کاربری روان با Jetpack Compose
-
-- 🔓 **اوپن سورس**
-
-  * کد منبع عمومی
-  * توسعه و مشارکت آزاد در پروژه
+- **Lightweight & open source**
+  - Built around a clean Jetpack Compose UI
+  - Open source—fork it, file issues, or send improvements
 
 ---
 
-### 🛠️ تکنولوژی‌ها
+### Tech Stack
 
-| تکنولوژی                  | کاربرد                  |
-| ------------------------- | ----------------------- |
-| **Kotlin**                | زبان اصلی توسعه         |
-| **Jetpack Compose**       | رابط کاربری             |
-| **Material 3 Expressive** | طراحی و کامپوننت‌های UI |
-| **Room**                  | ذخیره‌سازی محلی         |
-| **Retrofit**              | ارتباط با API           |
-| **Kotlin Coroutines**     | عملیات asynchronous     |
-| **Gradle**                | سیستم Build             |
-
----
-
-### 📥 نصب
-
-برای دریافت آخرین نسخه، به بخش **Releases** مخزن مراجعه کنید:
-
-👉 [دانلود آخرین نسخه](https://github.com/mmdparsa-dev/Cheghad/releases)
+| Tool | What it does here |
+| --- | --- |
+| **Kotlin** | Main language |
+| **Jetpack Compose** | UI layer |
+| **Material 3 Expressive** | Styling and UI components |
+| **Room3** | Local database |
+| **Retrofit** | Network requests |
+| **Kotlin Coroutines** | Async tasks |
+| **Gradle** | Project build |
 
 ---
 
-### 💻 اجرای پروژه در Android Studio
+### Installation
 
-ابتدا مخزن را Clone کنید:
+Grab the latest build from the **Releases** page:
 
-```bash
-git clone https://github.com/mmdparsa-dev/Cheghad.git
-```
+[Download the latest release](https://github.com/mmdparsa-dev/Cheghad/releases)
 
-سپس:
+or
 
-1. پروژه را در **Android Studio** باز کنید.
-2. اجازه دهید Gradle تمام Dependencyها را Sync کند.
-3. یک Emulator یا دستگاه Android متصل کنید.
-4. پروژه را Build و اجرا کنید.
+[<img width="250" alt="Get it on Cafe Bazaar" src="https://github.com/user-attachments/assets/d17d0a28-7d23-46b7-b0d5-212662580a03" />](https://cafebazaar.ir/app/com.mmdparsadev.cheghad)
+
 
 ---
 
-### 🤝 مشارکت در پروژه
+### Running in Android Studio
 
-CONTRIBUTING.md رو نگاه کن.
-
----
-
-## English
-
-### 📱 About Cheghad
-
-Cheghad is a lightweight, open-source app that lets you check the latest currency and coin prices.
-
-Built with modern Android development practices and **Material 3 Expressive**, Cheghad focuses on **speed, simplicity, performance, and a smooth user experience**.
-
-The application is developed using **Kotlin** and **Jetpack Compose**, with an Offline-First approach for fast and reliable access to locally stored data.
-
----
-
-### ✨ Features
-
-* 🎨 **Modern UI**
-
-  * Built with Material 3 Expressive
-  * Light and Dark theme support
-  * Technical Chart
-  * Responsive design
-
-* ⚡ **Offline-First**
-
-  * Local data persistence
-  * Powered by Room Database
-  * Fast access to cached data without an internet connection
-
-* 🔄 **Smart Synchronization**
-
-  * Fetches the latest data from APIs
-  * Network communication powered by Retrofit
-  * Asynchronous operations with Kotlin Coroutines
-
-* 🔔 **Alerts & Reminders**
-
-  * Custom financial alerts
-  * Reminders for tracking prices and financial information
-
-* 🚀 **Fast & Lightweight**
-
-  * Performance-focused architecture
-  * Smooth Jetpack Compose UI
-  * Optimized resource usage
-
-* 🔓 **Open Source**
-
-  * Public source code
-  * Open to contributions and improvements
-
----
-
-### 🛠️ Tech Stack
-
-| Technology                | Purpose                      |
-| ------------------------- | ---------------------------- |
-| **Kotlin**                | Primary programming language |
-| **Jetpack Compose**       | UI development               |
-| **Material 3 Expressive** | UI design system             |
-| **Room**                  | Local database               |
-| **Retrofit**              | API networking               |
-| **Kotlin Coroutines**     | Asynchronous operations      |
-| **Gradle**                | Build system                 |
-
----
-
-### 📥 Installation
-
-Download the latest version from the GitHub Releases page:
-
-👉 [Download the latest release](https://github.com/mmdparsa-dev/Cheghad/releases)
-
----
-
-### 💻 Running in Android Studio
-
-Clone the repository:
+Clone the repo:
 
 ```bash
 git clone https://github.com/mmdparsa-dev/Cheghad.git
@@ -208,20 +101,20 @@ git clone https://github.com/mmdparsa-dev/Cheghad.git
 
 Then:
 
-1. Open the project in **Android Studio**.
-2. Allow Gradle to sync all required dependencies.
-3. Connect an Android device or start an emulator.
-4. Build and run the application.
+1. Open the folder in **Android Studio**.
+2. Let Gradle finish syncing dependencies.
+3. Connect a device or start an emulator.
+4. Hit Run.
 
 ---
 
-### 🤝 Contributing
+### Contributing
 
-Check The CONTRIBUTING.md
+Check out [CONTRIBUTING.md](CONTRIBUTING.md) before jumping in.
 
 ---
 
-## 🖼️ Preview
+## Preview
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/5b081f54-55c8-4271-b2e3-6b3442b388f7" width="250" alt="ScreenShot 1" />
@@ -241,21 +134,9 @@ Check The CONTRIBUTING.md
   <img src="https://github.com/user-attachments/assets/582ec5f5-c915-4cab-ad7b-5217a2ef7443" width="250" alt="ScreenShot 9" />
 </p>
 
-
 ---
 
-## 📄 License
+## License
 
-Cheghad is distributed under the **MIT License**.
-
-See the [LICENSE](https://github.com/mmdparsa-dev/Cheghad/blob/main/LICENSE) file for more information.
-
----
-
-<p align="center">
-  Developed with ❤️ by <b>mmdparsa</b>
-</p>
-
-<p align="center">
-  ⭐ If you like Cheghad, consider giving the repository a star!
-</p>
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+And Distributed under the **WTFPL License**. See [LICENSE-WTFPL](LICENCE-WTFPL) for details.
