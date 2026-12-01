@@ -22,6 +22,12 @@
 </p>
 
 <p align="center">
+  <a href="README.fa.md">فارسی</a>
+  •
+  <a href="#what-is-cheghad">English</a>
+</p>
+
+<p align="center">
   <b>A simple, lightweight open-source Android app for checking currency and coin prices.</b>
 </p>
 
