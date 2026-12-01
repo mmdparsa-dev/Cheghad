@@ -34,7 +34,7 @@
 
 ### 📱 درباره چقد
 
-**چقد (Cheghad)** یک اپلیکیشن مدرن، سبک و اوپن‌سورس برای مشاهده و بررسی نرخ لحظه‌ای ارزها و اطلاعات مالی است.
+چقد یه اپلیکیشن سبک و متن‌باز برای دیدن لحظه‌ای قیمت ارز و سکه هست.
 
 چقد با استفاده از جدیدترین رویکردهای توسعه اندروید و رابط کاربری **Material 3 Expressive** ساخته شده و تمرکز آن روی **سرعت، سادگی، تجربه کاربری روان و دسترسی سریع به اطلاعات** است.
 
@@ -129,7 +129,7 @@ CONTRIBUTING.md رو نگاه کن.
 
 ### 📱 About Cheghad
 
-**Cheghad** is a modern, lightweight, and open-source Android application for monitoring real-time currency exchange rates and financial information.
+Cheghad is a lightweight, open-source app that lets you check the latest currency and coin prices.
 
 Built with modern Android development practices and **Material 3 Expressive**, Cheghad focuses on **speed, simplicity, performance, and a smooth user experience**.
 
