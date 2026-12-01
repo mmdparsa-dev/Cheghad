@@ -224,16 +224,23 @@ Check The CONTRIBUTING.md
 ## 🖼️ Preview
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/eba3534c-5d2b-4134-a5fd-dacd782fd82f" width="250" alt="ScreenShot 1" />
-  <img src="https://github.com/user-attachments/assets/f8d34a99-cdf9-4c68-a6e3-95af6c59a8c5" width="250" alt="ScreenShot 2" />
-  <img src="https://github.com/user-attachments/assets/2534fce9-1236-4f5d-b87d-b60451a16988" width="250" alt="ScreenShot 3" />
+  <img src="https://github.com/user-attachments/assets/5b081f54-55c8-4271-b2e3-6b3442b388f7" width="250" alt="ScreenShot 1" />
+  <img src="https://github.com/user-attachments/assets/23b47e9d-c5a1-4503-b397-c1cce637ff0e" width="250" alt="ScreenShot 2" />
+  <img src="https://github.com/user-attachments/assets/1ea6d60a-a169-488f-8df2-c9498fb86b27" width="250" alt="ScreenShot 3" />
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/6bda6a3b-1416-43e4-86e5-ad86738197f1" width="250" alt="ScreenShot 4" />
-  <img src="https://github.com/user-attachments/assets/6710a482-4759-40de-a298-d2dc43227b7c" width="250" alt="ScreenShot 5" />
-  <img src="https://github.com/user-attachments/assets/1688611c-aee2-42c7-8d23-fcf5ed8ba0b1" width="250" alt="ScreenShot 6" />
+  <img src="https://github.com/user-attachments/assets/4bbcb40b-46fa-4318-8a91-e6e988a35518" width="250" alt="ScreenShot 4" />
+  <img src="https://github.com/user-attachments/assets/0e8cf18b-58a2-45fe-b324-09598167ad68" width="250" alt="ScreenShot 5" />
+  <img src="https://github.com/user-attachments/assets/caed6954-9160-4708-b092-8218d9a07c2b" width="250" alt="ScreenShot 6" />
 </p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/23f11004-e124-4bb5-bff6-7097fcad23e3" width="250" alt="ScreenShot 7" />
+  <img src="https://github.com/user-attachments/assets/5976a702-2df4-42d7-9e94-d4eae88a9cb2" width="250" alt="ScreenShot 8" />
+  <img src="https://github.com/user-attachments/assets/582ec5f5-c915-4cab-ad7b-5217a2ef7443" width="250" alt="ScreenShot 9" />
+</p>
+
 
 ---
 
