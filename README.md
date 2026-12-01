@@ -89,7 +89,7 @@ Grab the latest build from the **Releases** page:
 
 or
 
-[<img width="250" alt="Get it on Cafe Bazaar" src="https://github.com/user-attachments/assets/d17d0a28-7d23-46b7-b0d5-212662580a03" />](https://cafebazaar.ir/app/com.mmdparsadev.cheghad)
+[<img width="250" alt="Get it on Cafe Bazaar" src="https://github.com/user-attachments/assets/d17d0a28-7d23-46b7-b0d5-212662580a03" />](https://cafebazaar.ir/app/com.mmdparsadev.cheghad?l=en)
 
 
 ---
