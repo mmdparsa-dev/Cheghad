@@ -64,6 +64,11 @@ It is built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive** 
 - **Lightweight & open source**
   - Built around a clean Jetpack Compose UI
   - Open source—fork it, file issues, or send improvements
+    
+- **Android TV & Large Screens**
+  - Dedicated TV-friendly layout
+  - Full D-pad / remote control navigation
+  - Adapts across phones, tablets, and TVs    
 
 ---
 
