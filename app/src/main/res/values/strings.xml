@@ -8,12 +8,12 @@
     <string name="price_direction_unchanged">Unchanged</string>
     <string name="status_updated_just_now">Updated just now</string>
     <string name="status_offline_mode">Offline Mode</string>
-    <string name="status_loading">Loading...</string>
+    <string name="status_loading">Loading…</string>
     <string name="button_retry">Retry</string>
     <string name="button_refresh">Refresh</string>
     <string name="format_price">%,.2f</string>
     <string name="format_percentage">%+.2f%%</string>
-    <string name="status_updating">Updating...</string>
+    <string name="status_updating">Updating…</string>
     <string name="status_last_updated">Last updated: %s</string>
     <string name="error_network">Update failed, check your internet connection.</string>
     <string name="error_server">Update failed, check your internet connection.</string>
@@ -36,7 +36,7 @@
     <string name="nav_calculator">Calculator</string>
     <string name="news_title">Latest Market &amp; Economic News</string>
     <string name="news_subtitle">Live news from Iranian news agencies</string>
-    <string name="news_search_placeholder">Search news...</string>
+    <string name="news_search_placeholder">Search news…</string>
     <string name="news_category_all">All</string>
     <string name="news_category_economic">Economic</string>
     <string name="news_category_currency">Currency &amp; Gold</string>
@@ -74,7 +74,7 @@
     <string name="system_default">System Default</string>
     <string name="light_mode">Light Mode</string>
     <string name="dark_mode">Dark Mode</string>
-    <string name="coming_soon">Coming soon...</string>
+    <string name="coming_soon">Coming soon…</string>
     <string name="selected_items_title">Home Items</string>
     <string name="available_items_title">Available Markets</string>
     <string name="reorder_help">Touch and drag the reorder icon to change card positions on the main page.</string>
@@ -161,10 +161,10 @@
     <string name="settings_lockscreen_widgets_theme_label">Widget appearance theme:</string>
     <string name="widget_theme_app_color">App Color</string>
     <string name="settings_update_check_title">Check for Updates</string>
-    <string name="settings_update_checking">Checking GitHub...</string>
+    <string name="settings_update_checking">Checking GitHub…</string>
     <string name="settings_update_check_btn">Check and get new version</string>
 
-    <string name="pull_refresh_updating">Updating...</string>
+    <string name="pull_refresh_updating">Updating…</string>
     <string name="pull_refresh_release">Release to refresh</string>
     <string name="pull_refresh_pull">Pull to refresh</string>
     <string name="update_new_version_available">New version of Cheghad is available (%s)</string>
@@ -254,7 +254,7 @@
     <string name="tech_ema_disable_all">Disable All</string>
     <string name="tech_ema_chip_all">All</string>
     <string name="tech_ema_chip_off">Off</string>
-    <string name="tech_loading_chart">Loading chart data...</string>
+    <string name="tech_loading_chart">Loading chart data…</string>
     <string name="tech_candle_price_label">Candle: </string>
     <string name="tech_current_price_label">Current: </string>
     <string name="tech_ohlc_open">Open</string>
