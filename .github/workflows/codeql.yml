@@ -105,8 +105,8 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug -x processDebugGoogleServices -Pkotlin.incremental=false -Dorg.gradle.unsafe.isolated-projects=false --no-daemon --no-build-cache
-
+          ./gradlew assembleStoreDebug -x processStoreDebugGoogleServices -Pkotlin.incremental=false -Dorg.gradle.unsafe.isolated-projects=false --no-daemon --no-build-cache
+          
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
