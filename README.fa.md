@@ -143,6 +143,27 @@ git clone https://github.com/mmdparsa-dev/Cheghad.git
 
 ---
 
+## پیش نمایش تلویزیون
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/83351610-18b1-43b9-b43f-1220676804ed" width="260" alt="TV ScreenShot 1" />
+  <img src="https://github.com/user-attachments/assets/86712b22-7d29-46bb-a80b-015d461f4ac1" width="260" alt="TV ScreenShot 2" />
+  <img src="https://github.com/user-attachments/assets/a65f5d2e-df23-493b-b17b-349762b71398" width="260" alt="TV ScreenShot 3" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2b225feb-c9ca-42ce-afce-ad9f8d200eb0" width="260" alt="TV ScreenShot 4" />
+  <img src="https://github.com/user-attachments/assets/7e118a6c-0a77-4603-9b5b-06f9cf8831c0" width="260" alt="TV ScreenShot 5" />
+  <img src="https://github.com/user-attachments/assets/aa11e16c-ced6-4ff2-8008-37150b743f9f" width="260" alt="TV ScreenShot 6" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/18c5c4f6-dd32-4bf6-8224-bfc967968d81" width="260" alt="TV ScreenShot 7" />
+  <img src="https://github.com/user-attachments/assets/c28f86b7-0661-4cbc-8a07-53d93894215e" width="260" alt="TV ScreenShot 8" />
+  <img src="https://github.com/user-attachments/assets/aa0b2f11-ba25-4b8b-a84e-7143a15efbda" width="260" alt="TV ScreenShot 9" />
+</p>
+---
+
 
 ### لایسنس
 
