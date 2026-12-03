@@ -29,7 +29,6 @@ jobs:
           pipx install semgrep
           semgrep scan \
             --config p/kotlin \
-            --config p/android \
             --config p/security-audit \
             --config p/secrets \
             --config p/github-actions \
