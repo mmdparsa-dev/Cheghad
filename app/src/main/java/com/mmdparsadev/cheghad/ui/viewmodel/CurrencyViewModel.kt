@@ -1,7 +1,9 @@
 package com.mmdparsadev.cheghad.ui.viewmodel
 
+import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -55,10 +57,11 @@ data class CurrencyUiState(
 class CurrencyViewModel(
     private val repository: CurrencyRepository,
     private val alarmRepository: AlarmRepository,
-    private val context: Context? = null,
+    context: Context? = null,
     private val newsRepository: NewsRepository = NewsRepository()
 ) : ViewModel() {
-    private val prefs: SharedPreferences? = context?.getSharedPreferences("currency_cache_prefs", Context.MODE_PRIVATE)
+    private val application: Application? = (context?.applicationContext as? Application) ?: (context as? Application)
+    private val prefs: SharedPreferences? = (application ?: context?.applicationContext ?: context)?.getSharedPreferences("currency_cache_prefs", Context.MODE_PRIVATE)
 
     private val _uiState = MutableStateFlow(
         CurrencyUiState(
@@ -91,7 +94,7 @@ class CurrencyViewModel(
         try {
             if (items.isNotEmpty()) {
                 val json = jsonFormat.encodeToString(items)
-                prefs?.edit()?.putString("cached_items_json", json)?.apply()
+                prefs?.edit { putString("cached_items_json", json) }
             }
         } catch (e: Exception) {
         }
@@ -122,7 +125,7 @@ class CurrencyViewModel(
     }
 
     private fun observeConnectivity() {
-        context?.let { ctx ->
+        application?.let { ctx ->
             viewModelScope.launch(exceptionHandler) {
                 val observer = NetworkConnectivityObserver(ctx)
                 observer.observe()
@@ -304,7 +307,7 @@ class CurrencyViewModel(
                         
                         if (result.isFresh) {
                             saveCachedItemsToPrefs(result.data)
-                            prefs?.edit()?.putString("cached_time", currentTime)?.apply()
+                            prefs?.edit { putString("cached_time", currentTime) }
                         }
 
                         _uiState.update {
@@ -318,7 +321,7 @@ class CurrencyViewModel(
                         }
                         if (result.isFresh) {
                             try {
-                                context?.let { updateAllWidgets(it) }
+                                application?.let { updateAllWidgets(it) }
                             } catch (e: Exception) {
                                 Log.e("CurrencyViewModel", "Widget update error", e)
                             }

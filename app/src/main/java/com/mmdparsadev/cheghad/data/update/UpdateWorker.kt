@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.edit
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -50,7 +51,7 @@ class UpdateWorker(
                 if (!MainActivity.isAppInForeground) {
                     if (lastNotifiedTag != release.tagName) {
                         sendUpdateNotification(appContext, release)
-                        prefs.edit().putString("last_notified_tag", release.tagName).apply()
+                        prefs.edit { putString("last_notified_tag", release.tagName) }
                     }
                 }
             }
@@ -112,7 +113,7 @@ class UpdateWorker(
                     context,
                     0,
                     intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
 
                 val notification = NotificationCompat.Builder(context, CHANNEL_ID)

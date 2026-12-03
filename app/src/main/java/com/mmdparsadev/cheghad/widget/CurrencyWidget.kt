@@ -10,6 +10,8 @@ import android.text.TextPaint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -211,7 +213,7 @@ fun renderWidgetBitmap(
 ): Bitmap {
     val w = widthPx.coerceAtLeast(150)
     val h = heightPx.coerceAtLeast(150)
-    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(w, h)
     val canvas = Canvas(bitmap)
 
     val vazirTypeface: Typeface? = try {
@@ -230,21 +232,21 @@ fun renderWidgetBitmap(
 
     // 1. Background logic based on theme
     val bgColor = when (theme) {
-        "dark" -> android.graphics.Color.parseColor("#FF1E1E24")
+        "dark" -> "#FF1E1E24".toColorInt()
         "light" -> android.graphics.Color.WHITE
         "trend" -> when {
-            isZeroChange -> android.graphics.Color.parseColor("#FF757575") // Gray for no change
-            isNegative -> android.graphics.Color.parseColor("#FFD32F2F")
-            else -> android.graphics.Color.parseColor("#FF388E3C")
+            isZeroChange -> "#FF757575".toColorInt() // Gray for no change
+            isNegative -> "#FFD32F2F".toColorInt()
+            else -> "#FF388E3C".toColorInt()
         }
         "app_color" -> {
             appColorSeed.seedColor.toArgb()
         }
-        else -> android.graphics.Color.parseColor("#E61E1E24") // glassy (default)
+        else -> "#E61E1E24".toColorInt() // glassy (default)
     }
     
     val contentColor = if (theme == "light") android.graphics.Color.BLACK else android.graphics.Color.WHITE
-    val secondaryContentColor = if (theme == "light") android.graphics.Color.parseColor("#99000000") else android.graphics.Color.parseColor("#B3FFFFFF")
+    val secondaryContentColor = if (theme == "light") "#99000000".toColorInt() else "#B3FFFFFF".toColorInt()
 
     val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = bgColor
@@ -274,8 +276,8 @@ fun renderWidgetBitmap(
     val changeColor = when {
         isZeroChange -> secondaryContentColor
         theme == "trend" -> contentColor
-        isNegative -> android.graphics.Color.parseColor("#FFFF5252")
-        else -> android.graphics.Color.parseColor("#FF4CAF50")
+        isNegative -> "#FFFF5252".toColorInt()
+        else -> "#FF4CAF50".toColorInt()
     }
 
     val symbolBadgeIcon = when {
@@ -292,7 +294,7 @@ fun renderWidgetBitmap(
     // Dynamic scale ratios
     val badgeRadius = squareSide * 0.11f
     val badgeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = if (theme == "light") android.graphics.Color.parseColor("#22000000") else android.graphics.Color.parseColor("#33FFFFFF")
+        color = if (theme == "light") "#22000000".toColorInt() else "#33FFFFFF".toColorInt()
         style = Paint.Style.FILL
     }
     val badgeTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {

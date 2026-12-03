@@ -1,7 +1,7 @@
 package com.mmdparsadev.cheghad.ui
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.animation.*
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -505,7 +505,7 @@ fun NewsScreen(
                         Button(
                             onClick = {
                                 try {
-                                    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(article.link))
+                                    val browserIntent = Intent(Intent.ACTION_VIEW, article.link.toUri())
                                     context.startActivity(browserIntent)
                                 } catch (e: Exception) {
                                 }

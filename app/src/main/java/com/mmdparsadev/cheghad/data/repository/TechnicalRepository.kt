@@ -179,8 +179,8 @@ class TechnicalRepository {
         // Compute RSI 14
         val rsiPeriod = 14
         if (n > 1) {
-            val gains = DoubleArray(n) { 0.0 }
-            val losses = DoubleArray(n) { 0.0 }
+            val gains = DoubleArray(n)
+            val losses = DoubleArray(n)
 
             for (i in 1 until n) {
                 val diff = candles[i].close - candles[i - 1].close
