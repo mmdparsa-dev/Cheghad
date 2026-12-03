@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/mmdparsa-dev/Cheghad/releases">
-    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=for-the-badge&logo=github&color=181717" />
+    <img src="https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=for-the-badge&logo=android&label=Cheghad&color=green" />
   </a>
   <a href="https://github.com/mmdparsa-dev/Cheghad/blob/main/LICENSE">
     <img alt="GitHub License" src="https://img.shields.io/github/license/mmdparsa-dev/Cheghad?style=for-the-badge&color=30363D" />
