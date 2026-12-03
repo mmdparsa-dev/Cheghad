@@ -229,13 +229,18 @@ fun TechnicalChartScreen(
     val hideSecondaryPanels = isFullScreen || isEffectiveLandscape
     val view = LocalView.current
 
+    fun setOrientationSafely(orientation: Int) {
+        try {
+            activity?.requestedOrientation = orientation
+        } catch (_: Throwable) {
+        }
+    }
+
     // Restore orientation only when leaving TechnicalChartScreen (not mid-configuration change)
     DisposableEffect(activity) {
         onDispose {
             if (activity != null && !activity.isChangingConfigurations) {
-                runCatching {
-                    activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                }
+                setOrientationSafely(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
             }
         }
     }
@@ -261,16 +266,12 @@ fun TechnicalChartScreen(
         isLandscape = enable
         if (enable) {
             isFullScreen = true
-            runCatching {
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            }
+            setOrientationSafely(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
         } else {
             showDrawToolsInLandscape = false
             activeTool = DrawingToolType.NONE
             isFullScreen = false
-            runCatching {
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
+            setOrientationSafely(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
         }
     }
 

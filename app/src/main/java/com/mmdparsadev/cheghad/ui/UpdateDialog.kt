@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +50,7 @@ fun UpdateDialog(
         return
     }
     val context = LocalContext.current
+    val resources = LocalResources.current
     val isTv = isTvDevice()
     val coroutineScope = rememberCoroutineScope()
 
@@ -240,7 +242,7 @@ fun UpdateDialog(
                                             }
                                         },
                                         onFailure = { err ->
-                                            errorMessage = context.getString(R.string.update_error_download)
+                                            errorMessage = resources.getString(R.string.update_error_download)
                                         }
                                     )
                                 }

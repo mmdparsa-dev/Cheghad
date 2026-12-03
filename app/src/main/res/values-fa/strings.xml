@@ -3,18 +3,11 @@
     <string name="category_currency">ارزها</string>
     <string name="category_gold_and_coin">طلا و سکه</string>
     <string name="category_crypto">ارز دیجیتال</string>
-    <string name="price_direction_up">صعودی</string>
-    <string name="price_direction_down">نزولی</string>
-    <string name="price_direction_unchanged">بدون تغییر</string>
-    <string name="status_updated_just_now">همین الان بروزرسانی شد</string>
     <string name="status_offline_mode">حالت آفلاین</string>
-    <string name="status_loading">در حال بارگذاری…</string>
-    <string name="button_retry">تلاش مجدد</string>
     <string name="button_refresh">بروزرسانی</string>
     <string name="format_price">%,.2f</string>
     <string name="format_percentage">%+.2f%%</string>
     <string name="status_updating">در حال بروزرسانی…</string>
-    <string name="status_last_updated">آخرین بروزرسانی: %s</string>
     <string name="error_network">بروزرسانی ناموفق، اینترنت خود را چک کنید.</string>
     <string name="error_server">بروزرسانی ناموفق، اینترنت خود را چک کنید.</string>
     <string name="error_timeout">بروزرسانی ناموفق، اینترنت خود را چک کنید.</string>
@@ -28,7 +21,6 @@
     <string name="continue_btn">ادامه</string>
     <string name="currency_toman">تومان</string>
     <string name="edit_home">شخصی‌سازی خانه</string>
-    <string name="usd_name">دلار آمریکا</string>
 
     <string name="nav_market">بازار</string>
     <string name="nav_portfolio">هشدارها</string>
@@ -45,18 +37,9 @@
     <string name="news_category_crypto">رمزارز</string>
     <string name="news_category_world">بین‌الملل</string>
     <string name="news_agency_all">همه خبرگزاری‌ها</string>
-    <string name="news_agency_tasnim">تسنیم</string>
-    <string name="news_agency_isna">ایسنا</string>
-    <string name="news_agency_irna">ایرنا</string>
-    <string name="news_agency_donya">دنیای اقتصاد</string>
-    <string name="news_agency_tgju">شبکه طلا و ارز</string>
-    <string name="news_agency_mehr">مهر</string>
-    <string name="news_agency_fars">فارس</string>
     <string name="news_read_more">مطالعه متن کامل خبر</string>
-    <string name="news_share">اشتراک‌گذاری خبر</string>
     <string name="news_bookmarks">اخبار نشان‌شده</string>
     <string name="news_no_results">خبری یافت نشد.</string>
-    <string name="news_crawler_badge">کرولر زنده</string>
     <string name="news_disabled_status">بخش اخبار غیرفعال است</string>
     <string name="news_enable_description">برای صرفه‌جویی در مصرف اینترنت و منابع، خبرخوان غیرفعال شده است. برای مشاهده اخبار، منابع خبری را فعال کنید.</string>
     <string name="news_enable_action">فعال‌سازی و مدیریت خبرگزاری‌ها</string>
@@ -67,7 +50,6 @@
     <string name="settings_manage_agencies">مدیریت خبرگزاری‌ها</string>
     <string name="settings_news_enable_all">فعال‌سازی همه</string>
     <string name="settings_news_disable_all">غیرفعال‌سازی همه</string>
-    <string name="settings_news_master_toggle">نمایش بخش اخبار</string>
     <string name="settings_title">تنظیمات</string>
     <string name="settings_subtitle">تنظیمات و شخصی‌سازی برنامه</string>
     <string name="language">زبان</string>
@@ -75,7 +57,6 @@
     <string name="system_default">پیش‌فرض سیستم</string>
     <string name="light_mode">حالت روشن</string>
     <string name="dark_mode">حالت تاریک</string>
-    <string name="coming_soon">به زودی…</string>
     <string name="selected_items_title">آیتم‌های صفحه اصلی</string>
     <string name="available_items_title">بازارهای موجود</string>
     <string name="reorder_help">آیکون جابجایی را لمس کنید و بکشید تا ترتیب کارت‌ها در صفحه اصلی تغییر کند.</string>
@@ -96,7 +77,6 @@
     <string name="alarm_active">فعال</string>
     <string name="alarm_inactive">اعلان شده</string>
     <string name="alarm_triggered_title">هشدار قیمت فعال شد!</string>
-    <string name="alarm_delete_confirm">حذف هشدار؟</string>
     <string name="range_hour">۱ ساعت</string>
     <string name="range_day">۱ روز</string>
     <string name="range_week">۱ هفته</string>
@@ -117,7 +97,6 @@
     <string name="color_red">قرمز</string>
     <string name="color_orange">نارنجی</string>
     <string name="color_pink">صورتی</string>
-    <string name="today_date">امروز: %s</string>
     <string name="digits_system_title">سیستم ارقام و اعداد</string>
     <string name="digits_fa">فارسی</string>
     <string name="digits_en">انگلیسی</string>
@@ -168,17 +147,24 @@
     <string name="pull_refresh_release">رها کنید</string>
     <string name="pull_refresh_pull">بکشید برای بروزرسانی</string>
     <string name="update_new_version_available">نسخه جدید چقد منتشر شد (%s)</string>
-    <string name="update_ready_to_install">نسخه جدید %s آماده دریافت است.\n\nتغییرات:\n%s</string>
+    <string name="update_ready_to_install">نسخه جدید %1$s آماده دریافت است.\n\nتغییرات:\n%2$s</string>
     <string name="update_no_changelog">بهبود عملکرد و رفع باگ‌ها</string>
     <string name="update_download_auto">دانلود و نصب خودکار</string>
     <string name="update_download_github">دانلود از گیت‌هاب</string>
     <string name="update_not_now">الان نه</string>
     <string name="time_just_now">لحظاتی پیش</string>
-    <string name="time_minutes_ago">%d دقیقه پیش</string>
-    <string name="time_hours_ago">%d ساعت پیش</string>
-    <string name="time_days_ago">%d روز پیش</string>
-    <string name="time_today">امروز</string>
-    <string name="time_latest">تازه‌ترین خبر</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%d دقیقه پیش</item>
+        <item quantity="other">%d دقیقه پیش</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%d ساعت پیش</item>
+        <item quantity="other">%d ساعت پیش</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%d روز پیش</item>
+        <item quantity="other">%d روز پیش</item>
+    </plurals>
     <string name="update_dialog_title">بروزرسانی جدید موجود است!</string>
     <string name="update_changes_title">تغییرات این نسخه:</string>
     <string name="update_error_download">خطا در دانلود. لطفا از طریق مرورگر اقدام نمایید.</string>
@@ -197,7 +183,6 @@
     <string name="separation_customize">تفکیک</string>
     <string name="settings_footer_made_by">ساخته شده با ❤️ توسط mmdparsa</string>
     <string name="settings_footer_github">https://github.com/mmdparsa-dev/Cheghad</string>
-    <string name="technical_chart_title">نمودار تکنیکال پیشرفته</string>
     <string name="technical_chart_subtitle">کندل‌استیک، میانگین متحرک ۲۰۰ (EMA) و شاخص RSI</string>
     <string name="technical_chart_open_btn">تحلیل تکنیکال پیشرفته (کندل‌استیک، EMA 200، RSI)</string>
     <string name="technical_chart_alarms_card">نمودار تکنیکال و هشدارهای بازار</string>
@@ -212,13 +197,9 @@
     <string name="settings_custom_color">سفارشی</string>
     <string name="settings_custom_color_title_bullish">انتخاب رنگ دلخواه کندل صعودی</string>
     <string name="settings_custom_color_title_bearish">انتخاب رنگ دلخواه کندل نزولی</string>
-    <string name="settings_custom_color_hex_label">کد هگز رنگ</string>
-    <string name="settings_custom_color_hex_hint">مثال: #00E676 یا FF5722</string>
     <string name="settings_custom_color_confirm">ثبت و اعمال</string>
     <string name="settings_custom_color_cancel">انصراف</string>
-    <string name="settings_custom_color_invalid">کد رنگ نامعتبر است</string>
     <string name="settings_custom_color_quick_palette">پالت رنگ‌های محبوب</string>
-    <string name="settings_custom_color_brightness">روشنایی رنگ</string>
     <string name="settings_candle_preview_bullish">صعودی (+)</string>
     <string name="settings_candle_preview_bearish">نزولی (-)</string>
     <string name="settings_candle_dialog_bullish">کندل صعودی (+)</string>

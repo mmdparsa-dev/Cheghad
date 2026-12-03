@@ -95,6 +95,9 @@ import androidx.compose.ui.unit.TextUnit
 import com.mmdparsadev.cheghad.utils.HapticUtils
 import com.mmdparsadev.cheghad.utils.HapticType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -138,6 +141,8 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.focusable
 
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.toColorInt
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.data.update.GitHubRelease
 import com.mmdparsadev.cheghad.data.update.UpdateManager
@@ -263,8 +268,11 @@ class MainActivity : AppCompatActivity() {
             val userSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
             if (!userSettings.isLoaded) return@setContent
 
-            val configuration = LocalConfiguration.current
-            val screenWidthDp = configuration.screenWidthDp
+            val density = LocalDensity.current
+            val containerWidthPx = LocalWindowInfo.current.containerSize.width
+            val screenWidthDp = remember(containerWidthPx, density) {
+                with(density) { containerWidthPx.toDp().value.toInt() }
+            }
 
             val isTv = isTvDevice()
 
@@ -314,6 +322,8 @@ class MainActivity : AppCompatActivity() {
 
                 val uiState by viewModel.uiState.collectAsState()
                 val context = LocalContext.current
+                val resources = LocalResources.current
+                val latestResources by rememberUpdatedState(resources)
                 var isEditingHome by remember { mutableStateOf(false) }
                 var isEditingCustomSort by remember { mutableStateOf(false) }
                 var marketCustomOrder by remember {
@@ -340,7 +350,7 @@ class MainActivity : AppCompatActivity() {
 
                 LaunchedEffect(Unit) {
                     viewModel.triggeredAlarmFlow.collect { (alarm, currentPrice) ->
-                        val directionText = if (alarm.isAbove) context.getString(R.string.alarm_direction_above) else context.getString(R.string.alarm_direction_below)
+                        val directionText = if (alarm.isAbove) latestResources.getString(R.string.alarm_direction_above) else latestResources.getString(R.string.alarm_direction_below)
                         val message = "قیمت ${alarm.title} (${alarm.symbol}) به $directionText ${alarm.targetPrice} تومان رسید (قیمت فعلی: $currentPrice)"
 
                         try {
@@ -362,7 +372,7 @@ class MainActivity : AppCompatActivity() {
                             val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
                             val notificationBuilder = NotificationCompat.Builder(context, channelId)
                                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                                .setContentTitle(context.getString(R.string.alarm_triggered_title))
+                                .setContentTitle(latestResources.getString(R.string.alarm_triggered_title))
                                 .setContentText(message)
                                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                                 .setAutoCancel(true)
@@ -454,14 +464,14 @@ class MainActivity : AppCompatActivity() {
 
                 LaunchedEffect(uiState.showSuccessMessage) {
                     if (uiState.showSuccessMessage) {
-                        Toast.makeText(context, context.getString(R.string.success_updated), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.success_updated), Toast.LENGTH_SHORT).show()
                         viewModel.clearSuccessMessage()
                     }
                 }
 
                 LaunchedEffect(uiState.errorMessageResId) {
                     uiState.errorMessageResId?.let { errorId ->
-                        Toast.makeText(context, context.getString(errorId), Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, resources.getString(errorId), Toast.LENGTH_LONG).show()
                         viewModel.clearErrorMessage()
                     }
                 }
@@ -490,7 +500,7 @@ class MainActivity : AppCompatActivity() {
                                 settingsViewModel.setDigitType(newDigitType)
                                 settingsViewModel.setThemeMode(theme)
                                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(langCode))
-                                sharedPrefs.edit().putBoolean("first_launch", false).apply()
+                                sharedPrefs.edit { putBoolean("first_launch", false) }
                                 isFirstLaunch = false
                             }
                         )
@@ -522,15 +532,15 @@ class MainActivity : AppCompatActivity() {
                                 if (screen == "home") {
                                     var draggedItemId by remember { mutableStateOf<String?>(null) }
                                     var initialIndex by remember { mutableStateOf<Int?>(null) }
-                                    var totalDragY by remember { mutableStateOf(0f) }
+                                    var totalDragY by remember { mutableFloatStateOf(0f) }
 
-                                    var itemHeightPx by remember { mutableStateOf(0f) }
+                                    var itemHeightPx by remember { mutableFloatStateOf(0f) }
                                     val density = LocalDensity.current
 
                                     // Auto-scroll state
-                                    var pointerYInViewport by remember { mutableStateOf(0f) }
-                                    var listViewportHeight by remember { mutableStateOf(0f) }
-                                    var listTopOnScreen by remember { mutableStateOf(0f) }
+                                    var pointerYInViewport by remember { mutableFloatStateOf(0f) }
+                                    var listViewportHeight by remember { mutableFloatStateOf(0f) }
+                                    var listTopOnScreen by remember { mutableFloatStateOf(0f) }
 
                                     val selectedCat = uiState.selectedCategory
                                     val filteredItems = uiState.items.filter { item ->
@@ -620,7 +630,7 @@ class MainActivity : AppCompatActivity() {
                                                     digitType = digitType,
                                                     onSymbolsChanged = { newSymbols ->
                                                         homeItemSymbols = newSymbols
-                                                        sharedPrefs.edit().putString("home_items", newSymbols.joinToString(",")).apply()
+                                                        sharedPrefs.edit { putString("home_items", newSymbols.joinToString(",")) }
                                                     },
                                                     onClickItem = { item ->
                                                         handleAssetClick(item)
@@ -797,7 +807,7 @@ class MainActivity : AppCompatActivity() {
 
                                             itemsIndexed(sortedItems, key = { _, item -> item.id }) { index, item ->
                                                 val isDragging = draggedItemId == item.id
-                                                var itemTopInWindow by remember { mutableStateOf(0f) }
+                                                var itemTopInWindow by remember { mutableFloatStateOf(0f) }
 
                                                 // Compensation offset to keep item under finger after swap
                                                 val dragOffset = if (isDragging && itemHeightPx > 0 && initialIndex != null) {
@@ -876,7 +886,7 @@ class MainActivity : AppCompatActivity() {
                                                                         }
                                                                     },
                                                                     onDragEnd = {
-                                                                        sharedPrefs.edit().putString("market_custom_order", marketCustomOrder.joinToString(",")).apply()
+                                                                        sharedPrefs.edit { putString("market_custom_order", marketCustomOrder.joinToString(",")) }
                                                                         draggedItemId = null
                                                                         initialIndex = null
                                                                         totalDragY = 0f
@@ -969,17 +979,17 @@ class MainActivity : AppCompatActivity() {
                                         timeRangeOrder = timeRangeOrder,
                                         onTimeRangeOrderChanged = { newOrder ->
                                             timeRangeOrder = newOrder
-                                            sharedPrefs.edit().putString("time_range_order", newOrder.joinToString(",") { it.id }).apply()
+                                            sharedPrefs.edit { putString("time_range_order", newOrder.joinToString(",") { it.id }) }
                                         },
                                         disabledNewsCategories = disabledNewsCategories,
                                         onDisabledNewsCategoriesChanged = { newSet ->
                                             disabledNewsCategories = newSet
-                                            sharedPrefs.edit().putStringSet("disabled_news_categories", newSet).apply()
+                                            sharedPrefs.edit { putStringSet("disabled_news_categories", newSet) }
                                         },
                                         disabledNewsAgencies = disabledNewsAgencies,
                                         onDisabledNewsAgenciesChanged = { newSet ->
                                             disabledNewsAgencies = newSet
-                                            sharedPrefs.edit().putStringSet("disabled_news_agencies", newSet).apply()
+                                            sharedPrefs.edit { putStringSet("disabled_news_agencies", newSet) }
                                             settingsViewModel.setNewsEnabled(newSet.size < NewsRepository.AGENCIES.size)
                                         },
                                         newsEnabled = userSettings.newsEnabled,
@@ -1030,16 +1040,8 @@ class MainActivity : AppCompatActivity() {
                                         priceDirection = PriceDirection.Up, lastUpdatedTimestamp = System.currentTimeMillis(),
                                         iconUrl = "", category = CurrencyType.Currency
                                     )
-                                    val bullishColor = try {
-                                        Color(android.graphics.Color.parseColor(userSettings.candleBullishColor))
-                                    } catch (_: Exception) {
-                                        Color(0xFF00C853)
-                                    }
-                                    val bearishColor = try {
-                                        Color(android.graphics.Color.parseColor(userSettings.candleBearishColor))
-                                    } catch (_: Exception) {
-                                        Color(0xFFFF3D00)
-                                    }
+                                    val bullishColor = parseHexColor(userSettings.candleBullishColor, Color(0xFF00C853))
+                                    val bearishColor = parseHexColor(userSettings.candleBearishColor, Color(0xFFFF3D00))
                                     val resolvedTechnicalAsset = selectedTechnicalAsset
                                         ?: selectedTechnicalSymbol?.let { sym -> uiState.items.find { it.symbol == sym } }
                                         ?: fallback
@@ -1213,7 +1215,7 @@ class MainActivity : AppCompatActivity() {
                                     isAbove = isAbove
                                 )
                                 selectedItemForDetail = null
-                                Toast.makeText(context, context.getString(R.string.alarm_created_success), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.alarm_created_success), Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -1227,7 +1229,7 @@ class MainActivity : AppCompatActivity() {
                             onSaveAlarm = { updatedAlarm ->
                                 viewModel.updateAlarm(updatedAlarm)
                                 selectedAlarmForEdit = null
-                                Toast.makeText(context, context.getString(R.string.toast_settings_saved), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.toast_settings_saved), Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -1458,9 +1460,18 @@ fun formatTimeAgo(context: Context, timestamp: Long): String {
     val days = hours / 24
     return when {
         minutes < 2 -> context.getString(R.string.time_just_now)
-        minutes < 60 -> context.getString(R.string.time_minutes_ago, minutes.toInt())
-        hours < 24 -> context.getString(R.string.time_hours_ago, hours.toInt())
-        else -> context.getString(R.string.time_days_ago, days.toInt())
+        minutes < 60 -> {
+            val count = minutes.toInt()
+            context.resources.getQuantityString(R.plurals.time_minutes_ago, count, count)
+        }
+        hours < 24 -> {
+            val count = hours.toInt()
+            context.resources.getQuantityString(R.plurals.time_hours_ago, count, count)
+        }
+        else -> {
+            val count = days.toInt()
+            context.resources.getQuantityString(R.plurals.time_days_ago, count, count)
+        }
     }
 }
 
@@ -1782,16 +1793,17 @@ fun WaveformSyncButton(
 fun TopAppBar(
     uiState: CurrencyUiState,
     isEditingHome: Boolean,
-    calendarType: String = "jalali",
-    digitType: String = "fa",
     onRefresh: () -> Unit,
     onEditHome: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    calendarType: String = "jalali",
+    digitType: String = "fa"
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val context = LocalContext.current
-    val formattedToday = remember(calendarType, digitType) {
-        val isEng = Locale.getDefault().language == "en"
+    val currentLocale = LocalLocale.current.platformLocale
+    val formattedToday = remember(calendarType, digitType, currentLocale) {
+        val isEng = currentLocale.language == "en"
         val dateText = if (calendarType == "jalali") {
             try {
                 val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
@@ -1806,11 +1818,11 @@ fun TopAppBar(
                 }
                 "$day ${monthNames[month - 1]} $year"
             } catch (e: Exception) {
-                val sdf = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault())
+                val sdf = SimpleDateFormat("yyyy/MM/dd", currentLocale)
                 sdf.format(Date())
             }
         } else {
-            val sdf = SimpleDateFormat("d MMMM yyyy", Locale.getDefault())
+            val sdf = SimpleDateFormat("d MMMM yyyy", currentLocale)
             sdf.format(Date())
         }
         dateText.toLocalizedDigits(digitType)
@@ -2299,7 +2311,7 @@ fun RenderCard(
             borderWidth = smallFocus.borderWidth
         )
     } else {
-        val isEngCard = Locale.getDefault().language == "en"
+        val isEngCard = LocalLocale.current.platformLocale.language == "en"
         val unitToman = androidx.compose.ui.res.stringResource(R.string.currency_toman)
         val changeVal = item?.changePercentage ?: 0.0
         val isDark = MaterialTheme.colorScheme.background.red < 0.5f
@@ -2411,12 +2423,12 @@ fun RenderCard(
 fun BentoGrid(
     items: List<CurrencyItem>,
     homeSymbols: List<String>,
+    modifier: Modifier = Modifier,
     isEditing: Boolean = false,
     colorSchemeMode: String = "standard",
     digitType: String = "fa",
     onSymbolsChanged: (List<String>) -> Unit = {},
-    onClickItem: (CurrencyItem) -> Unit = {},
-    modifier: Modifier = Modifier
+    onClickItem: (CurrencyItem) -> Unit = {}
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val context = LocalContext.current
@@ -2446,15 +2458,15 @@ fun BentoGrid(
         when (rowId) {
             1 -> {
                 row1Merged = merged
-                sharedPrefs.edit().putBoolean("row1_merged", merged).apply()
+                sharedPrefs.edit { putBoolean("row1_merged", merged) }
             }
             2 -> {
                 row2Merged = merged
-                sharedPrefs.edit().putBoolean("row2_merged", merged).apply()
+                sharedPrefs.edit { putBoolean("row2_merged", merged) }
             }
             3 -> {
                 row3Merged = merged
-                sharedPrefs.edit().putBoolean("row3_merged", merged).apply()
+                sharedPrefs.edit { putBoolean("row3_merged", merged) }
             }
         }
     }
@@ -2463,15 +2475,15 @@ fun BentoGrid(
         when (rowId) {
             1 -> {
                 row1Colored = colored
-                sharedPrefs.edit().putBoolean("row1_colored", colored).apply()
+                sharedPrefs.edit { putBoolean("row1_colored", colored) }
             }
             2 -> {
                 row2Colored = colored
-                sharedPrefs.edit().putBoolean("row2_colored", colored).apply()
+                sharedPrefs.edit { putBoolean("row2_colored", colored) }
             }
             3 -> {
                 row3Colored = colored
-                sharedPrefs.edit().putBoolean("row3_colored", colored).apply()
+                sharedPrefs.edit { putBoolean("row3_colored", colored) }
             }
         }
     }
@@ -3748,7 +3760,7 @@ fun EditHomeBottomSheet(
     val itemHeightPx = with(density) { itemHeightDp.toPx() }
 
     var draggedIndex by remember { mutableStateOf<Int?>(null) }
-    var dragOffsetY by remember { mutableStateOf(0f) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -4500,7 +4512,7 @@ fun SettingsScreen(
     if (showCustomColorDialog) {
         val initialColorInt = remember(customHexInput) {
             try {
-                android.graphics.Color.parseColor(if (customHexInput.startsWith("#")) customHexInput else "#$customHexInput")
+                (if (customHexInput.startsWith("#")) customHexInput else "#$customHexInput").toColorInt()
             } catch (_: Exception) {
                 if (isTargetBullish) 0xFF00C853.toInt() else 0xFFFF3D00.toInt()
             }
@@ -4780,7 +4792,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         quickColors.forEach { qHex ->
-                            val qc = try { Color(android.graphics.Color.parseColor(qHex)) } catch (_: Exception) { Color.Gray }
+                            val qc = parseHexColor(qHex)
                             val isPicked = currentHex.equals(qHex, ignoreCase = true)
                             Box(
                                 modifier = Modifier
@@ -4795,7 +4807,7 @@ fun SettingsScreen(
                                     .clickable {
                                         HapticUtils.vibrate(context, HapticType.LIGHT)
                                         try {
-                                            val parsed = android.graphics.Color.parseColor(qHex)
+                                            val parsed = qHex.toColorInt()
                                             val tempHsv = FloatArray(3)
                                             android.graphics.Color.colorToHSV(parsed, tempHsv)
                                             hue = tempHsv[0]
@@ -5118,16 +5130,8 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_candle_colors_title),
             icon = Icons.Default.CandlestickChart
         ) {
-            val parsedBullishColor = try {
-                Color(android.graphics.Color.parseColor(candleBullishColor))
-            } catch (_: Exception) {
-                Color(0xFF00C853)
-            }
-            val parsedBearishColor = try {
-                Color(android.graphics.Color.parseColor(candleBearishColor))
-            } catch (_: Exception) {
-                Color(0xFFFF3D00)
-            }
+            val parsedBullishColor = parseHexColor(candleBullishColor, Color(0xFF00C853))
+            val parsedBearishColor = parseHexColor(candleBearishColor, Color(0xFFFF3D00))
 
             // Live Candle Preview Box
             Card(
@@ -5233,7 +5237,7 @@ fun SettingsScreen(
             ) {
                 bullishPalette.forEach { (hex, nameRes) ->
                     val isSelected = candleBullishColor.equals(hex, ignoreCase = true)
-                    val cVal = try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { Color.Gray }
+                    val cVal = parseHexColor(hex)
                     val animatedScale by animateFloatAsState(
                         targetValue = if (isSelected) 1.15f else 1.0f,
                         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
@@ -5367,7 +5371,7 @@ fun SettingsScreen(
             ) {
                 bearishPalette.forEach { (hex, nameRes) ->
                     val isSelected = candleBearishColor.equals(hex, ignoreCase = true)
-                    val cVal = try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { Color.Gray }
+                    val cVal = parseHexColor(hex)
                     val animatedScale by animateFloatAsState(
                         targetValue = if (isSelected) 1.15f else 1.0f,
                         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
@@ -6197,6 +6201,7 @@ fun AssetDetailDialog(
     onSaveAlarm: (targetPrice: Double, isAbove: Boolean) -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val motionScheme = MaterialTheme.motionScheme
     var targetPriceTextFieldValue by remember(item.symbol) {
         val initialText = formatTargetPrice(item.currentPrice, digitType)
@@ -6220,7 +6225,7 @@ fun AssetDetailDialog(
     val points = if (historyPoints.isNotEmpty()) historyPoints else listOf(item.currentPrice, item.currentPrice)
 
     val isJalali = calendarType == "jalali"
-    val isEnglish = Locale.getDefault().language == "en"
+    val isEnglish = LocalLocale.current.platformLocale.language == "en"
 
     val daysOfWeek = if (isJalali) {
         if (isEnglish) listOf("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
@@ -6240,7 +6245,7 @@ fun AssetDetailDialog(
         listOf("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
     }
 
-    val labels = remember(item.symbol, points.size, selectedTimeRange, calendarType) {
+    val labels = remember(item.symbol, points.size, selectedTimeRange, calendarType, isEnglish) {
         val list = mutableListOf<String>()
         val count = points.size
         if (count == 0) return@remember list
@@ -6670,13 +6675,12 @@ fun AssetDetailDialog(
                     Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
                     // Save button
-                    val context = LocalContext.current
                     Button(
                         onClick = {
                             val price = parseTargetPrice(targetPriceTextFieldValue.text)
                             if (price == null || price <= 0.0) {
                                 HapticUtils.vibrate(context, HapticType.ERROR)
-                                Toast.makeText(context, context.getString(R.string.alarm_invalid_price), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.alarm_invalid_price), Toast.LENGTH_SHORT).show()
                             } else {
                                 HapticUtils.vibrate(context, HapticType.SUCCESS)
                                 onSaveAlarm(price, isAbove)
@@ -6704,6 +6708,7 @@ fun EditAlarmDialog(
     onSaveAlarm: (updatedAlarm: AlarmEntity) -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var targetPriceTextFieldValue by remember(alarm.id) {
         val initialText = formatTargetPrice(alarm.targetPrice, digitType)
         mutableStateOf(TextFieldValue(text = initialText, selection = TextRange(initialText.length)))
@@ -6807,12 +6812,11 @@ fun EditAlarmDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                val context = LocalContext.current
                 Button(
                     onClick = {
                         val price = parseTargetPrice(targetPriceTextFieldValue.text)
                         if (price == null || price <= 0.0) {
-                            Toast.makeText(context, context.getString(R.string.alarm_invalid_price), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, resources.getString(R.string.alarm_invalid_price), Toast.LENGTH_SHORT).show()
                         } else {
                             onSaveAlarm(alarm.copy(targetPrice = price, isAbove = isAbove, isActive = true))
                         }
@@ -7191,13 +7195,14 @@ fun CurrencyCalculatorScreen(
     innerPadding: PaddingValues
 ) {
     val context = LocalContext.current
+    val currentLocale = LocalLocale.current.platformLocale
     val isTv = isTvDevice()
     var calcSelectedItemId by rememberSaveable { mutableStateOf(items.firstOrNull()?.id ?: "") }
     val selectedItem = items.find { it.id == calcSelectedItemId } ?: items.firstOrNull()
 
     var quantityInput by rememberSaveable { mutableStateOf("1") }
     var tomanInput by rememberSaveable { mutableStateOf("") }
-    var calculationMode by rememberSaveable { mutableStateOf(0) } // 0: Asset to Toman, 1: Toman to Asset
+    var calculationMode by rememberSaveable { mutableIntStateOf(0) } // 0: Asset to Toman, 1: Toman to Asset
 
     var historyJson by rememberSaveable { mutableStateOf("[]") }
     val historyList = remember(historyJson) {
@@ -7416,7 +7421,7 @@ fun CurrencyCalculatorScreen(
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = SimpleDateFormat("HH:mm - yyyy/MM/dd", Locale.getDefault()).format(
+                                                text = SimpleDateFormat("HH:mm - yyyy/MM/dd", currentLocale).format(
                                                     Date(historyItem.timestamp)
                                                 ),
                                                 fontSize = 11.sp,
@@ -7768,7 +7773,7 @@ fun CurrencyCalculatorScreen(
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(
+                                                text = SimpleDateFormat("HH:mm", currentLocale).format(
                                                     Date(historyItem.timestamp)
                                                 ),
                                                 fontSize = 10.sp,
@@ -7812,3 +7817,10 @@ fun parseTargetPrice(priceStr: String): Double? {
     }
     return str.toDoubleOrNull()
 }
+
+private fun parseHexColor(hex: String, fallback: Color = Color.Gray): Color =
+    try {
+        Color(hex.toColorInt())
+    } catch (_: Exception) {
+        fallback
+    }

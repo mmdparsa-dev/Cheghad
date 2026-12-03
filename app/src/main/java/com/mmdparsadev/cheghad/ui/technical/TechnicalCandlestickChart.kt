@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import androidx.core.graphics.createBitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -500,6 +501,7 @@ fun formatTimeAxisLabel(
 fun TechnicalCandlestickChart(
     candles: List<CandleData>,
     currency: CurrencyItem,
+    modifier: Modifier = Modifier,
     timeframe: ChartTimeframe? = null,
     enabledEmas: Set<EmaPeriod> = setOf(EmaPeriod.EMA_200),
     showRsi: Boolean = true,
@@ -514,7 +516,6 @@ fun TechnicalCandlestickChart(
     isLandscapeMode: Boolean = false,
     bullishColor: Color = Color(0xFF00C853),
     bearishColor: Color = Color(0xFFFF3D00),
-    modifier: Modifier = Modifier,
     onHoverCandleChanged: (CandleData?) -> Unit = {},
     onZoomChanged: () -> Unit = {},
     onDrawingCreated: (ChartDrawing) -> Unit = {},
@@ -1578,7 +1579,7 @@ fun renderChartToBitmap(
     bullishColor: Color = Color(0xFF00C853),
     bearishColor: Color = Color(0xFFFF3D00)
 ): Bitmap {
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(width, height)
     val canvas = android.graphics.Canvas(bitmap)
 
     val bgColor = if (isDark) android.graphics.Color.rgb(18, 24, 38) else android.graphics.Color.rgb(248, 250, 252)

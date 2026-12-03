@@ -3,18 +3,11 @@
     <string name="category_currency">Currencies</string>
     <string name="category_gold_and_coin">Gold &amp; Coins</string>
     <string name="category_crypto">Cryptocurrency</string>
-    <string name="price_direction_up">Bullish</string>
-    <string name="price_direction_down">Bearish</string>
-    <string name="price_direction_unchanged">Unchanged</string>
-    <string name="status_updated_just_now">Updated just now</string>
     <string name="status_offline_mode">Offline Mode</string>
-    <string name="status_loading">Loading…</string>
-    <string name="button_retry">Retry</string>
     <string name="button_refresh">Refresh</string>
     <string name="format_price">%,.2f</string>
     <string name="format_percentage">%+.2f%%</string>
     <string name="status_updating">Updating…</string>
-    <string name="status_last_updated">Last updated: %s</string>
     <string name="error_network">Update failed, check your internet connection.</string>
     <string name="error_server">Update failed, check your internet connection.</string>
     <string name="error_timeout">Update failed, check your internet connection.</string>
@@ -28,7 +21,6 @@
     <string name="continue_btn">Continue</string>
     <string name="currency_toman">Toman</string>
     <string name="edit_home">Customize Home</string>
-    <string name="usd_name">US Dollar</string>
     <string name="nav_market">Market</string>
     <string name="nav_portfolio">Alerts</string>
     <string name="nav_news">News</string>
@@ -44,18 +36,9 @@
     <string name="news_category_crypto">Crypto</string>
     <string name="news_category_world">World</string>
     <string name="news_agency_all">All Agencies</string>
-    <string name="news_agency_tasnim">Tasnim</string>
-    <string name="news_agency_isna">ISNA</string>
-    <string name="news_agency_irna">IRNA</string>
-    <string name="news_agency_donya">Donya-e-Eqtesad</string>
-    <string name="news_agency_tgju">TGJU</string>
-    <string name="news_agency_mehr">Mehr</string>
-    <string name="news_agency_fars">Fars</string>
     <string name="news_read_more">Read Full Article</string>
-    <string name="news_share">Share</string>
     <string name="news_bookmarks">Bookmarked News</string>
     <string name="news_no_results">No news found.</string>
-    <string name="news_crawler_badge">Live Crawler</string>
     <string name="news_disabled_status">News section is disabled</string>
     <string name="news_enable_description">To save internet and resources, the news feed is disabled. Enable news sources to view latest news.</string>
     <string name="news_enable_action">Enable &amp; Manage News Agencies</string>
@@ -66,7 +49,6 @@
     <string name="settings_manage_agencies">Manage News Agencies</string>
     <string name="settings_news_enable_all">Enable All</string>
     <string name="settings_news_disable_all">Disable All</string>
-    <string name="settings_news_master_toggle">Show News Section</string>
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">App Settings &amp; Customization</string>
     <string name="language">Language</string>
@@ -74,7 +56,6 @@
     <string name="system_default">System Default</string>
     <string name="light_mode">Light Mode</string>
     <string name="dark_mode">Dark Mode</string>
-    <string name="coming_soon">Coming soon…</string>
     <string name="selected_items_title">Home Items</string>
     <string name="available_items_title">Available Markets</string>
     <string name="reorder_help">Touch and drag the reorder icon to change card positions on the main page.</string>
@@ -95,7 +76,6 @@
     <string name="alarm_active">Active</string>
     <string name="alarm_inactive">Triggered</string>
     <string name="alarm_triggered_title">Price Alert Triggered!</string>
-    <string name="alarm_delete_confirm">Delete Alert?</string>
     <string name="range_hour">1H</string>
     <string name="range_day">1D</string>
     <string name="range_week">1W</string>
@@ -116,7 +96,6 @@
     <string name="color_red">Red</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink">Pink</string>
-    <string name="today_date">Today: %s</string>
     <string name="digits_system_title">Number Digits System</string>
     <string name="digits_fa">Persian</string>
     <string name="digits_en">English</string>
@@ -168,17 +147,24 @@
     <string name="pull_refresh_release">Release to refresh</string>
     <string name="pull_refresh_pull">Pull to refresh</string>
     <string name="update_new_version_available">New version of Cheghad is available (%s)</string>
-    <string name="update_ready_to_install">New version %s is ready to download.\n\nChangelog:\n%s</string>
+    <string name="update_ready_to_install">New version %1$s is ready to download.\n\nChangelog:\n%2$s</string>
     <string name="update_no_changelog">Performance improvements and bug fixes</string>
     <string name="update_download_auto">Download and Install</string>
     <string name="update_download_github">Download from GitHub</string>
     <string name="update_not_now">Not now</string>
     <string name="time_just_now">Just now</string>
-    <string name="time_minutes_ago">%d minutes ago</string>
-    <string name="time_hours_ago">%d hours ago</string>
-    <string name="time_days_ago">%d days ago</string>
-    <string name="time_today">Today</string>
-    <string name="time_latest">Latest news</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%d minute ago</item>
+        <item quantity="other">%d minutes ago</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%d hour ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
     <string name="update_dialog_title">New Update Available!</string>
     <string name="update_changes_title">Changes in this version:</string>
     <string name="update_error_download">Download failed. Please try via browser.</string>
@@ -197,7 +183,6 @@
     <string name="separation_customize">Separation</string>
     <string name="settings_footer_made_by">Made with ❤️ by mmdparsa</string>
     <string name="settings_footer_github">https://github.com/mmdparsa-dev/Cheghad</string>
-    <string name="technical_chart_title">Advanced Technical Chart</string>
     <string name="technical_chart_subtitle">Candlestick, EMA 200, and RSI Indicator</string>
     <string name="technical_chart_open_btn">Advanced Technical Chart (Candles, EMA 200, RSI)</string>
     <string name="technical_chart_alarms_card">Technical Chart &amp; Market Analysis</string>
@@ -212,13 +197,9 @@
     <string name="settings_custom_color">Custom</string>
     <string name="settings_custom_color_title_bullish">Custom Bullish Candle Color</string>
     <string name="settings_custom_color_title_bearish">Custom Bearish Candle Color</string>
-    <string name="settings_custom_color_hex_label">Hex Color Code</string>
-    <string name="settings_custom_color_hex_hint">e.g. #00E676 or FF5722</string>
     <string name="settings_custom_color_confirm">Apply</string>
     <string name="settings_custom_color_cancel">Cancel</string>
-    <string name="settings_custom_color_invalid">Invalid color code</string>
     <string name="settings_custom_color_quick_palette">Popular Palette</string>
-    <string name="settings_custom_color_brightness">Color Brightness</string>
     <string name="settings_candle_preview_bullish">Bullish (+)</string>
     <string name="settings_candle_preview_bearish">Bearish (-)</string>
     <string name="settings_candle_dialog_bullish">Bullish Candle (+)</string>
