@@ -24,7 +24,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication"
-        android:localeConfig="@xml/locales_config">
+        android:localeConfig="@xml/locales_config"
+        tools:targetApi="33">
         
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -39,7 +40,6 @@
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode"
             android:exported="true"
-            android:label="@string/app_name"
             android:banner="@drawable/widget"
             android:theme="@style/Theme.App.Starting">
             <intent-filter>
