@@ -1289,17 +1289,17 @@ fun formatPrice(price: Double, digitType: String = "fa", symbol: String? = null)
     if (price.isInfinite() || price.isNaN()) return "Overflow"
     val isBtc = symbol?.equals("BTC", ignoreCase = true) == true
     val formatted = if (isBtc) {
-        java.text.NumberFormat.getNumberInstance(java.util.Locale.US).apply {
+        NumberFormat.getNumberInstance(Locale.US).apply {
             maximumFractionDigits = 0
             minimumFractionDigits = 0
         }.format(price)
     } else if (price >= 1.0) {
-        java.text.NumberFormat.getNumberInstance(java.util.Locale.US).apply {
+        NumberFormat.getNumberInstance(Locale.US).apply {
             maximumFractionDigits = 2
             minimumFractionDigits = 0
         }.format(price)
     } else {
-        String.format(java.util.Locale.US, "%.4f", price)
+        String.format(Locale.US, "%.4f", price)
     }
     return formatted.toLocalizedDigits(digitType)
 }
@@ -1307,13 +1307,13 @@ fun formatPrice(price: Double, digitType: String = "fa", symbol: String? = null)
 fun formatTargetPrice(price: Double, digitType: String = "fa"): String {
     if (price <= 0.0) return ""
     val formatted = if (price % 1.0 == 0.0) {
-        java.text.NumberFormat.getNumberInstance(java.util.Locale.US).apply {
+        NumberFormat.getNumberInstance(Locale.US).apply {
             maximumFractionDigits = 0
             minimumFractionDigits = 0
             isGroupingUsed = true
         }.format(price.toLong())
     } else {
-        java.text.NumberFormat.getNumberInstance(java.util.Locale.US).apply {
+        NumberFormat.getNumberInstance(Locale.US).apply {
             maximumFractionDigits = 2
             minimumFractionDigits = 0
             isGroupingUsed = true
@@ -1441,7 +1441,7 @@ fun formatPriceTextFieldValue(
 }
 
 fun formatPercent(percent: Double, digitType: String = "fa"): String {
-    val formattedValue = String.format(java.util.Locale.US, "%.2f", percent)
+    val formattedValue = String.format(Locale.US, "%.2f", percent)
     if (formattedValue == "0.00" || formattedValue == "-0.00") {
         return "0.00%".toLocalizedDigits(digitType)
     }
@@ -1465,7 +1465,7 @@ fun formatTimeAgo(context: Context, timestamp: Long): String {
 }
 
 fun getLocalizedTitle(symbol: String, rawTitle: String): String {
-    val isEnglish = java.util.Locale.getDefault().language == "en"
+    val isEnglish = Locale.getDefault().language == "en"
     val s = symbol.uppercase()
     if (isEnglish) {
         return when {
@@ -1648,8 +1648,8 @@ fun Material3CircularWavyProgressIndicator(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = color.copy(alpha = 0.2f),
-    strokeWidth: androidx.compose.ui.unit.Dp = 2.5.dp,
-    amplitude: androidx.compose.ui.unit.Dp = 2.dp,
+    strokeWidth: Dp = 2.5.dp,
+    amplitude: Dp = 2.dp,
     waveCount: Int = 6
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "CircularWavyProgress")
@@ -1718,19 +1718,19 @@ fun WaveformSyncButton(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val cornerRadius by androidx.compose.animation.core.animateDpAsState(
+    val cornerRadius by animateDpAsState(
         targetValue = if (isLoading) 24.dp else 16.dp,
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-            stiffness = androidx.compose.animation.core.Spring.StiffnessLow
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessLow
         ),
         label = "ShapeAnim"
     )
 
-    val bgColor by androidx.compose.animation.animateColorAsState(
+    val bgColor by animateColorAsState(
         targetValue = if (isLoading) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
         else MaterialTheme.colorScheme.primaryContainer,
-        animationSpec = androidx.compose.animation.core.tween(400),
+        animationSpec = tween(400),
         label = "BgColorAnim"
     )
 
@@ -1745,12 +1745,14 @@ fun WaveformSyncButton(
             }),
         contentAlignment = Alignment.Center
     ) {
-        androidx.compose.animation.AnimatedContent(
+        AnimatedContent(
             targetState = isLoading,
             transitionSpec = {
-                (androidx.compose.animation.scaleIn(animationSpec = androidx.compose.animation.core.spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy)) +
-                        androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200))).togetherWith(
-                    androidx.compose.animation.scaleOut(androidx.compose.animation.core.tween(200)) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200))
+                (scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy)) +
+                        fadeIn(tween(200))).togetherWith(
+                    scaleOut(tween(200)) + fadeOut(
+                        tween(200)
+                    )
                 )
             },
             label = "SyncAnim"
@@ -1787,9 +1789,9 @@ fun TopAppBar(
     modifier: Modifier = Modifier
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val formattedToday = remember(calendarType, digitType) {
-        val isEng = java.util.Locale.getDefault().language == "en"
+        val isEng = Locale.getDefault().language == "en"
         val dateText = if (calendarType == "jalali") {
             try {
                 val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
@@ -1804,12 +1806,12 @@ fun TopAppBar(
                 }
                 "$day ${monthNames[month - 1]} $year"
             } catch (e: Exception) {
-                val sdf = java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.getDefault())
-                sdf.format(java.util.Date())
+                val sdf = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault())
+                sdf.format(Date())
             }
         } else {
-            val sdf = java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.getDefault())
-            sdf.format(java.util.Date())
+            val sdf = SimpleDateFormat("d MMMM yyyy", Locale.getDefault())
+            sdf.format(Date())
         }
         dateText.toLocalizedDigits(digitType)
     }
@@ -1846,13 +1848,13 @@ fun TopAppBar(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))) {
-            val editCornerRadius by androidx.compose.animation.core.animateDpAsState(
+            val editCornerRadius by animateDpAsState(
                 targetValue = if (isEditingHome) adaptiveDp(22f) else adaptiveDp(12f),
                 animationSpec = motionScheme.defaultSpatialSpec(),
                 label = "EditShapeAnim"
             )
 
-            val editBgColor by androidx.compose.animation.animateColorAsState(
+            val editBgColor by animateColorAsState(
                 targetValue = if (isEditingHome) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.primaryContainer,
                 animationSpec = motionScheme.defaultEffectsSpec(),
@@ -1889,7 +1891,7 @@ fun TopAppBar(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.animation.AnimatedContent(
+                AnimatedContent(
                     targetState = isEditingHome,
                     transitionSpec = {
                         (scaleIn(animationSpec = motionScheme.defaultSpatialSpec()) +
@@ -1983,9 +1985,9 @@ data class HomeRowConfig(
 @Composable
 fun RenderCard(
     style: String,
-    item: com.mmdparsadev.cheghad.data.models.CurrencyItem?,
+    item: CurrencyItem?,
     isMerged: Boolean,
-    onClickItem: (com.mmdparsadev.cheghad.data.models.CurrencyItem) -> Unit,
+    onClickItem: (CurrencyItem) -> Unit,
     isEditing: Boolean,
     digitType: String,
     colorSchemeMode: String,
@@ -2015,7 +2017,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
         }
-        val heroBgColor by androidx.compose.animation.animateColorAsState(
+        val heroBgColor by animateColorAsState(
             targetValue = targetHeroBgColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "HeroBgColor"
@@ -2032,7 +2034,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.onSurface
         }
-        val heroContentColor by androidx.compose.animation.animateColorAsState(
+        val heroContentColor by animateColorAsState(
             targetValue = targetHeroContentColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "HeroContentColor"
@@ -2051,7 +2053,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.outlineVariant
         }
-        val heroBorderColor by androidx.compose.animation.animateColorAsState(
+        val heroBorderColor by animateColorAsState(
             targetValue = targetHeroBorderColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "HeroBorderColor"
@@ -2062,7 +2064,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.surfaceVariant
         }
-        val heroIconBg by androidx.compose.animation.animateColorAsState(
+        val heroIconBg by animateColorAsState(
             targetValue = targetHeroIconBg,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "HeroIconBg"
@@ -2073,7 +2075,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.primary
         }
-        val heroIconColor by androidx.compose.animation.animateColorAsState(
+        val heroIconColor by animateColorAsState(
             targetValue = targetHeroIconColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "HeroIconColor"
@@ -2155,7 +2157,7 @@ fun RenderCard(
                             .padding(horizontal = adaptiveDp(12f), vertical = adaptiveDp(6f))
                     ) {
                         val percentStr = if (item != null) formatPercent(usdChange, digitType) else "------"
-                        androidx.compose.animation.AnimatedContent(
+                        AnimatedContent(
                             targetState = percentStr,
                             transitionSpec = {
                                 fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(fadeOut(motionScheme.defaultEffectsSpec()))
@@ -2176,10 +2178,10 @@ fun RenderCard(
                 ) {
                     val formattedPrice = if (item != null) formatPrice(item.currentPrice, digitType, item.symbol) else "------"
                     val unitStr = androidx.compose.ui.res.stringResource(R.string.currency_toman)
-                    androidx.compose.animation.AnimatedContent(
+                    AnimatedContent(
                         targetState = formattedPrice,
                         transitionSpec = {
-                            androidx.compose.animation.fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                            fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
                                 fadeOut(motionScheme.defaultEffectsSpec())
                             )
                         },
@@ -2221,7 +2223,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.surface
         }
-        val smallBgColor by androidx.compose.animation.animateColorAsState(
+        val smallBgColor by animateColorAsState(
             targetValue = targetSmallBgColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "SmallBgColor"
@@ -2238,7 +2240,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.onBackground
         }
-        val smallContentColor by androidx.compose.animation.animateColorAsState(
+        val smallContentColor by animateColorAsState(
             targetValue = targetSmallContentColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "SmallContentColor"
@@ -2249,7 +2251,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.outlineVariant
         }
-        val smallBorderColor by androidx.compose.animation.animateColorAsState(
+        val smallBorderColor by animateColorAsState(
             targetValue = targetSmallBorderColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "SmallBorderColor"
@@ -2297,7 +2299,7 @@ fun RenderCard(
             borderWidth = smallFocus.borderWidth
         )
     } else {
-        val isEngCard = java.util.Locale.getDefault().language == "en"
+        val isEngCard = Locale.getDefault().language == "en"
         val unitToman = androidx.compose.ui.res.stringResource(R.string.currency_toman)
         val changeVal = item?.changePercentage ?: 0.0
         val isDark = MaterialTheme.colorScheme.background.red < 0.5f
@@ -2316,7 +2318,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.surface
         }
-        val cardBgColor by androidx.compose.animation.animateColorAsState(
+        val cardBgColor by animateColorAsState(
             targetValue = targetCardBgColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "CardBgColor"
@@ -2333,7 +2335,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.onSurface
         }
-        val cardContentColor by androidx.compose.animation.animateColorAsState(
+        val cardContentColor by animateColorAsState(
             targetValue = targetCardContentColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "CardContentColor"
@@ -2352,7 +2354,7 @@ fun RenderCard(
         } else {
             MaterialTheme.colorScheme.outlineVariant
         }
-        val cardBorderColor by androidx.compose.animation.animateColorAsState(
+        val cardBorderColor by animateColorAsState(
             targetValue = targetCardBorderColor,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "CardBorderColor"
@@ -2418,7 +2420,7 @@ fun BentoGrid(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val context = LocalContext.current
-    val sharedPrefs = remember { context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE) }
+    val sharedPrefs = remember { context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
 
     var row1Merged by remember {
         mutableStateOf(sharedPrefs.getBoolean("row1_merged", true))
@@ -2606,7 +2608,7 @@ fun BentoGrid(
                 }
             }
 
-            androidx.compose.animation.AnimatedVisibility(
+            AnimatedVisibility(
                 visible = isEditing,
                 enter = fadeIn() + scaleIn(initialScale = 0.7f),
                 exit = fadeOut() + scaleOut(targetScale = 0.7f),
@@ -2725,7 +2727,7 @@ fun BentoGrid(
             rowsConfig.forEachIndexed { rowIndex, rowConfig ->
                 androidx.compose.animation.AnimatedVisibility(
                     visible = isEditing,
-                    enter = androidx.compose.animation.fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
+                    enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
                     exit = fadeOut(motionScheme.defaultEffectsSpec()) + shrinkVertically(motionScheme.defaultSpatialSpec())
                 ) {
                     Row(
@@ -2816,10 +2818,10 @@ fun BentoGrid(
                 }
 
                 val slots = slotIndices.getOrNull(rowIndex) ?: emptyList()
-                androidx.compose.animation.AnimatedContent(
+                AnimatedContent(
                     targetState = rowConfig.isMerged,
                     transitionSpec = {
-                        (androidx.compose.animation.fadeIn(
+                        (fadeIn(
                             animationSpec = motionScheme.defaultEffectsSpec()
                         ) + scaleIn(
                             initialScale = 0.95f,
@@ -3107,8 +3109,8 @@ fun BentoGrid(
                                         )
                                         Text(
                                             text = when (item.category) {
-                                                com.mmdparsadev.cheghad.data.models.CurrencyType.Crypto -> "🪙"
-                                                com.mmdparsadev.cheghad.data.models.CurrencyType.GoldAndCoin -> "🥇"
+                                                CurrencyType.Crypto -> "🪙"
+                                                CurrencyType.GoldAndCoin -> "🥇"
                                                 else -> "💵"
                                             },
                                             fontSize = adaptiveSp(16f)
@@ -3180,10 +3182,10 @@ fun SecondaryCard(
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(title, fontSize = adaptiveSp(14f), fontWeight = FontWeight.Bold, color = contentColor, fontFamily = getFontFamilyForText(title))
-                androidx.compose.animation.AnimatedContent(
+                AnimatedContent(
                     targetState = trend,
                     transitionSpec = {
-                        androidx.compose.animation.fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                        fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
                             fadeOut(motionScheme.defaultEffectsSpec())
                         )
                     },
@@ -3311,7 +3313,7 @@ fun BottomNavigationBar(currentScreen: String, onScreenSelected: (String) -> Uni
 }
 
 @Composable
-fun NavBarItem(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, isSelected: Boolean, onClick: () -> Unit) {
+fun NavBarItem(title: String, icon: ImageVector, isSelected: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val isTv = isTvDevice()
     val interactionSource = remember { MutableInteractionSource() }
@@ -3729,7 +3731,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun EditHomeBottomSheet(
     items: List<CurrencyItem>,
@@ -3997,7 +3999,7 @@ fun EditHomeBottomSheet(
 @Composable
 fun SettingsCard(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -5499,7 +5501,7 @@ fun SettingsScreen(
                                 .size(adaptiveDp(48f))
                                 .clip(CircleShape)
                                 .background(
-                                    if (colorOption == com.mmdparsadev.cheghad.ui.theme.AppThemeColor.DEFAULT)
+                                    if (colorOption == AppThemeColor.DEFAULT)
                                         Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))
                                     else Brush.linearGradient(listOf(colorOption.seedColor, colorOption.seedColor))
                                 )
@@ -5662,11 +5664,11 @@ fun SettingsScreen(
             icon = Icons.Default.Category
         ) {
             val categories = listOf(
-                com.mmdparsadev.cheghad.data.models.NewsCategory.Economic to R.string.news_category_economic,
-                com.mmdparsadev.cheghad.data.models.NewsCategory.CurrencyGold to R.string.news_category_currency,
-                com.mmdparsadev.cheghad.data.models.NewsCategory.Bourse to R.string.news_category_bourse,
-                com.mmdparsadev.cheghad.data.models.NewsCategory.Crypto to R.string.news_category_crypto,
-                com.mmdparsadev.cheghad.data.models.NewsCategory.World to R.string.news_category_world
+                NewsCategory.Economic to R.string.news_category_economic,
+                NewsCategory.CurrencyGold to R.string.news_category_currency,
+                NewsCategory.Bourse to R.string.news_category_bourse,
+                NewsCategory.Crypto to R.string.news_category_crypto,
+                NewsCategory.World to R.string.news_category_world
             )
 
             categories.forEachIndexed { index, (cat, titleRes) ->
@@ -5852,9 +5854,9 @@ fun SettingsScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = androidx.compose.ui.res.stringResource(
+                    text = stringResource(
                         R.string.version_label,
-                        com.mmdparsadev.cheghad.BuildConfig.VERSION_NAME
+                        BuildConfig.VERSION_NAME
                     ),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -5938,21 +5940,21 @@ fun InteractiveAssetChart(
     val primaryGlowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
     val primaryLineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
 
-    var animationPlayed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    val animationProgress by androidx.compose.animation.core.animateFloatAsState(
+    var animationPlayed by androidx.compose.runtime.remember { mutableStateOf(false) }
+    val animationProgress by animateFloatAsState(
         targetValue = if (animationPlayed) 1f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
         label = "ChartAnim"
     )
     androidx.compose.runtime.LaunchedEffect(points) {
         animationPlayed = false
-        kotlinx.coroutines.delay(50)
+        delay(50)
         animationPlayed = true
     }
 
     val isTv = isTvDevice()
     var isChartFocused by remember { mutableStateOf(false) }
-    val tvBorderColor by androidx.compose.animation.animateColorAsState(
+    val tvBorderColor by animateColorAsState(
         targetValue = if (isTv && isChartFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
         animationSpec = tween(180),
         label = "SimpleChartBorder"
@@ -6109,7 +6111,7 @@ fun InteractiveAssetChart(
                         }
                         drawPath(
                             path = fillPath,
-                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            brush = Brush.verticalGradient(
                                 colors = listOf(chartColor.copy(alpha = 0.25f * animationProgress), Color.Transparent),
                                 startY = 0f,
                                 endY = height
@@ -6182,7 +6184,7 @@ fun InteractiveAssetChart(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssetDetailDialog(
-    item: com.mmdparsadev.cheghad.data.models.CurrencyItem,
+    item: CurrencyItem,
     timeRangeOrder: List<TimeRange>,
     historyPoints: List<Double>,
     isHistoryLoading: Boolean,
@@ -6398,10 +6400,10 @@ fun AssetDetailDialog(
                 verticalAlignment = Alignment.Bottom
             ) {
                 Column {
-                    androidx.compose.animation.AnimatedContent(
+                    AnimatedContent(
                         targetState = displayLabel.toLocalizedDigits(digitType),
                         transitionSpec = {
-                            (androidx.compose.animation.fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                            (fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
                                     slideInVertically(animationSpec = motionScheme.defaultEffectsSpec()) { height -> height / 2 })
                                 .togetherWith(
                                     fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
@@ -6417,11 +6419,11 @@ fun AssetDetailDialog(
                         )
                     }
                     Spacer(modifier = Modifier.height(adaptiveDp(4f)))
-                    androidx.compose.animation.AnimatedContent(
+                    AnimatedContent(
                         targetState = formattedDisplayPrice,
                         transitionSpec = {
-                            androidx.compose.animation.fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
-                                androidx.compose.animation.fadeOut(motionScheme.defaultEffectsSpec())
+                            fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                                fadeOut(motionScheme.defaultEffectsSpec())
                             )
                         },
                         label = "DialogPriceAnim"
@@ -6619,8 +6621,8 @@ fun AssetDetailDialog(
                         },
                         label = { Text(androidx.compose.ui.res.stringResource(R.string.alarm_target_price)) },
                         singleLine = true,
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
                         ),
                         textStyle = LocalTextStyle.current.copy(
                             fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
@@ -6668,7 +6670,7 @@ fun AssetDetailDialog(
                     Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
                     // Save button
-                    val context = androidx.compose.ui.platform.LocalContext.current
+                    val context = LocalContext.current
                     Button(
                         onClick = {
                             val price = parseTargetPrice(targetPriceTextFieldValue.text)
@@ -6696,10 +6698,10 @@ fun AssetDetailDialog(
 
 @Composable
 fun EditAlarmDialog(
-    alarm: com.mmdparsadev.cheghad.data.models.AlarmEntity,
+    alarm: AlarmEntity,
     digitType: String = "fa",
     onDismiss: () -> Unit,
-    onSaveAlarm: (updatedAlarm: com.mmdparsadev.cheghad.data.models.AlarmEntity) -> Unit
+    onSaveAlarm: (updatedAlarm: AlarmEntity) -> Unit
 ) {
     val context = LocalContext.current
     var targetPriceTextFieldValue by remember(alarm.id) {
@@ -6735,7 +6737,7 @@ fun EditAlarmDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = androidx.compose.ui.res.stringResource(R.string.edit_alarm_title, getLocalizedTitle(alarm.symbol, alarm.title)),
+                        text = stringResource(R.string.edit_alarm_title, getLocalizedTitle(alarm.symbol, alarm.title)),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -6757,8 +6759,8 @@ fun EditAlarmDialog(
                     },
                     label = { Text(androidx.compose.ui.res.stringResource(R.string.alarm_target_price)) },
                     singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number
                     ),
                     textStyle = LocalTextStyle.current.copy(
                         fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
@@ -6805,7 +6807,7 @@ fun EditAlarmDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                val context = androidx.compose.ui.platform.LocalContext.current
+                val context = LocalContext.current
                 Button(
                     onClick = {
                         val price = parseTargetPrice(targetPriceTextFieldValue.text)
@@ -6873,12 +6875,12 @@ fun ConditionCard(
 
 @Composable
 fun AlarmsScreen(
-    alarms: List<com.mmdparsadev.cheghad.data.models.AlarmEntity>,
+    alarms: List<AlarmEntity>,
     innerPadding: PaddingValues,
     colorSchemeMode: String = "standard",
     digitType: String = "fa",
-    onDeleteAlarm: (com.mmdparsadev.cheghad.data.models.AlarmEntity) -> Unit,
-    onEditAlarm: (com.mmdparsadev.cheghad.data.models.AlarmEntity) -> Unit,
+    onDeleteAlarm: (AlarmEntity) -> Unit,
+    onEditAlarm: (AlarmEntity) -> Unit,
     onOpenTechnicalChart: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -6990,12 +6992,12 @@ fun AlarmsScreen(
                         text = androidx.compose.ui.res.stringResource(R.string.alarms_empty_desc),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        textAlign = TextAlign.Center
                     )
                 }
             }
         } else {
-            androidx.compose.foundation.lazy.LazyColumn(
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .weight(1f),
@@ -7025,7 +7027,7 @@ fun AlarmsScreen(
 @Composable
 fun AlarmItemCard(
     modifier: Modifier = Modifier,
-    alarm: com.mmdparsadev.cheghad.data.models.AlarmEntity,
+    alarm: AlarmEntity,
     digitType: String = "fa",
     onDelete: () -> Unit,
     onEdit: () -> Unit
@@ -7112,7 +7114,7 @@ fun AlarmItemCard(
                 Surface(
                     color = statusColor.copy(alpha = 0.15f),
                     shape = CircleShape,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, statusColor.copy(alpha = 0.4f)),
+                    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.4f)),
                     modifier = Modifier.padding(end = 8.dp)
                 ) {
                     Text(

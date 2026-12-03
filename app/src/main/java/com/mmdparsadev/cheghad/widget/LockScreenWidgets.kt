@@ -121,7 +121,7 @@ class MinimalBadgeWidget : GlanceAppWidget() {
  * Price Delta Bar Widget (2x1)
  */
 class PriceDeltaWidget : GlanceAppWidget() {
-    override val sizeMode = androidx.glance.appwidget.SizeMode.Exact
+    override val sizeMode = SizeMode.Exact
     override val stateDefinition = PreferencesGlanceStateDefinition
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
