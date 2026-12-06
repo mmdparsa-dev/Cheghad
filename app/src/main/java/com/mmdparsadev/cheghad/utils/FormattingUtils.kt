@@ -1,0 +1,349 @@
+package com.mmdparsadev.cheghad.utils
+
+import android.content.Context
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.core.graphics.toColorInt
+import com.mmdparsadev.cheghad.R
+import java.text.NumberFormat
+import java.util.Locale
+
+private val englishTitles = mapOf(
+    "USD" to "US Dollar",
+    "USDT" to "US Dollar",
+    "EUR" to "Euro",
+    "GBP" to "British Pound",
+    "CAD" to "Canadian Dollar",
+    "AUD" to "Australian Dollar",
+    "AED" to "UAE Dirham",
+    "TRY" to "Turkish Lira",
+    "CHF" to "Swiss Franc",
+    "CNY" to "Chinese Yuan",
+    "IQD" to "Iraqi Dinar",
+    "SEK" to "Swedish Krona",
+    "SAR" to "Saudi Riyal",
+    "QAR" to "Qatari Riyal",
+    "OMR" to "Omani Rial",
+    "RUB" to "Russian Ruble",
+    "BTC" to "Bitcoin",
+    "ETH" to "Ethereum",
+    "SOL" to "Solana",
+    "BNB" to "Binance Coin",
+    "XRP" to "Ripple",
+    "DOGE" to "Dogecoin",
+    "ADA" to "Cardano",
+    "TRX" to "TRON",
+    "AVAX" to "Avalanche",
+    "DOT" to "Polkadot",
+    "LINK" to "Chainlink",
+    "MATIC" to "Polygon",
+    "POL" to "Polygon",
+    "LTC" to "Litecoin",
+    "SHIB" to "Shiba Inu",
+    "TON" to "Toncoin",
+    "NEAR" to "NEAR Protocol",
+    "PEPE" to "Pepe",
+    "SUI" to "Sui",
+    "UNI" to "Uniswap",
+    "USOON" to "Ondo US Oil",
+    "GOLD" to "Emami Gold Coin",
+    "PAXG" to "Emami Gold Coin",
+    "XAU" to "Gold Ounce",
+    "BAHAR" to "Bahar Azadi Coin",
+    "NIM" to "Half Gold Coin",
+    "RAB" to "Quarter Gold Coin",
+    "GERAMI" to "Gerami Gold Coin",
+    "18AYAR" to "18K Gold (Gram)",
+    "GOLD18K" to "18K Gold (Gram)",
+    "MESGHAL" to "Gold Mesghal",
+    "BRENT" to "Brent Crude Oil",
+    "BOURSE" to "TSE Bourse Index"
+)
+
+private val persianTitles = mapOf(
+    "USD" to "دلار آمریکا",
+    "USDT" to "دلار آمریکا",
+    "EUR" to "یورو",
+    "GBP" to "پوند انگلیس",
+    "CAD" to "دلار کانادا",
+    "AUD" to "دلار استرالیا",
+    "AED" to "درهم امارات",
+    "TRY" to "لیر ترکیه",
+    "CHF" to "فرانک سوئیس",
+    "CNY" to "یوان چین",
+    "IQD" to "دینار عراق",
+    "SEK" to "کرون سوئد",
+    "SAR" to "ریال عربستان",
+    "QAR" to "ریال قطر",
+    "OMR" to "ریال عمان",
+    "RUB" to "روبل روسیه",
+    "BTC" to "بیت‌کوین",
+    "ETH" to "اتریوم",
+    "SOL" to "سولانا",
+    "BNB" to "بایننس کوین",
+    "XRP" to "ریپل",
+    "DOGE" to "دوج‌کوین",
+    "ADA" to "کاردانو",
+    "TRX" to "ترون",
+    "AVAX" to "آوالانچ",
+    "DOT" to "پولکادات",
+    "LINK" to "چین‌لینک",
+    "MATIC" to "پلی‌گون",
+    "POL" to "پلی‌گون",
+    "LTC" to "لایت‌کوین",
+    "SHIB" to "شیبا اینو",
+    "TON" to "تون‌کوین",
+    "NEAR" to "نیر پروتکل",
+    "PEPE" to "پپه",
+    "SUI" to "سویی",
+    "UNI" to "یونی‌سواپ",
+    "USOON" to "توکن نفت (USOON)",
+    "GOLD" to "سکه امامی",
+    "PAXG" to "سکه امامی",
+    "XAU" to "انس طلا",
+    "BAHAR" to "سکه بهار آزادی",
+    "NIM" to "نیم سکه",
+    "RAB" to "ربع سکه",
+    "GERAMI" to "سکه گرمی",
+    "18AYAR" to "طلای ۱۸ عیار",
+    "GOLD18K" to "طلای ۱۸ عیار",
+    "MESGHAL" to "مثقال طلا",
+    "BRENT" to "نفت برنت",
+    "BOURSE" to "شاخص بورس"
+)
+
+private val persianRawTitleFallbacks = listOf(
+    "US Dollar" to "دلار آمریکا",
+    "Dollar" to "دلار آمریکا",
+    "Euro" to "یورو",
+    "Pound" to "پوند انگلیس",
+    "Canadian" to "دلار کانادا",
+    "Australian" to "دلار استرالیا",
+    "Dirham" to "درهم امارات",
+    "Lira" to "لیر ترکیه",
+    "Franc" to "فرانک سوئیس",
+    "Yuan" to "یوان چین",
+    "Dinar" to "دینار عراق",
+    "Krona" to "کرون سوئد",
+    "Riyal" to "ریال عربستان",
+    "Ruble" to "روبل روسیه",
+    "Gold Coin" to "سکه امامی",
+    "Emami" to "سکه امامی",
+    "Gold Ounce" to "انس طلا",
+    "Gold Mesghal" to "مثقال طلا",
+    "18k Gold" to "طلای ۱۸ عیار",
+    "Brent Oil" to "نفت برنت",
+    "Bourse" to "شاخص بورس",
+    "Bitcoin" to "بیت‌کوین",
+    "Ethereum" to "اتریوم"
+)
+
+fun String.toLocalizedDigits(digitType: String): String {
+    if (isEmpty() || digitType == "en") return this
+    val builder = StringBuilder(length)
+    for (ch in this) {
+        when {
+            ch in '0'..'9' -> {
+                val digit = ch - '0'
+                builder.append(if (digitType == "fa") ('\u06F0' + digit) else ('\u0660' + digit))
+            }
+            digitType == "fa" && ch == '%' -> builder.append('٪')
+            else -> builder.append(ch)
+        }
+    }
+    return builder.toString()
+}
+
+fun formatPrice(price: Double, digitType: String = "fa", symbol: String? = null): String {
+    if (price.isInfinite() || price.isNaN()) return "Overflow"
+    val isBtc = symbol?.equals("BTC", ignoreCase = true) == true
+    val formatted = when {
+        isBtc -> NumberFormat.getNumberInstance(Locale.US).apply {
+            maximumFractionDigits = 0
+            minimumFractionDigits = 0
+        }.format(price)
+        price >= 1.0 -> NumberFormat.getNumberInstance(Locale.US).apply {
+            maximumFractionDigits = 2
+            minimumFractionDigits = 0
+        }.format(price)
+        else -> String.format(Locale.US, "%.4f", price)
+    }
+    return formatted.toLocalizedDigits(digitType)
+}
+
+fun formatTargetPrice(price: Double, digitType: String = "fa"): String {
+    if (price <= 0.0) return ""
+    val formatter = NumberFormat.getNumberInstance(Locale.US).apply {
+        isGroupingUsed = true
+        minimumFractionDigits = 0
+        maximumFractionDigits = if (price % 1.0 == 0.0) 0 else 2
+    }
+    val formatted = if (price % 1.0 == 0.0) formatter.format(price.toLong()) else formatter.format(price)
+    return formatted.toLocalizedDigits(digitType)
+}
+
+fun formatPriceInput(input: String, digitType: String): String {
+    if (input.isEmpty()) return ""
+
+    val sb = StringBuilder()
+    var hasDecimal = false
+    for (ch in input) {
+        when {
+            ch in '0'..'9' -> sb.append(ch)
+            ch in '\u06F0'..'\u06F9' -> sb.append((ch - '\u06F0' + '0'.code).toChar())
+            ch in '\u0660'..'\u0669' -> sb.append((ch - '\u0660' + '0'.code).toChar())
+            (ch == '.' || ch == '٫' || ch == '/') && !hasDecimal -> {
+                sb.append('.')
+                hasDecimal = true
+            }
+        }
+    }
+    val clean = sb.toString()
+    if (clean.isEmpty()) return ""
+    if (clean == ".") return "0.".toLocalizedDigits(digitType)
+
+    val parts = clean.split('.')
+    val intPartRaw = parts[0]
+    val decPartRaw = if (parts.size > 1) parts[1] else null
+
+    val intPartTrimmed = if (intPartRaw.length > 1 && intPartRaw.startsWith('0')) {
+        intPartRaw.trimStart('0').ifEmpty { "0" }
+    } else {
+        intPartRaw
+    }
+
+    val formattedIntPart = if (intPartTrimmed.isEmpty()) {
+        "0"
+    } else {
+        val len = intPartTrimmed.length
+        buildString(len + len / 3) {
+            for (i in 0 until len) {
+                if (i > 0 && (len - i) % 3 == 0) append(',')
+                append(intPartTrimmed[i])
+            }
+        }
+    }
+
+    val finalFormatted = when {
+        decPartRaw != null -> "$formattedIntPart.${decPartRaw.take(4)}"
+        clean.endsWith('.') -> "$formattedIntPart."
+        else -> formattedIntPart
+    }
+
+    return finalFormatted.toLocalizedDigits(digitType)
+}
+
+private fun Char.isSignificantPriceChar(): Boolean =
+    this in '0'..'9' || this in '\u06F0'..'\u06F9' || this in '\u0660'..'\u0669' ||
+        this == '.' || this == '٫' || this == '/'
+
+fun formatPriceTextFieldValue(
+    oldValue: TextFieldValue,
+    newValue: TextFieldValue,
+    digitType: String
+): TextFieldValue {
+    var rawText = newValue.text
+    var cursorEnd = newValue.selection.end
+
+    // Backspacing directly onto a grouping comma should erase the digit behind it too,
+    // otherwise reformatting puts the exact same comma right back and feels stuck.
+    if (newValue.text.length == oldValue.text.length - 1 &&
+        oldValue.selection.start == oldValue.selection.end &&
+        oldValue.selection.start > 0
+    ) {
+        val deletedCharIndex = oldValue.selection.start - 1
+        val deletedChar = oldValue.text[deletedCharIndex]
+        if ((deletedChar == ',' || deletedChar == '،') && deletedCharIndex > 0) {
+            rawText = rawText.removeRange(deletedCharIndex - 1, deletedCharIndex)
+            cursorEnd = (cursorEnd - 1).coerceAtLeast(0)
+        }
+    }
+
+    if (rawText.isEmpty()) return TextFieldValue("", selection = TextRange.Zero)
+
+    val cursorBounded = cursorEnd.coerceIn(0, rawText.length)
+    var sigCharsBeforeCursor = 0
+    for (i in 0 until cursorBounded) {
+        if (rawText[i].isSignificantPriceChar()) sigCharsBeforeCursor++
+    }
+
+    val formatted = formatPriceInput(rawText, digitType)
+    if (formatted.isEmpty()) return TextFieldValue("", selection = TextRange.Zero)
+
+    var newCursor = 0
+    if (sigCharsBeforeCursor > 0) {
+        var count = 0
+        for (i in formatted.indices) {
+            if (formatted[i].isSignificantPriceChar()) count++
+            if (count <= sigCharsBeforeCursor) newCursor = i + 1
+        }
+    }
+
+    return TextFieldValue(text = formatted, selection = TextRange(newCursor.coerceIn(0, formatted.length)))
+}
+
+fun formatPercent(percent: Double, digitType: String = "fa"): String {
+    val formattedValue = String.format(Locale.US, "%.2f", percent)
+    if (formattedValue == "0.00" || formattedValue == "-0.00") {
+        return "0.00%".toLocalizedDigits(digitType)
+    }
+    val sign = if (percent > 0) "+" else ""
+    return "$sign$formattedValue%".toLocalizedDigits(digitType)
+}
+
+fun formatTimeAgo(context: Context, timestamp: Long): String {
+    val diff = System.currentTimeMillis() - timestamp
+    if (diff <= 0) return context.getString(R.string.time_just_now)
+    val minutes = diff / (1000 * 60)
+    val hours = minutes / 60
+    val days = hours / 24
+    return when {
+        minutes < 2 -> context.getString(R.string.time_just_now)
+        minutes < 60 -> {
+            val count = minutes.toInt()
+            context.resources.getQuantityString(R.plurals.time_minutes_ago, count, count)
+        }
+        hours < 24 -> {
+            val count = hours.toInt()
+            context.resources.getQuantityString(R.plurals.time_hours_ago, count, count)
+        }
+        else -> {
+            val count = days.toInt()
+            context.resources.getQuantityString(R.plurals.time_days_ago, count, count)
+        }
+    }
+}
+
+fun getLocalizedTitle(symbol: String, rawTitle: String): String {
+    val key = symbol.uppercase()
+    if (Locale.getDefault().language == "en") {
+        return englishTitles[key] ?: rawTitle
+    }
+    persianTitles[key]?.let { return it }
+    return persianRawTitleFallbacks.firstOrNull { (needle, _) ->
+        rawTitle.contains(needle, ignoreCase = true)
+    }?.second ?: rawTitle
+}
+
+fun parseTargetPrice(priceStr: String): Double? {
+    val normalized = buildString(priceStr.length) {
+        for (ch in priceStr) {
+            when {
+                ch == ',' || ch == '،' || ch == ' ' -> Unit
+                ch == '٫' -> append('.')
+                ch in '\u06F0'..'\u06F9' -> append((ch - '\u06F0' + '0'.code).toChar())
+                ch in '\u0660'..'\u0669' -> append((ch - '\u0660' + '0'.code).toChar())
+                else -> append(ch)
+            }
+        }
+    }.trim()
+    return normalized.toDoubleOrNull()
+}
+
+fun parseHexColor(hex: String, fallback: Color = Color.Gray): Color =
+    try {
+        Color(hex.toColorInt())
+    } catch (_: Exception) {
+        fallback
+    }
