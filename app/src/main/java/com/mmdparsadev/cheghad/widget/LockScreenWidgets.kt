@@ -5,8 +5,6 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -16,7 +14,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.currentState
 import androidx.glance.background
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.unit.ColorProvider
@@ -45,8 +42,8 @@ import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
-import com.mmdparsadev.cheghad.formatPercent
-import com.mmdparsadev.cheghad.formatPrice
+import com.mmdparsadev.cheghad.utils.formatPercent
+import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
 import kotlin.math.min
 

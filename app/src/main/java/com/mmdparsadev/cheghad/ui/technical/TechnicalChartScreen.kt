@@ -14,8 +14,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
@@ -68,7 +66,6 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.CandlestickChart
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.CropSquare
@@ -152,16 +149,15 @@ import com.mmdparsadev.cheghad.data.models.EmaAssetAnalysis
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
 import com.mmdparsadev.cheghad.data.models.EmaTouchStatus
 import com.mmdparsadev.cheghad.data.repository.TechnicalRepository
-import com.mmdparsadev.cheghad.formatPrice
-import com.mmdparsadev.cheghad.getLocalizedTitle
-import com.mmdparsadev.cheghad.isTvDevice
-import com.mmdparsadev.cheghad.toLocalizedDigits
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
+import com.mmdparsadev.cheghad.utils.formatPrice
+import com.mmdparsadev.cheghad.utils.getLocalizedTitle
+import com.mmdparsadev.cheghad.utils.toLocalizedDigits
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 enum class ExportFormat {
     PNG, PDF

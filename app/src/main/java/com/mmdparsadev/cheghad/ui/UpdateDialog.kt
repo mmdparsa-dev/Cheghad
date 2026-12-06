@@ -1,8 +1,5 @@
 package com.mmdparsadev.cheghad.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.*
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.runtime.*
@@ -36,7 +32,7 @@ import com.mmdparsadev.cheghad.BuildConfig
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.update.GitHubRelease
 import com.mmdparsadev.cheghad.data.update.UpdateManager
-import com.mmdparsadev.cheghad.isTvDevice
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import kotlinx.coroutines.launch
 
 @Composable

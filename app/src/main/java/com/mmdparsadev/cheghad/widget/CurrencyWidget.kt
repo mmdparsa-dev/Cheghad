@@ -39,16 +39,14 @@ import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.CurrencyType
-import com.mmdparsadev.cheghad.formatPercent
-import com.mmdparsadev.cheghad.formatPrice
-import com.mmdparsadev.cheghad.getLocalizedTitle
+import com.mmdparsadev.cheghad.utils.formatPercent
+import com.mmdparsadev.cheghad.utils.formatPrice
+import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
 import androidx.compose.ui.graphics.toArgb
 import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.data.repository.dataStore
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import androidx.datastore.preferences.core.Preferences as DataStorePreferences
 import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
 import kotlin.math.min
 

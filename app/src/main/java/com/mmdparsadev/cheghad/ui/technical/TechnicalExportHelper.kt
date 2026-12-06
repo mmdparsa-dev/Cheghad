@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -21,7 +20,7 @@ import com.mmdparsadev.cheghad.data.models.CandleData
 import com.mmdparsadev.cheghad.data.models.ChartTimeframe
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
-import com.mmdparsadev.cheghad.getLocalizedTitle
+import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat

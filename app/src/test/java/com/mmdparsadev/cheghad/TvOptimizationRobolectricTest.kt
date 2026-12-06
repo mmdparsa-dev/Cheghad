@@ -23,9 +23,13 @@ import com.mmdparsadev.cheghad.data.models.EmaPeriod
 import com.mmdparsadev.cheghad.data.models.NewsArticle
 import com.mmdparsadev.cheghad.data.models.NewsCategory
 import com.mmdparsadev.cheghad.data.models.PriceDirection
+import com.mmdparsadev.cheghad.data.models.TimeRange
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.NewsScreen
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
+import com.mmdparsadev.cheghad.ui.settings.SettingsSwitchRow
+import com.mmdparsadev.cheghad.ui.settings.TimeRangeReorderSection
 import com.mmdparsadev.cheghad.ui.technical.TechnicalCandlestickChart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

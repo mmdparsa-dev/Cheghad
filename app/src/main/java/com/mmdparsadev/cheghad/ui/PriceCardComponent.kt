@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.PriceDirection
-import com.mmdparsadev.cheghad.isTvDevice
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import java.util.Locale
 
 /**

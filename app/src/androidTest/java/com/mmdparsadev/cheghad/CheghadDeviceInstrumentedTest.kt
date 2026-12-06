@@ -28,8 +28,11 @@ import com.mmdparsadev.cheghad.data.models.CurrencyType
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
 import com.mmdparsadev.cheghad.data.models.NewsCategory
 import com.mmdparsadev.cheghad.data.models.PriceDirection
+import com.mmdparsadev.cheghad.data.models.TimeRange
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.ui.NewsScreen
+import com.mmdparsadev.cheghad.ui.calculator.CurrencyCalculatorScreen
+import com.mmdparsadev.cheghad.ui.settings.TimeRangeReorderSection
 import com.mmdparsadev.cheghad.ui.technical.TechnicalCandlestickChart
 import com.mmdparsadev.cheghad.ui.technical.formatCandleDateTime
 import org.junit.Assert.assertEquals

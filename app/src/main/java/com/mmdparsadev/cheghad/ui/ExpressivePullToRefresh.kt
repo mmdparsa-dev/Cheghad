@@ -13,7 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import com.mmdparsadev.cheghad.R
-import com.mmdparsadev.cheghad.isTvDevice
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow

@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
-import com.mmdparsadev.cheghad.isTvDevice
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.viewmodel.CurrencyUiState
 
 data class TvFocusState(
