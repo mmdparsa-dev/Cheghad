@@ -24,16 +24,16 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'zulu'
-          java-version: '21'
+          java-version: '27'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Make gradlew executable
         run: chmod +x gradlew
@@ -44,4 +44,4 @@ jobs:
           echo '{"project_info":{"project_number":"0","project_id":"dummy"},"client":[{"client_info":{"mobilesdk_app_id":"1:0:android:0","android_client_info":{"package_name":"com.mmdparsadev.cheghad"}}}]}' > app/google-services.json
 
       - name: Run Checks and Build
-        run: ./gradlew testDebugUnitTest -x processDebugGoogleServices --no-daemon
+        run: ./gradlew assembleDirectDebug assembleStoreDebug testDirectDebugUnitTest testStoreDebugUnitTest -x processDirectDebugGoogleServices -x processStoreDebugGoogleServices --no-daemon
