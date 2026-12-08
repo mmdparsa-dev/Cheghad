@@ -6,4 +6,5 @@
   alias(libs.plugins.google.devtools.ksp) apply false
   alias(libs.plugins.roborazzi) apply false
   alias(libs.plugins.google.services) apply false
+  alias(libs.plugins.cyclonedx.bom)
 }
