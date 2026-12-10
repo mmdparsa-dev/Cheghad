@@ -96,6 +96,7 @@
 یا 
 
 [<img width="250" alt="دریافت از کافه بازار" src="https://github.com/user-attachments/assets/4cd0ebc7-de67-461a-a4a3-d8e72e3d6f87" />](https://cafebazaar.ir/app/com.mmdparsadev.cheghad)
+[<img width="250" alt="دریافت از مایکت" src="https://github.com/user-attachments/assets/34619a6f-7c82-4126-94e1-bd2eb202b7f5" />](https://myket.ir/app/com.mmdparsadev.cheghad)
  
 ---
 
