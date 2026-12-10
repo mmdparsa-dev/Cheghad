@@ -24,7 +24,7 @@
 <p align="center">
   <a href="README.fa.md">فارسی</a>
   •
-  <a href="#what-is-cheghad">English</a>
+  <a href="#cheghad">English</a>
 </p>
 
 <p align="center">
@@ -168,5 +168,4 @@ Check out [CONTRIBUTING.md](CONTRIBUTING.md) before jumping in.
 
 ## License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
-And Distributed under the **WTFPL License**. See [LICENSE-WTFPL](LICENSE-WTFPL) for details.
+Dual-licensed under the MIT License ([LICENSE](LICENSE)) and the **WTFPL** ([LICENSE-WTFPL](LICENSE-WTFPL)). You may use this project under the terms of either license.
