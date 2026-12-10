@@ -174,7 +174,6 @@ fun ExpressiveConnectedButtonGroup(
                     scaleY = tvFocus.scale
                 }
 
-            // 1. Extract button shape definitions based on position within the group
             val buttonShapes = when (index) {
                 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                 itemsCount - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
@@ -184,7 +183,6 @@ fun ExpressiveConnectedButtonGroup(
             ToggleButton(
                 checked = isSelected,
                 onCheckedChange = { onSelect(index) },
-                // 2. Apply extracted shapes to the button
                 shapes = buttonShapes,
                 interactionSource = tvFocus.interactionSource,
                 border = if (tvFocus.isFocused) {

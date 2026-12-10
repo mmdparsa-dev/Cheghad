@@ -79,10 +79,10 @@ fun AutoResizingText(
     maxLines: Int = 1,
     lineHeight: TextUnit = TextUnit.Unspecified
 ) {
-    var currentFontSize by remember(text, fontSize) { mutableStateOf(fontSize) }
-    var readyToDraw by remember(text, fontSize) { mutableStateOf(false) }
+    var currentFontSize by remember(text.length, fontSize) { mutableStateOf(fontSize) }
+    var readyToDraw by remember(fontSize) { mutableStateOf(false) }
 
-    // Hold off painting until the shrink pass settles so the user never sees a one-frame jump.
+    // Keep text visible across equal-width live price ticks; only suppress the initial shrink frame.
     Text(
         text = text,
         modifier = modifier.drawWithContent {

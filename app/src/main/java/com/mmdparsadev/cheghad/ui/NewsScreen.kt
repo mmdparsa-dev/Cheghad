@@ -1,14 +1,30 @@
 package com.mmdparsadev.cheghad.ui
 
 import android.content.Intent
-import androidx.core.net.toUri
-import androidx.compose.animation.*
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -17,12 +33,30 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,16 +66,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
+import androidx.core.net.toUri
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.NewsArticle
 import com.mmdparsadev.cheghad.data.models.NewsCategory
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
-import com.mmdparsadev.cheghad.utils.formatTimeAgo
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +87,8 @@ fun NewsScreen(
     disabledCategories: Set<String> = emptySet(),
     disabledAgencies: Set<String> = emptySet(),
     newsEnabled: Boolean = true,
+    bookmarkedIds: Set<String>? = null,
+    onToggleBookmark: ((String) -> Unit)? = null,
     onOpenAgenciesSettings: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -63,8 +98,31 @@ fun NewsScreen(
     var selectedCategory by remember { mutableStateOf(NewsCategory.All) }
     var selectedAgencyId by remember { mutableStateOf<String?>(null) }
     var showOnlyBookmarks by remember { mutableStateOf(false) }
-    var bookmarkedIds by remember { mutableStateOf(setOf<String>()) }
+    var localBookmarkedIds by remember { mutableStateOf(setOf<String>()) }
+    val activeBookmarks = bookmarkedIds ?: localBookmarkedIds
     var selectedArticleForDetail by remember { mutableStateOf<NewsArticle?>(null) }
+
+    val toggleBookmark: (String) -> Unit = { id ->
+        if (onToggleBookmark != null) {
+            onToggleBookmark(id)
+        } else {
+            localBookmarkedIds = if (id in localBookmarkedIds) localBookmarkedIds - id else localBookmarkedIds + id
+        }
+    }
+
+    val openErrorMessage = stringResource(R.string.news_open_error)
+    val openArticleSafely: (String) -> Unit = { rawUrl ->
+        val parsed = rawUrl.toHttpUrlOrNull()
+        if (parsed != null && (parsed.scheme == "http" || parsed.scheme == "https")) {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, rawUrl.toUri()))
+            } catch (_: Exception) {
+                Toast.makeText(context, openErrorMessage, Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(context, openErrorMessage, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     val allAgenciesDisabled = remember(disabledAgencies) {
         disabledAgencies.size >= NewsRepository.AGENCIES.size
@@ -73,18 +131,27 @@ fun NewsScreen(
         disabledCategories.size >= NewsCategory.entries.count { it != NewsCategory.All }
     }
 
-    // Filter articles based on category, agency, search query, bookmarks, and disabled settings
-    val filteredArticles = remember(newsArticles, selectedCategory, selectedAgencyId, searchQuery, showOnlyBookmarks, bookmarkedIds, disabledCategories, disabledAgencies) {
+    val filteredArticles = remember(
+        newsArticles,
+        selectedCategory,
+        selectedAgencyId,
+        searchQuery,
+        showOnlyBookmarks,
+        activeBookmarks,
+        disabledCategories,
+        disabledAgencies
+    ) {
         newsArticles.filter { article ->
             val notDisabledCategory = !disabledCategories.contains(article.category.name)
             val notDisabledAgency = !disabledAgencies.contains(article.agency.id)
             val matchesCategory = selectedCategory == NewsCategory.All || article.category == selectedCategory
             val matchesAgency = selectedAgencyId == null || article.agency.id == selectedAgencyId
             val matchesSearch = searchQuery.isEmpty() ||
-                    article.title.contains(searchQuery, ignoreCase = true) ||
-                    article.summary.contains(searchQuery, ignoreCase = true) ||
-                    article.agency.nameFa.contains(searchQuery, ignoreCase = true)
-            val matchesBookmark = !showOnlyBookmarks || bookmarkedIds.contains(article.id)
+                article.title.contains(searchQuery, ignoreCase = true) ||
+                article.summary.contains(searchQuery, ignoreCase = true) ||
+                article.agency.nameFa.contains(searchQuery, ignoreCase = true) ||
+                article.agency.nameEn.contains(searchQuery, ignoreCase = true)
+            val matchesBookmark = !showOnlyBookmarks || activeBookmarks.contains(article.id)
 
             notDisabledCategory && notDisabledAgency && matchesCategory && matchesAgency && matchesSearch && matchesBookmark
         }.sortedByDescending { it.pubTimestamp }
@@ -109,18 +176,14 @@ fun NewsScreen(
                     modifier = Modifier.size(if (isTv) 96.dp else 80.dp),
                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                 )
-
                 Spacer(modifier = Modifier.height(24.dp))
-
                 Text(
                     text = stringResource(R.string.news_disabled_status),
                     fontSize = if (isTv) 22.sp else 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-
                 Spacer(modifier = Modifier.height(12.dp))
-
                 Text(
                     text = stringResource(R.string.news_enable_description),
                     fontSize = if (isTv) 15.sp else 14.sp,
@@ -128,7 +191,6 @@ fun NewsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 22.sp
                 )
-
                 Spacer(modifier = Modifier.height(32.dp))
 
                 val enableBtnFocus = rememberTvFocusState(
@@ -168,7 +230,6 @@ fun NewsScreen(
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Header Title
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -189,7 +250,6 @@ fun NewsScreen(
                         )
                     }
 
-                    // Bookmark toggle button
                     TvFocusableIconButton(
                         onClick = { showOnlyBookmarks = !showOnlyBookmarks },
                         isTv = isTv,
@@ -210,7 +270,6 @@ fun NewsScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Search Bar
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -248,7 +307,6 @@ fun NewsScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Category Chips Row (Expressive Connected Button Group)
                 val categories = remember(disabledCategories) {
                     listOf(
                         NewsCategory.All to R.string.news_category_all,
@@ -260,7 +318,6 @@ fun NewsScreen(
                     ).filter { (cat, _) -> cat == NewsCategory.All || !disabledCategories.contains(cat.name) }
                 }
 
-                // Reset selected category if it's no longer available
                 LaunchedEffect(categories) {
                     if (categories.none { it.first == selectedCategory }) {
                         selectedCategory = NewsCategory.All
@@ -286,7 +343,6 @@ fun NewsScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Agencies Filter Row (Expressive Connected Button Group)
                 val activeAgencies = remember(disabledAgencies) {
                     NewsRepository.AGENCIES.filter { agency -> !disabledAgencies.contains(agency.id) }
                 }
@@ -294,7 +350,6 @@ fun NewsScreen(
                     it.id to if (isEnglish) it.nameEn else it.nameFa
                 }
 
-                // Reset selected agency if it's no longer available
                 LaunchedEffect(agencyItems) {
                     if (selectedAgencyId != null && agencyItems.none { it.first == selectedAgencyId }) {
                         selectedAgencyId = null
@@ -320,7 +375,6 @@ fun NewsScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Articles Area with Animation
                 AnimatedContent(
                     targetState = Triple(filteredArticles, selectedCategory, selectedAgencyId),
                     transitionSpec = {
@@ -356,18 +410,12 @@ fun NewsScreen(
                         }
                     } else {
                         val articleItemContent: @Composable (NewsArticle) -> Unit = { article ->
-                            val isBookmarked = bookmarkedIds.contains(article.id)
+                            val isBookmarked = activeBookmarks.contains(article.id)
                             NewsArticleCard(
                                 article = article,
                                 isEnglish = isEnglish,
                                 isBookmarked = isBookmarked,
-                                onBookmarkToggle = {
-                                    bookmarkedIds = if (isBookmarked) {
-                                        bookmarkedIds - article.id
-                                    } else {
-                                        bookmarkedIds + article.id
-                                    }
-                                },
+                                onBookmarkToggle = { toggleBookmark(article.id) },
                                 onShare = {
                                     val shareIntent = Intent().apply {
                                         action = Intent.ACTION_SEND
@@ -376,9 +424,7 @@ fun NewsScreen(
                                     }
                                     context.startActivity(Intent.createChooser(shareIntent, article.title))
                                 },
-                                onClick = {
-                                    selectedArticleForDetail = article
-                                }
+                                onClick = { selectedArticleForDetail = article }
                             )
                         }
 
@@ -409,258 +455,13 @@ fun NewsScreen(
         }
     }
 
-    // Article Detail Bottom Sheet / Modal
     selectedArticleForDetail?.let { article ->
-        ModalBottomSheet(
-            onDismissRequest = { selectedArticleForDetail = null },
-            sheetState = rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-            )
-        ) {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (isTv) Modifier.widthIn(max = 680.dp) else Modifier)
-                        .padding(24.dp)
-                ) {
-                    // Agency & Time Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            color = article.agency.brandColor.copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(
-                                text = if (isEnglish) article.agency.nameEn else article.agency.nameFa,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = article.agency.brandColor,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
-                        Text(
-                            text = formatTimeAgo(context, article.pubTimestamp),
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Title
-                    Text(
-                        text = article.title,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        lineHeight = 26.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // Summary / Body
-                    Text(
-                        text = article.summary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 22.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // Action Buttons
-                    val readBtnFocus = rememberTvFocusState(
-                        isTv = isTv,
-                        focusedScale = 1.03f,
-                        focusedBorderWidth = 2.5.dp,
-                        unfocusedBorderWidth = 0.dp,
-                        focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
-                        unfocusedBorderColor = Color.Transparent
-                    )
-                    val shareBtnFocus = rememberTvFocusState(
-                        isTv = isTv,
-                        focusedScale = 1.05f,
-                        focusedBorderWidth = 2.5.dp,
-                        unfocusedBorderWidth = 0.dp,
-                        unfocusedBorderColor = Color.Transparent
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Button(
-                            onClick = {
-                                try {
-                                    val browserIntent = Intent(Intent.ACTION_VIEW, article.link.toUri())
-                                    context.startActivity(browserIntent)
-                                } catch (e: Exception) {
-                                }
-                            },
-                            interactionSource = readBtnFocus.interactionSource,
-                            border = if (readBtnFocus.isFocused) BorderStroke(readBtnFocus.borderWidth, readBtnFocus.borderColor) else null,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .scale(readBtnFocus.scale),
-                            shape = RoundedCornerShape(20.dp)
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.news_read_more))
-                        }
-
-                        FilledTonalButton(
-                            onClick = {
-                                val shareIntent = Intent().apply {
-                                    action = Intent.ACTION_SEND
-                                    putExtra(Intent.EXTRA_TEXT, "${article.title}\n\n${article.link}")
-                                    type = "text/plain"
-                                }
-                                context.startActivity(Intent.createChooser(shareIntent, article.title))
-                            },
-                            interactionSource = shareBtnFocus.interactionSource,
-                            border = if (shareBtnFocus.isFocused) BorderStroke(shareBtnFocus.borderWidth, shareBtnFocus.borderColor) else null,
-                            modifier = Modifier
-                                .height(48.dp)
-                                .scale(shareBtnFocus.scale),
-                            shape = RoundedCornerShape(20.dp)
-                        ) {
-                            Icon(Icons.Outlined.Share, contentDescription = null)
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun NewsArticleCard(
-    article: NewsArticle,
-    isEnglish: Boolean,
-    isBookmarked: Boolean,
-    onBookmarkToggle: () -> Unit,
-    onShare: () -> Unit,
-    onClick: () -> Unit
-) {
-    val context = LocalContext.current
-    val isTv = isTvDevice()
-    val tvFocus = rememberTvFocusState(
-        isTv = isTv,
-        focusedScale = 1.02f,
-        focusedBorderWidth = 2.5.dp,
-        unfocusedBorderWidth = 1.dp,
-        unfocusedBorderColor = Color.Transparent
-    )
-    Card(
-        onClick = onClick,
-        interactionSource = tvFocus.interactionSource,
-        modifier = Modifier
-            .fillMaxWidth()
-            .zIndex(if (tvFocus.isFocused) 2f else 0f)
-            .scale(tvFocus.scale),
-        shape = RoundedCornerShape(28.dp),
-        border = if (tvFocus.isFocused) BorderStroke(tvFocus.borderWidth, tvFocus.borderColor) else null,
-        colors = CardDefaults.cardColors(
-            containerColor = if (tvFocus.isFocused) {
-                MaterialTheme.colorScheme.surfaceContainerHighest
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            }
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            // Agency badge + relative time + bookmark
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(article.agency.brandColor)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (isEnglish) article.agency.nameEn else article.agency.nameFa,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = article.agency.brandColor
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "•  ${formatTimeAgo(context, article.pubTimestamp)}",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
-
-                Row {
-                    TvFocusableIconButton(
-                        onClick = onBookmarkToggle,
-                        isTv = isTv,
-                        modifier = Modifier.size(if (isTv) 36.dp else 32.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
-                            contentDescription = "Bookmark",
-                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    TvFocusableIconButton(
-                        onClick = onShare,
-                        isTv = isTv,
-                        modifier = Modifier.size(if (isTv) 36.dp else 32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Share,
-                            contentDescription = "Share",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Title
-            Text(
-                text = article.title,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                lineHeight = 22.sp
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Summary
-            Text(
-                text = article.summary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                lineHeight = 18.sp
-            )
-        }
+        NewsArticleDetailBottomSheet(
+            article = article,
+            isEnglish = isEnglish,
+            isTv = isTv,
+            onOpenArticle = { url -> openArticleSafely(url) },
+            onDismiss = { selectedArticleForDetail = null }
+        )
     }
 }

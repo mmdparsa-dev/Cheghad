@@ -55,6 +55,7 @@ import com.mmdparsadev.cheghad.utils.HapticType
 import com.mmdparsadev.cheghad.utils.HapticUtils
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
+import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import kotlin.math.abs
 
@@ -260,7 +261,7 @@ fun RenderCard(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     val formattedPrice = if (item != null) formatPrice(item.currentPrice, digitType, item.symbol) else "------"
-                    val unitStr = stringResource(R.string.currency_toman)
+                    val unitStr = getAssetUnitLabel(context, item?.symbol)
                     AnimatedContent(
                         targetState = formattedPrice,
                         transitionSpec = {
@@ -338,7 +339,7 @@ fun RenderCard(
         )
     } else {
         val isEngCard = LocalLocale.current.platformLocale.language == "en"
-        val unitToman = stringResource(R.string.currency_toman)
+        val unitLabel = getAssetUnitLabel(context, item?.symbol)
         val colors = rememberBentoCardColors(
             changePercentage = changeVal,
             hasItem = item != null,
@@ -379,7 +380,7 @@ fun RenderCard(
             subtitle = when (item?.symbol) {
                 "GOLD" -> if (isEngCard) "Emami Coin / New Design" else "سکه امامی / طرح جدید"
                 "XAU" -> if (isEngCard) "Gold Ounce / Global Price" else "انس طلا / قیمت جهانی"
-                else -> "${getLocalizedTitle(item?.symbol ?: "", item?.title ?: "")} / $unitToman"
+                else -> "${getLocalizedTitle(item?.symbol ?: "", item?.title ?: "")} / $unitLabel"
             },
             value = if (item != null) formatPrice(item.currentPrice, digitType, item.symbol) else "------",
             trend = if (item != null) (if (isZeroChange) "—" else if (changeVal >= 0) "↑" else "↓") else "------",

@@ -24,16 +24,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 
-/**
- * Official Material 3 Expressive Loading Indicator.
- * Uses androidx.compose.material3.LoadingIndicator which morphs between shapes.
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveLoadingIndicator(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
-    progress: Float? = null, // null for indeterminate, 0f..1f for determinate
+    progress: Float? = null,
     isRefreshing: Boolean = true
 ) {
     if (progress != null && !isRefreshing) {
@@ -51,10 +47,6 @@ fun ExpressiveLoadingIndicator(
     }
 }
 
-/**
- * Material 3 Expressive Pull-to-Refresh Container Indicator.
- * Displays a floating capsule surface with the loading indicator and smooth spring dynamics.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpressivePullToRefreshIndicator(
@@ -65,7 +57,6 @@ fun ExpressivePullToRefreshIndicator(
     val motionScheme = MaterialTheme.motionScheme
     val distanceFraction = state.distanceFraction.coerceIn(0f, 2f)
 
-    // Animated scale and opacity based on pull distance or refresh state
     val containerScale by animateFloatAsState(
         targetValue = if (isRefreshing) 1f else (distanceFraction * 0.95f).coerceIn(0f, 1.15f),
         animationSpec = motionScheme.defaultSpatialSpec(),
@@ -129,9 +120,6 @@ fun ExpressivePullToRefreshIndicator(
     }
 }
 
-/**
- * Expressive Wrapper for PullToRefreshBox using official M3 Expressive LoadingIndicator.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpressivePullToRefreshBox(

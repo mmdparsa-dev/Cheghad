@@ -54,11 +54,9 @@ fun UpdateDialog(
     var downloadProgress by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    // Look for .apk asset in release assets
     val apkAsset = remember(release) {
         release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
     }
-    val downloadUrl = apkAsset?.downloadUrl ?: release.htmlUrl
 
     Dialog(
         onDismissRequest = {
@@ -87,7 +85,6 @@ fun UpdateDialog(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Icon Badge
                 Box(
                     modifier = Modifier
                         .size(64.dp)
@@ -105,7 +102,6 @@ fun UpdateDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Title & Version Badge
                 Text(
                     text = stringResource(R.string.update_dialog_title),
                     fontSize = 20.sp,
@@ -131,7 +127,6 @@ fun UpdateDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Release Notes Body
                 Text(
                     text = stringResource(R.string.update_changes_title),
                     fontSize = 13.sp,
@@ -143,7 +138,7 @@ fun UpdateDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                val bodyText = release.body.takeIf { !it.isNull_or_blank() }
+                val bodyText = release.body.takeIf { !it.isNullOrBlank() }
                     ?: stringResource(R.string.update_no_changelog)
 
                 Surface(
@@ -164,7 +159,6 @@ fun UpdateDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Downloading Progress UI
                 if (isDownloading) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -188,7 +182,6 @@ fun UpdateDialog(
                     }
                 }
 
-                // Error Message UI
                 if (errorMessage != null) {
                     Text(
                         text = errorMessage!!,
@@ -199,7 +192,6 @@ fun UpdateDialog(
                     )
                 }
 
-                // Action Buttons
                 if (!isDownloading) {
                     val primaryFocus = rememberTvFocusState(
                         isTv = isTv,
@@ -232,18 +224,16 @@ fun UpdateDialog(
                                             if (installed) {
                                                 onDismiss()
                                             } else {
-                                                // Fallback to web page if installation intent failed
                                                 UpdateManager.openWebPage(context, release.htmlUrl)
                                                 onDismiss()
                                             }
                                         },
-                                        onFailure = { err ->
+                                        onFailure = { _ ->
                                             errorMessage = resources.getString(R.string.update_error_download)
                                         }
                                     )
                                 }
                             } else {
-                                // If no direct .apk asset found, open release page in browser
                                 UpdateManager.openWebPage(context, release.htmlUrl)
                                 onDismiss()
                             }
@@ -302,8 +292,4 @@ fun UpdateDialog(
             }
         }
     }
-}
-
-private fun String?.isNull_or_blank(): Boolean {
-    return this == null || this.isBlank()
 }

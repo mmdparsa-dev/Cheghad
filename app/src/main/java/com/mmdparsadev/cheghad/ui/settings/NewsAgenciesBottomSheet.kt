@@ -18,7 +18,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,10 @@ fun NewsAgenciesBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        ),
         dragHandle = { BottomSheetDefaults.DragHandle() },
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = adaptiveDp(8f)
@@ -77,7 +83,7 @@ fun NewsAgenciesBottomSheet(
                 )
 
                 val agencies = NewsRepository.AGENCIES
-                val isEnglish = digitType == "en"
+                val isEnglish = stringResource(R.string.tech_lang_code) == "en"
 
                 Row(
                     modifier = Modifier
@@ -124,7 +130,6 @@ fun NewsAgenciesBottomSheet(
                         badgeColor = agency.brandColor,
                         shape = shape,
                         onCheckedChange = { checked ->
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
                             val newSet = if (checked) disabledNewsAgencies - agency.id else disabledNewsAgencies + agency.id
                             onDisabledNewsAgenciesChanged(newSet)
                         }
