@@ -35,7 +35,7 @@
 
 ---
 
-### چقد اصلاً چیه؟
+## چقد اصلاً چیه؟
 
 «چقد» یه اپ اندرویدی ساده و سبکه که باهاش می‌تونی سریع قیمت ارز و سکه رو ببینی. اپ رو با **Kotlin** و **Jetpack Compose** و طراحی **Material 3 Expressive** ساختم تا کار باهاش راحت و روون باشه.
 
@@ -43,7 +43,7 @@
 
 ---
 
-### چی داره؟
+## چی داره؟
 
 - **ظاهر و حس‌و‌حال**
   - طراحی با Material 3 Expressive
@@ -73,7 +73,7 @@
   - سازگار با گوشی، تبلت و تلویزیون
 ---
 
-### با چی ساخته شده؟
+## با چی ساخته شده؟
 
 | چی؟ | به چه درد می‌خوره؟ |
 | ------------------------- | ----------------------- |
@@ -87,7 +87,7 @@
 
 ---
 
-### نصب
+## نصب
 
 فایل نصبی آخرین نسخه رو مستقیم از بخش **Releases** بردار:
 
@@ -100,7 +100,7 @@
  
 ---
 
-### بیلد گرفتن تو Android Studio
+## بیلد گرفتن تو Android Studio
 
 ریپو رو کلون کن:
 
@@ -117,13 +117,13 @@ git clone https://github.com/mmdparsa-dev/Cheghad.git
 
 ---
 
-### کمک و مشارکت
+## کمک و مشارکت
 
 اگه دوست داری توی توسعه پروژه دست به کد بشی، یه سر به [CONTRIBUTING.md](CONTRIBUTING.md) بزن.
 
 ---
 
-### پیش‌نمایش
+## پیش‌نمایش
 <p align="center">
   <img src="https://github.com/user-attachments/assets/5b081f54-55c8-4271-b2e3-6b3442b388f7" width="250" alt="ScreenShot 1" />
   <img src="https://github.com/user-attachments/assets/23b47e9d-c5a1-4503-b397-c1cce637ff0e" width="250" alt="ScreenShot 2" />
@@ -166,7 +166,6 @@ git clone https://github.com/mmdparsa-dev/Cheghad.git
 ---
 
 
-### لایسنس
+## لایسنس
 
-این پروژه تحت لایسنس **MIT** منتشر شده. برای جزئیات بیشتر [LICENSE](LICENSE) رو ببین.
-و این پروژه تحت لایسنس **WTFPL** هم منتشر شده. برای جزئیات بیشتر [LICENSE](LICENCE-WTFPL) رو ببین.
+این پروژه به صورت دوگانه تحت لایسنس‌های MIT ([LICENSE](LICENSE)) و WTFPL ([LICENSE-WTFPL](LICENSE-WTFPL)) منتشر شده؛ می‌تونی تحت شرایط هر کدوم که راحتی ازش استفاده کنی.
