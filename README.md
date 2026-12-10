@@ -33,7 +33,7 @@
 
 ---
 
-### What is Cheghad?
+## What is Cheghad?
 
 Cheghad is a simple, lightweight Android app for checking currency and coin prices.
 
@@ -41,7 +41,7 @@ It is built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive** 
 
 ---
 
-### What’s inside
+## What’s inside
 
 - **UI & Look**
   - Material 3 Expressive components
@@ -72,7 +72,7 @@ It is built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive** 
 
 ---
 
-### Tech Stack
+## Tech Stack
 
 | Tool | What it does here |
 | --- | --- |
@@ -86,7 +86,7 @@ It is built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive** 
 
 ---
 
-### Installation
+## Installation
 
 Grab the latest build from the **Releases** page:
 
@@ -99,7 +99,7 @@ or
 
 ---
 
-### Running in Android Studio
+## Running in Android Studio
 
 Clone the repo:
 
@@ -116,7 +116,7 @@ Then:
 
 ---
 
-### Contributing
+## Contributing
 
 Check out [CONTRIBUTING.md](CONTRIBUTING.md) before jumping in.
 
