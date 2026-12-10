@@ -27,9 +27,16 @@ jobs:
 
       - name: Generate Runtime Lockfile
         run: |
-          ./gradlew :app:dependencies --configuration directReleaseRuntimeClasspath --write-locks
-          ./gradlew :app:dependencies --configuration storeReleaseRuntimeClasspath --write-locks
-          
+          cat << 'EOF' > /tmp/lock.init.gradle.kts
+          allprojects {
+              dependencyLocking {
+                  lockAllConfigurations()
+              }
+          }
+          EOF
+          ./gradlew -I /tmp/lock.init.gradle.kts :app:dependencies --configuration directReleaseRuntimeClasspath --write-locks
+          ./gradlew -I /tmp/lock.init.gradle.kts :app:dependencies --configuration storeReleaseRuntimeClasspath --write-locks
+
       - name: Scan Dependencies for GPL / AGPL / LGPL
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
