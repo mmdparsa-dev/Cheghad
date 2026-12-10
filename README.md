@@ -95,7 +95,7 @@ Grab the latest build from the **Releases** page:
 or
 
 [<img width="250" alt="Get it on Cafe Bazaar" src="https://github.com/user-attachments/assets/d17d0a28-7d23-46b7-b0d5-212662580a03" />](https://cafebazaar.ir/app/com.mmdparsadev.cheghad?l=en)
-
+[<img width="250" alt="Get it on Myket" src="https://github.com/user-attachments/assets/b32ca2a5-a20c-4550-b6ef-7d6201fdd51e" />](https://myket.ir/app/com.mmdparsadev.cheghad)
 
 ---
 
