@@ -169,4 +169,4 @@ Check out [CONTRIBUTING.md](CONTRIBUTING.md) before jumping in.
 ## License
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
-And Distributed under the **WTFPL License**. See [LICENCE-WTFPL](LICENCE-WTFPL) for details.
+And Distributed under the **WTFPL License**. See [LICENSE-WTFPL](LICENSE-WTFPL) for details.
