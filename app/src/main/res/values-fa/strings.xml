@@ -5,8 +5,6 @@
     <string name="category_crypto">ارز دیجیتال</string>
     <string name="status_offline_mode">حالت آفلاین</string>
     <string name="button_refresh">بروزرسانی</string>
-    <string name="format_price">%,.2f</string>
-    <string name="format_percentage">%+.2f%%</string>
     <string name="status_updating">در حال بروزرسانی…</string>
     <string name="error_network">بروزرسانی ناموفق، اینترنت خود را چک کنید.</string>
     <string name="error_server">بروزرسانی ناموفق، اینترنت خود را چک کنید.</string>
@@ -20,7 +18,8 @@
     <string name="persian">فارسی</string>
     <string name="continue_btn">ادامه</string>
     <string name="currency_toman">تومان</string>
-    <string name="edit_home">شخصی‌سازی خانه</string>
+    <string name="currency_usd_unit">دلار</string>
+    <string name="currency_point_unit">واحد</string>
 
     <string name="nav_market">بازار</string>
     <string name="nav_portfolio">هشدارها</string>
@@ -57,14 +56,6 @@
     <string name="system_default">پیش‌فرض سیستم</string>
     <string name="light_mode">حالت روشن</string>
     <string name="dark_mode">حالت تاریک</string>
-    <string name="selected_items_title">آیتم‌های صفحه اصلی</string>
-    <string name="available_items_title">بازارهای موجود</string>
-    <string name="reorder_help">آیکون جابجایی را لمس کنید و بکشید تا ترتیب کارت‌ها در صفحه اصلی تغییر کند.</string>
-    <string name="slot_hero">کارت اصلی</string>
-    <string name="slot_gold">کارت طلا</string>
-    <string name="slot_btc">کارت بیت‌کوین</string>
-    <string name="slot_eth">کارت اتریوم</string>
-    <string name="slot_eur">کارت یورو</string>
     <string name="alarm_create_title">تنظیم هشدار قیمت</string>
     <string name="alarm_target_price">قیمت هدف</string>
     <string name="alarm_condition_above">اگر قیمت بیشتر شد</string>
@@ -228,8 +219,6 @@
     <string name="tech_drawing_tools">ابزارهای رسم</string>
     <string name="tech_export_chart">خروجی چارت</string>
     <string name="tech_back">بازگشت</string>
-    <string name="tech_toman_short"> ت</string>
-    <string name="tech_toman_suffix"> تومان</string>
     <string name="tech_ema_preset_25_200">۲۵ + ۲۰۰</string>
     <string name="tech_ema_enable_all">فعال‌سازی همه</string>
     <string name="tech_ema_disable_all">خاموش کردن همه</string>
@@ -251,7 +240,6 @@
     <string name="tech_tab_crypto">۳. رمزارزها</string>
     <string name="tech_tab_commodities">۴. کالاها</string>
     <string name="tech_tab_ema_status">۵. وضعیت EMA 200</string>
-    <string name="tech_ema_carousel_title">۵. گردون وضعیت برخورد با EMA 200</string>
     <string name="tech_ema_touched_above">رسیده به EMA 200 (از بالا)</string>
     <string name="tech_ema_touched_below">رسیده به EMA 200 (از پایین)</string>
     <string name="tech_ema_above">بالای میانگین ۲۰۰</string>
@@ -310,7 +298,20 @@
     <string name="tech_save_pdf_error">خطا در ذخیره PDF: %s</string>
     <string name="tech_pdf_header_title">گزارش تحلیل تکنیکال - چقد؟ (Cheghad)</string>
     <string name="tech_pdf_report_date">تاریخ گزارش: %s</string>
-    <string name="tech_pdf_meta_line">قیمت: %1$s تومان  |  تایم‌فریم: %2$s  |  %3$s  |  RSI (14): %4$s</string>
+    <string name="tech_pdf_meta_line">قیمت: %1$s  |  تایم‌فریم: %2$s  |  %3$s  |  RSI (14): %4$s</string>
     <string name="tech_pdf_footer_source">منبع دیتا: شبکه اطلاع‌رسانی طلا، سکه و ارز (TGJU UDF TV2)  •  طراحی و تولید شده توسط اپلیکیشن چقد؟</string>
     <string name="tech_pdf_footer_disclaimer">توجه: این نمودار جنبه تحلیلی دارد و به منزله پیشنهاد خرید یا فروش نیست.</string>
+    <string name="widget_label_standard">چقد؟ (معمولی)</string>
+    <string name="widget_label_minimal">چقد؟ (آیکون کوچک)</string>
+    <string name="widget_label_delta">چقد؟ (نوار تغییرات)</string>
+    <string name="widget_config_save_error">خطا در ذخیره تنظیمات ویجت</string>
+    <string name="widget_config_no_currencies">هنوز داده‌ای ذخیره نشده است. ابتدا یک‌بار برنامه را باز کنید.</string>
+    <string name="update_already_latest">شما از آخرین نسخه برنامه (%s) استفاده می‌کنید.</string>
+    <string name="update_check_failed">خطا در برقراری ارتباط با گیت‌هاب</string>
+    <string name="alarm_triggered_message">قیمت %1$s (%2$s) به %3$s %4$s رسید (قیمت فعلی: %5$s)</string>
+    <string name="tech_chart_error">دریافت داده‌های واقعی نمودار ناموفق بود.</string>
+    <string name="tech_chart_retry">تلاش مجدد</string>
+    <string name="asset_hidden_toast">%s به مدت ۱ ساعت پنهان شد</string>
+    <string name="news_open_error">باز کردن لینک خبر امکان‌پذیر نیست.</string>
+    <string name="news_latest">تازه‌ترین خبر</string>
 </resources>
