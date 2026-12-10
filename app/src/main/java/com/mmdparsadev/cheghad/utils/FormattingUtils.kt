@@ -8,10 +8,11 @@ import androidx.core.graphics.toColorInt
 import com.mmdparsadev.cheghad.R
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
 
 private val englishTitles = mapOf(
     "USD" to "US Dollar",
-    "USDT" to "US Dollar",
+    "USDT" to "Tether (USDT)",
     "EUR" to "Euro",
     "GBP" to "British Pound",
     "CAD" to "Canadian Dollar",
@@ -48,7 +49,7 @@ private val englishTitles = mapOf(
     "UNI" to "Uniswap",
     "USOON" to "Ondo US Oil",
     "GOLD" to "Emami Gold Coin",
-    "PAXG" to "Emami Gold Coin",
+    "PAXG" to "PAX Gold",
     "XAU" to "Gold Ounce",
     "BAHAR" to "Bahar Azadi Coin",
     "NIM" to "Half Gold Coin",
@@ -63,7 +64,7 @@ private val englishTitles = mapOf(
 
 private val persianTitles = mapOf(
     "USD" to "دلار آمریکا",
-    "USDT" to "دلار آمریکا",
+    "USDT" to "تتر (USDT)",
     "EUR" to "یورو",
     "GBP" to "پوند انگلیس",
     "CAD" to "دلار کانادا",
@@ -100,7 +101,7 @@ private val persianTitles = mapOf(
     "UNI" to "یونی‌سواپ",
     "USOON" to "توکن نفت (USOON)",
     "GOLD" to "سکه امامی",
-    "PAXG" to "سکه امامی",
+    "PAXG" to "طلای دیجیتال (PAXG)",
     "XAU" to "انس طلا",
     "BAHAR" to "سکه بهار آزادی",
     "NIM" to "نیم سکه",
@@ -139,6 +140,39 @@ private val persianRawTitleFallbacks = listOf(
     "Ethereum" to "اتریوم"
 )
 
+fun isUsdQuotedAsset(symbol: String?): Boolean {
+    val upper = symbol?.uppercase(Locale.US) ?: return false
+    return upper == "XAU" || upper == "BRENT"
+}
+
+fun isIndexAsset(symbol: String?): Boolean {
+    return symbol?.equals("BOURSE", ignoreCase = true) == true
+}
+
+fun getAssetUnitLabel(
+    symbol: String?,
+    tomanLabel: String,
+    usdLabel: String,
+    pointLabel: String
+): String = when {
+    isUsdQuotedAsset(symbol) -> usdLabel
+    isIndexAsset(symbol) -> pointLabel
+    else -> tomanLabel
+}
+
+fun getAssetUnitLabel(context: Context, symbol: String?): String = getAssetUnitLabel(
+    symbol = symbol,
+    tomanLabel = context.getString(R.string.currency_toman),
+    usdLabel = context.getString(R.string.currency_usd_unit),
+    pointLabel = context.getString(R.string.currency_point_unit)
+)
+
+fun formatPriceWithUnit(context: Context, price: Double, symbol: String?, digitType: String = "fa"): String {
+    val formatted = formatPrice(price, digitType, symbol)
+    val unit = getAssetUnitLabel(context, symbol)
+    return "$formatted $unit"
+}
+
 fun String.toLocalizedDigits(digitType: String): String {
     if (isEmpty() || digitType == "en") return this
     val builder = StringBuilder(length)
@@ -163,7 +197,7 @@ fun formatPrice(price: Double, digitType: String = "fa", symbol: String? = null)
             maximumFractionDigits = 0
             minimumFractionDigits = 0
         }.format(price)
-        price >= 1.0 -> NumberFormat.getNumberInstance(Locale.US).apply {
+        abs(price) >= 1.0 || price == 0.0 -> NumberFormat.getNumberInstance(Locale.US).apply {
             maximumFractionDigits = 2
             minimumFractionDigits = 0
         }.format(price)
@@ -246,8 +280,7 @@ fun formatPriceTextFieldValue(
     var rawText = newValue.text
     var cursorEnd = newValue.selection.end
 
-    // Backspacing directly onto a grouping comma should erase the digit behind it too,
-    // otherwise reformatting puts the exact same comma right back and feels stuck.
+    // Backspacing onto a grouping comma also removes the digit before it so the formatter doesn't re-insert the same comma.
     if (newValue.text.length == oldValue.text.length - 1 &&
         oldValue.selection.start == oldValue.selection.end &&
         oldValue.selection.start > 0
@@ -293,6 +326,7 @@ fun formatPercent(percent: Double, digitType: String = "fa"): String {
 }
 
 fun formatTimeAgo(context: Context, timestamp: Long): String {
+    if (timestamp <= 0L) return context.getString(R.string.news_latest)
     val diff = System.currentTimeMillis() - timestamp
     if (diff <= 0) return context.getString(R.string.time_just_now)
     val minutes = diff / (1000 * 60)

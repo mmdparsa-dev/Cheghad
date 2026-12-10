@@ -86,15 +86,11 @@ fun animateColorScheme(targetColorScheme: ColorScheme): ColorScheme {
 @Composable
 fun MyApplicationTheme(
   themeMode: String = "system",
-  // Dynamic color is available on Android 12+
   dynamicColor: Boolean = true,
   seedColor: Color? = null,
   animate: Boolean = true,
   content: @Composable () -> Unit,
 ) {
-  val context = LocalContext.current
-  initializeVazirFont(context)
-
   val darkTheme = when (themeMode) {
     "light" -> false
     "dark" -> true

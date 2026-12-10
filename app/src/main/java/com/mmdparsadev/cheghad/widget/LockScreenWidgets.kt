@@ -25,7 +25,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
-import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -36,24 +36,19 @@ import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.data.repository.dataStore
 import kotlinx.coroutines.flow.first
 import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
-import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
+import kotlin.math.abs
 import kotlin.math.min
 
 private fun fixedColorProvider(color: Color): ColorProvider = object : ColorProvider {
     override fun getColor(context: Context): Color = color
 }
 
-/**
- * Receiver for the Minimal Currency Badge widget.
- */
 class MinimalBadgeWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MinimalBadgeWidget()
 
@@ -63,14 +58,10 @@ class MinimalBadgeWidgetReceiver : GlanceAppWidgetReceiver() {
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        val workRequest = OneTimeWorkRequestBuilder<CurrencySyncWorker>().build()
-        WorkManager.getInstance(context).enqueue(workRequest)
+        enqueueCurrencyWidgetSync(context)
     }
 }
 
-/**
- * Receiver for the Price Delta Bar widget.
- */
 class PriceDeltaWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = PriceDeltaWidget()
 
@@ -80,56 +71,51 @@ class PriceDeltaWidgetReceiver : GlanceAppWidgetReceiver() {
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        val workRequest = OneTimeWorkRequestBuilder<CurrencySyncWorker>().build()
-        WorkManager.getInstance(context).enqueue(workRequest)
+        enqueueCurrencyWidgetSync(context)
     }
 }
 
-/**
- * Minimal Currency Badge Widget (1x1)
- */
 class MinimalBadgeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
-    override val stateDefinition = PreferencesGlanceStateDefinition
+    override val stateDefinition: GlanceStateDefinition<*>? = null
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val db = AppDatabase.getDatabase(context)
         val currencies = db.currencyDao().getAllCurrencies()
 
         val appSettings = context.dataStore.data.first()
+        val digitType = appSettings[dsStringPreferencesKey("digit_type")] ?: "fa"
+        val isEnglish = resolveWidgetLanguage(context, digitType)
         val appColorSeedName = appSettings[dsStringPreferencesKey("color_seed")] ?: "DEFAULT"
         val appColorSeed = AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
 
-        // Read Lock Screen specific settings from App's main DataStore
         val selectedId = appSettings[dsStringPreferencesKey("lockscreen_widget_currency_id")] ?: "USD"
         val widgetTheme = appSettings[dsStringPreferencesKey("lockscreen_widget_theme")] ?: "glassy"
 
         provideContent {
             val displayItem = currencies.find { it.id == selectedId } ?: currencies.firstOrNull()
-            
+
             GlanceTheme {
-                MinimalBadgeLayout(displayItem, widgetTheme, appColorSeed)
+                MinimalBadgeLayout(displayItem, widgetTheme, appColorSeed, isEnglish, digitType)
             }
         }
     }
 }
 
-/**
- * Price Delta Bar Widget (2x1)
- */
 class PriceDeltaWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
-    override val stateDefinition = PreferencesGlanceStateDefinition
+    override val stateDefinition: GlanceStateDefinition<*>? = null
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val db = AppDatabase.getDatabase(context)
         val currencies = db.currencyDao().getAllCurrencies()
 
         val appSettings = context.dataStore.data.first()
+        val digitType = appSettings[dsStringPreferencesKey("digit_type")] ?: "fa"
+        val isEnglish = resolveWidgetLanguage(context, digitType)
         val appColorSeedName = appSettings[dsStringPreferencesKey("color_seed")] ?: "DEFAULT"
         val appColorSeed = AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
 
-        // Read Lock Screen specific settings from App's main DataStore
         val selectedId = appSettings[dsStringPreferencesKey("lockscreen_widget_currency_id")] ?: "USD"
         val widgetTheme = appSettings[dsStringPreferencesKey("lockscreen_widget_theme")] ?: "glassy"
 
@@ -137,20 +123,24 @@ class PriceDeltaWidget : GlanceAppWidget() {
             val displayItem = currencies.find { it.id == selectedId } ?: currencies.firstOrNull()
 
             GlanceTheme {
-                PriceDeltaLayout(displayItem, widgetTheme, appColorSeed)
+                PriceDeltaLayout(displayItem, widgetTheme, appColorSeed, isEnglish, digitType)
             }
         }
     }
 }
 
 @Composable
-fun MinimalBadgeLayout(item: CurrencyItem?, theme: String, appColorSeed: AppThemeColor) {
+fun MinimalBadgeLayout(
+    item: CurrencyItem?,
+    theme: String,
+    appColorSeed: AppThemeColor,
+    isEnglish: Boolean = false,
+    digitType: String = if (isEnglish) "en" else "fa"
+) {
     val context = LocalContext.current
-    val isEnglish = isAppEnglish(context)
-    val digitType = if (isEnglish) "en" else "fa"
 
     val isNegative = (item?.changePercentage ?: 0.0) < 0
-    val isZeroChange = Math.abs(item?.changePercentage ?: 0.0) < 0.001
+    val isZeroChange = abs(item?.changePercentage ?: 0.0) < 0.001
 
     val backgroundModifier = when (theme) {
         "dark" -> GlanceModifier.background(fixedColorProvider(Color(context.getColor(R.color.widget_dark_bg))))
@@ -208,13 +198,17 @@ fun MinimalBadgeLayout(item: CurrencyItem?, theme: String, appColorSeed: AppThem
 }
 
 @Composable
-fun PriceDeltaLayout(item: CurrencyItem?, theme: String, appColorSeed: AppThemeColor) {
+fun PriceDeltaLayout(
+    item: CurrencyItem?,
+    theme: String,
+    appColorSeed: AppThemeColor,
+    isEnglish: Boolean = false,
+    digitType: String = if (isEnglish) "en" else "fa"
+) {
     val context = LocalContext.current
-    val isEnglish = isAppEnglish(context)
-    val digitType = if (isEnglish) "en" else "fa"
 
     val isNegative = (item?.changePercentage ?: 0.0) < 0
-    val isZeroChange = Math.abs(item?.changePercentage ?: 0.0) < 0.001
+    val isZeroChange = abs(item?.changePercentage ?: 0.0) < 0.001
 
     val backgroundModifier = when (theme) {
         "dark" -> GlanceModifier.background(fixedColorProvider(Color(context.getColor(R.color.widget_dark_bg))))

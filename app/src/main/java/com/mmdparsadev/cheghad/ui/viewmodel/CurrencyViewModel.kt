@@ -3,30 +3,33 @@ package com.mmdparsadev.cheghad.ui.viewmodel
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mmdparsadev.cheghad.R
-import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.AlarmEntity
+import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.NewsArticle
-import com.mmdparsadev.cheghad.data.repository.CurrencyRepository
 import com.mmdparsadev.cheghad.data.repository.AlarmRepository
-import com.mmdparsadev.cheghad.data.repository.NewsRepository
+import com.mmdparsadev.cheghad.data.repository.CurrencyRepository
 import com.mmdparsadev.cheghad.data.repository.NetworkResult
+import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.utils.ConnectivityStatus
 import com.mmdparsadev.cheghad.utils.NetworkConnectivityObserver
+import com.mmdparsadev.cheghad.widget.updateAllWidgets
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -34,10 +37,6 @@ import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-import com.mmdparsadev.cheghad.widget.updateAllWidgets
-import android.util.Log
-import kotlinx.coroutines.Dispatchers
 
 data class CurrencyUiState(
     val isLoading: Boolean = false,
@@ -48,6 +47,7 @@ data class CurrencyUiState(
     val selectedCategory: String = "all",
     val alarms: List<AlarmEntity> = emptyList(),
     val historyPoints: Map<String, List<Double>> = emptyMap(),
+    val historyTimestamps: Map<String, List<Long>> = emptyMap(),
     val isHistoryLoading: Boolean = false,
     val newsArticles: List<NewsArticle> = emptyList(),
     val isNewsLoading: Boolean = false,
@@ -61,50 +61,29 @@ class CurrencyViewModel(
     private val newsRepository: NewsRepository = NewsRepository()
 ) : ViewModel() {
     private val application: Application? = (context?.applicationContext as? Application) ?: (context as? Application)
-    private val prefs: SharedPreferences? = (application ?: context?.applicationContext ?: context)?.getSharedPreferences("currency_cache_prefs", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences? =
+        (application ?: context?.applicationContext ?: context)?.getSharedPreferences("currency_cache_prefs", Context.MODE_PRIVATE)
+
+    private val jsonFormat = Json { ignoreUnknownKeys = true }
 
     private val _uiState = MutableStateFlow(
         CurrencyUiState(
-            items = loadCachedItemsFromPrefs(),
-            newsArticles = newsRepository.getInitialNewsArticles()
+            items = filterVisible(loadCachedItemsFromPrefs()),
+            newsArticles = emptyList()
         )
     )
     val uiState: StateFlow<CurrencyUiState> = _uiState.asStateFlow()
-
-    private val jsonFormat = Json { ignoreUnknownKeys = true }
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
         Log.e("CurrencyViewModel", "Unhandled exception in ViewModel coroutine", throwable)
     }
 
-    private fun loadCachedItemsFromPrefs(): List<CurrencyItem> {
-        return try {
-            val json = prefs?.getString("cached_items_json", null)
-            if (!json.isNullOrEmpty()) {
-                jsonFormat.decodeFromString<List<CurrencyItem>>(json)
-            } else {
-                emptyList()
-            }
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
-    private fun saveCachedItemsToPrefs(items: List<CurrencyItem>) {
-        try {
-            if (items.isNotEmpty()) {
-                val json = jsonFormat.encodeToString(items)
-                prefs?.edit { putString("cached_items_json", json) }
-            }
-        } catch (e: Exception) {
-        }
-    }
-
-    private val _triggeredAlarmFlow = MutableSharedFlow<Pair<AlarmEntity, Double>>()
+    private val _triggeredAlarmFlow = MutableSharedFlow<Pair<AlarmEntity, Double>>(extraBufferCapacity = 16)
     val triggeredAlarmFlow = _triggeredAlarmFlow.asSharedFlow()
 
+    private var historyFetchJob: Job? = null
+
     init {
-        // Pre-populate Room cache from SharedPreferences if Room is empty
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val roomCurrencies = repository.getCachedCurrencies()
@@ -124,15 +103,34 @@ class CurrencyViewModel(
         observeConnectivity()
     }
 
+    private fun filterVisible(items: List<CurrencyItem>, nowMs: Long = System.currentTimeMillis()): List<CurrencyItem> =
+        items.filter { it.hiddenUntil < nowMs }
+
+    private fun loadCachedItemsFromPrefs(): List<CurrencyItem> {
+        return try {
+            val json = prefs?.getString("cached_items_json", null)
+            if (!json.isNullOrEmpty()) jsonFormat.decodeFromString<List<CurrencyItem>>(json) else emptyList()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun saveCachedItemsToPrefs(items: List<CurrencyItem>) {
+        try {
+            if (items.isNotEmpty()) {
+                prefs?.edit { putString("cached_items_json", jsonFormat.encodeToString(items)) }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun observeConnectivity() {
         application?.let { ctx ->
             viewModelScope.launch(exceptionHandler) {
-                val observer = NetworkConnectivityObserver(ctx)
-                observer.observe()
+                NetworkConnectivityObserver(ctx).observe()
                     .catch { }
                     .collect { status ->
-                        val isOffline = status != ConnectivityStatus.Available
-                        _uiState.update { it.copy(isOffline = isOffline) }
+                        _uiState.update { it.copy(isOffline = status != ConnectivityStatus.Available) }
                     }
             }
         }
@@ -140,30 +138,28 @@ class CurrencyViewModel(
 
     private fun observeCurrencies() {
         viewModelScope.launch(exceptionHandler) {
-            // Immediately load from cache once
             val initialCurrencies = repository.getCachedCurrencies()
             if (initialCurrencies.isNotEmpty()) {
                 saveCachedItemsToPrefs(initialCurrencies)
                 val cachedTime = prefs?.getString("cached_time", "") ?: ""
-                _uiState.update { 
+                _uiState.update {
                     it.copy(
-                        items = initialCurrencies.filter { item -> item.hiddenUntil < System.currentTimeMillis() },
+                        items = filterVisible(initialCurrencies),
                         lastUpdatedTime = cachedTime
                     )
                 }
             }
-            
-            // Then observe for updates
-            repository.getVisibleCurrenciesFlow(System.currentTimeMillis())
+
+            repository.allCurrenciesFlow
                 .catch { }
                 .collect { currencies ->
                     if (currencies.isNotEmpty()) {
                         saveCachedItemsToPrefs(currencies)
                         val cachedTime = prefs?.getString("cached_time", "") ?: ""
-                        _uiState.update { 
+                        _uiState.update {
                             it.copy(
-                                items = currencies,
-                                lastUpdatedTime = if (it.lastUpdatedTime.isEmpty()) cachedTime else it.lastUpdatedTime
+                                items = filterVisible(currencies),
+                                lastUpdatedTime = it.lastUpdatedTime.ifEmpty { cachedTime }
                             )
                         }
                     }
@@ -173,8 +169,7 @@ class CurrencyViewModel(
 
     fun hideCurrencyForItem(id: String) {
         viewModelScope.launch(exceptionHandler) {
-            repository.hideCurrency(id, 3600000L) // 1 hour in millis
-            fetchData(false) // Trigger a refresh to update the list immediately
+            repository.hideCurrency(id, 3_600_000L)
         }
     }
 
@@ -186,17 +181,16 @@ class CurrencyViewModel(
         }
     }
 
-    private var historyFetchJob: Job? = null
-
-    fun fetchHistory(symbol: String, range: String, currentPrice: Double? = null, changePercentage: Double? = null) {
+    fun fetchHistory(symbol: String, range: String, currentPrice: Double? = null, @Suppress("UNUSED_PARAMETER") changePercentage: Double? = null) {
         historyFetchJob?.cancel()
         historyFetchJob = viewModelScope.launch(exceptionHandler) {
             _uiState.update { it.copy(isHistoryLoading = true) }
-            val points = repository.fetchHistory(symbol, range, currentPrice, changePercentage)
+            val series = repository.fetchHistorySeries(symbol, range, currentPrice)
             _uiState.update {
                 it.copy(
                     isHistoryLoading = false,
-                    historyPoints = it.historyPoints + (symbol to points)
+                    historyPoints = it.historyPoints + (symbol to series.prices),
+                    historyTimestamps = it.historyTimestamps + (symbol to series.timestamps)
                 )
             }
         }
@@ -214,10 +208,10 @@ class CurrencyViewModel(
 
     private fun startPeriodicUpdates() {
         viewModelScope.launch(exceptionHandler) {
-            delay(1000L) // Warmup delay on app launch
+            delay(1000L)
             while (isActive) {
                 fetchData(isManualRefresh = false)
-                delay(3 * 60 * 1000L) // 3 minutes
+                delay(3 * 60 * 1000L)
             }
         }
     }
@@ -270,24 +264,22 @@ class CurrencyViewModel(
         }
     }
 
-    private fun checkTriggeredAlarms(items: List<CurrencyItem>) {
-        viewModelScope.launch(exceptionHandler) {
-            val activeAlarms = alarmRepository.getActiveAlarms()
-            for (alarm in activeAlarms) {
-                val currentItem = items.find { it.symbol == alarm.symbol } ?: continue
-                val currentPrice = currentItem.currentPrice
-                
-                var isTriggered = false
-                if (alarm.isAbove && currentPrice >= alarm.targetPrice) {
-                    isTriggered = true
-                } else if (!alarm.isAbove && currentPrice <= alarm.targetPrice) {
-                    isTriggered = true
-                }
-                
-                if (isTriggered) {
-                    alarmRepository.updateAlarm(alarm.copy(isActive = false))
-                    _triggeredAlarmFlow.emit(alarm to currentPrice)
-                }
+    private suspend fun checkTriggeredAlarms(items: List<CurrencyItem>) {
+        val activeAlarms = alarmRepository.getActiveAlarms()
+        for (alarm in activeAlarms) {
+            val currentItem = items.find { it.symbol == alarm.symbol } ?: continue
+            val currentPrice = currentItem.currentPrice
+            if (currentPrice <= 0.0) continue
+
+            val isTriggered = if (alarm.isAbove) {
+                currentPrice >= alarm.targetPrice
+            } else {
+                currentPrice <= alarm.targetPrice
+            }
+
+            if (isTriggered) {
+                alarmRepository.updateAlarm(alarm.copy(isActive = false))
+                _triggeredAlarmFlow.emit(alarm to currentPrice)
             }
         }
     }
@@ -304,7 +296,7 @@ class CurrencyViewModel(
                         } else {
                             prefs?.getString("cached_time", "") ?: ""
                         }
-                        
+
                         if (result.isFresh) {
                             saveCachedItemsToPrefs(result.data)
                             prefs?.edit { putString("cached_time", currentTime) }
@@ -313,7 +305,7 @@ class CurrencyViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                items = result.data,
+                                items = filterVisible(result.data),
                                 lastUpdatedTime = currentTime,
                                 showSuccessMessage = isManualRefresh && result.isFresh,
                                 errorMessageResId = if (!result.isFresh && isManualRefresh) R.string.error_showing_cache else null
@@ -325,11 +317,11 @@ class CurrencyViewModel(
                             } catch (e: Exception) {
                                 Log.e("CurrencyViewModel", "Widget update error", e)
                             }
-                        }
-                        try {
-                            checkTriggeredAlarms(result.data)
-                        } catch (e: Exception) {
-                            Log.e("CurrencyViewModel", "Check alarms error", e)
+                            try {
+                                checkTriggeredAlarms(result.data)
+                            } catch (e: Exception) {
+                                Log.e("CurrencyViewModel", "Check alarms error", e)
+                            }
                         }
                     }
                     is NetworkResult.Error -> {

@@ -56,12 +56,8 @@ class WidgetConfigActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-        // Set the result to CANCELED. This will cause the widget host to cancel
-        // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED)
 
-        // Find the widget id from the intent.
         val extras = intent.extras
         if (extras != null) {
             appWidgetId = extras.getInt(
@@ -69,7 +65,6 @@ class WidgetConfigActivity : ComponentActivity() {
             )
         }
 
-        // If this activity was started with an invalid widget ID, finish with an error.
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
             return
@@ -144,44 +139,57 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
                 title = { Text(stringResource(R.string.widget_config_title)) }
             )
 
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                item {
+            if (currencies.isEmpty()) {
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
-                        text = stringResource(R.string.widget_config_select_currency),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        text = stringResource(R.string.widget_config_no_currencies),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.widget_config_select_currency),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-                items(currencies) { item ->
-                    CurrencySelectionItem(
-                        item = item,
-                        isSelected = item.id == selectedCurrencyId,
-                        onClick = { selectedCurrencyId = item.id }
-                    )
-                }
+                    items(currencies) { item ->
+                        CurrencySelectionItem(
+                            item = item,
+                            isSelected = item.id == selectedCurrencyId,
+                            onClick = { selectedCurrencyId = item.id }
+                        )
+                    }
 
-                item {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    HorizontalDivider()
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.widget_config_select_theme),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    item {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        HorizontalDivider()
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.widget_config_select_theme),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-                item {
-                    ThemeSelectionSection(
-                        selectedTheme = selectedTheme,
-                        appColorSeed = appColorSeed,
-                        onThemeSelected = { selectedTheme = it }
-                    )
+                    item {
+                        ThemeSelectionSection(
+                            selectedTheme = selectedTheme,
+                            appColorSeed = appColorSeed,
+                            onThemeSelected = { selectedTheme = it }
+                        )
+                    }
                 }
             }
 
@@ -196,24 +204,16 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
                                     set(stringPreferencesKey("widget_theme"), selectedTheme)
                                 }
                             }
-                            
-                            // Detect which widget to update
-                            val appWidgetManager = AppWidgetManager.getInstance(context)
-                            val providerName = appWidgetManager.getAppWidgetInfo(appWidgetId)?.provider?.className
-                            
-                            when (providerName) {
-                                MinimalBadgeWidgetReceiver::class.java.name -> MinimalBadgeWidget().update(context, glanceId)
-                                PriceDeltaWidgetReceiver::class.java.name -> PriceDeltaWidget().update(context, glanceId)
-                                else -> CurrencyWidget().update(context, glanceId)
-                            }
+                            CurrencyWidget().update(context, glanceId)
 
                             Toast.makeText(context, R.string.widget_config_success, Toast.LENGTH_SHORT).show()
                             onFinished()
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Error saving settings", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, R.string.widget_config_save_error, Toast.LENGTH_SHORT).show()
                         }
                     }
                 },
+                enabled = currencies.isNotEmpty() && selectedCurrencyId.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -251,7 +251,7 @@ fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer(scaleX = scale, scaleY = scale),
-        shape = RoundedCornerShape(24.dp), // Capsule-like rounded corners
+        shape = RoundedCornerShape(24.dp),
         color = backgroundColor,
         border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, borderColor) else null
     ) {
@@ -313,7 +313,7 @@ fun ThemeSelectionSection(selectedTheme: String, appColorSeed: String, onThemeSe
         "dark" to stringResource(R.string.widget_theme_dark),
         "light" to stringResource(R.string.widget_theme_light),
         "trend" to stringResource(R.string.widget_theme_trend),
-        "app_color" to "بر اساس رنگ برنامه"
+        "app_color" to stringResource(R.string.widget_theme_app_color)
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

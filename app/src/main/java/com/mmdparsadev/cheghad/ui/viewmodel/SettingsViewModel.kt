@@ -72,7 +72,6 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setLockscreenWidgetCurrencyId(id: String) {
         viewModelScope.launch {
             repository.updateLockscreenWidgetCurrencyId(id)
-            // Trigger Glance update for all instances
             MinimalBadgeWidget().updateAll(repository.context)
             PriceDeltaWidget().updateAll(repository.context)
         }
@@ -81,7 +80,6 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setLockscreenWidgetTheme(theme: String) {
         viewModelScope.launch {
             repository.updateLockscreenWidgetTheme(theme)
-            // Trigger Glance update for all instances
             MinimalBadgeWidget().updateAll(repository.context)
             PriceDeltaWidget().updateAll(repository.context)
         }

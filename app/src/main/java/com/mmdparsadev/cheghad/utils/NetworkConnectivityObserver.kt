@@ -9,7 +9,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
+import java.util.Collections
 
 enum class ConnectivityStatus {
     Available, Unavailable, Losing, Lost
@@ -21,44 +21,73 @@ class NetworkConnectivityObserver(context: Context) {
 
     fun observe(): Flow<ConnectivityStatus> {
         return callbackFlow {
+            val activeNetworks = Collections.synchronizedSet(mutableSetOf<Network>())
+
+            fun hasValidatedInternet(): Boolean {
+                val network = connectivityManager.activeNetwork ?: return false
+                val caps = connectivityManager.getNetworkCapabilities(network) ?: return false
+                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
+
             val callback = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    super.onAvailable(network)
-                    launch { send(ConnectivityStatus.Available) }
+                    activeNetworks.add(network)
+                    trySend(ConnectivityStatus.Available)
+                }
+
+                override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+                    val hasNet = networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    if (hasNet) {
+                        activeNetworks.add(network)
+                        trySend(ConnectivityStatus.Available)
+                    }
                 }
 
                 override fun onLosing(network: Network, maxMsToLive: Int) {
-                    super.onLosing(network, maxMsToLive)
-                    launch { send(ConnectivityStatus.Losing) }
+                    if (activeNetworks.size <= 1) {
+                        trySend(ConnectivityStatus.Losing)
+                    }
                 }
 
                 override fun onLost(network: Network) {
-                    super.onLost(network)
-                    launch { send(ConnectivityStatus.Lost) }
+                    activeNetworks.remove(network)
+                    if (activeNetworks.isEmpty() && !hasValidatedInternet()) {
+                        trySend(ConnectivityStatus.Lost)
+                    }
                 }
 
                 override fun onUnavailable() {
-                    super.onUnavailable()
-                    launch { send(ConnectivityStatus.Unavailable) }
+                    if (activeNetworks.isEmpty() && !hasValidatedInternet()) {
+                        trySend(ConnectivityStatus.Unavailable)
+                    }
                 }
             }
 
             val request = NetworkRequest.Builder()
                 .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                 .build()
-            
-            connectivityManager.registerNetworkCallback(request, callback)
-            
-            // Initial check
-            val activeNetwork = connectivityManager.activeNetwork
-            val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork)
-            val isAvailable = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-            if (!isAvailable) {
-                launch { send(ConnectivityStatus.Unavailable) }
+
+            try {
+                connectivityManager.registerNetworkCallback(request, callback)
+            } catch (_: Exception) {
+                trySend(if (hasValidatedInternet()) ConnectivityStatus.Available else ConnectivityStatus.Unavailable)
+            }
+
+            if (!hasValidatedInternet()) {
+                val fallbackActive = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+                    ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                trySend(if (fallbackActive) ConnectivityStatus.Available else ConnectivityStatus.Unavailable)
+            } else {
+                trySend(ConnectivityStatus.Available)
             }
 
             awaitClose {
-                connectivityManager.unregisterNetworkCallback(callback)
+                try {
+                    connectivityManager.unregisterNetworkCallback(callback)
+                } catch (_: Exception) {
+                }
             }
         }.distinctUntilChanged()
     }

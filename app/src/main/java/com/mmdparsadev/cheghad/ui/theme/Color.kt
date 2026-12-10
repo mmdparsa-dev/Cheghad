@@ -15,7 +15,7 @@ val CheghadPositive = Color(0xFF1D6C40)
 val CheghadNegative = Color(0xFFB3261E)
 val CheghadNegativeContainer = Color(0xFFF9DEDC)
 val CheghadBorder = Color(0xFFEADDFF)
-val CheghadLightGray = Color(0xFFF1F5F9) // For crypto/euro icons
+val CheghadLightGray = Color(0xFFF1F5F9)
 
 enum class AppThemeColor(val seedColor: Color, val stringRes: Int) {
     DEFAULT(Color(0xFF6750A4), com.mmdparsadev.cheghad.R.string.color_default),

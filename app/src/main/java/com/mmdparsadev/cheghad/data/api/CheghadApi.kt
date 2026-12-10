@@ -1,7 +1,9 @@
 package com.mmdparsadev.cheghad.data.api
 
 import com.mmdparsadev.cheghad.data.models.CurrencyResponse
+import com.mmdparsadev.cheghad.data.models.HistorySeriesResponse
 import retrofit2.http.GET
+import retrofit2.http.Query
 
 interface CheghadApi {
     @GET("api/currencies")
@@ -9,7 +11,13 @@ interface CheghadApi {
 
     @GET("api/currencies/history")
     suspend fun getHistory(
-        @retrofit2.http.Query("symbol") symbol: String,
-        @retrofit2.http.Query("range") range: String
+        @Query("symbol") symbol: String,
+        @Query("range") range: String
     ): List<Double>
+
+    @GET("api/currencies/history_series")
+    suspend fun getHistorySeries(
+        @Query("symbol") symbol: String,
+        @Query("range") range: String
+    ): HistorySeriesResponse
 }

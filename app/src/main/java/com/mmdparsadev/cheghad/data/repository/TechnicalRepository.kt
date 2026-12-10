@@ -1,5 +1,6 @@
 package com.mmdparsadev.cheghad.data.repository
 
+import com.mmdparsadev.cheghad.data.api.ApiClient
 import com.mmdparsadev.cheghad.data.models.CandleData
 import com.mmdparsadev.cheghad.data.models.ChartTimeframe
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
@@ -8,6 +9,9 @@ import com.mmdparsadev.cheghad.data.models.EmaTouchStatus
 import com.mmdparsadev.cheghad.data.models.TgjuHistoryResponse
 import com.mmdparsadev.cheghad.data.models.TgjuSymbolMapper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -30,8 +34,7 @@ class TechnicalRepository {
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
-    // Cache to avoid refetching on quick UI switches
-    private val candleCache = ConcurrentHashMap<String, List<CandleData>>()
+    private val candleCache = ConcurrentHashMap<String, Pair<Long, List<CandleData>>>()
 
     suspend fun getCandles(
         currency: CurrencyItem,
@@ -39,22 +42,38 @@ class TechnicalRepository {
         forceRefresh: Boolean = false
     ): List<CandleData> = withContext(Dispatchers.IO) {
         val cacheKey = "${currency.symbol}_${timeframe.resolution}"
-        if (!forceRefresh && candleCache.containsKey(cacheKey)) {
+        val nowMs = System.currentTimeMillis()
+        if (!forceRefresh) {
             val cached = candleCache[cacheKey]
-            if (!cached.isNullOrEmpty()) return@withContext cached
+            if (cached != null && (nowMs - cached.first) < 60_000L && cached.second.isNotEmpty()) {
+                return@withContext cached.second
+            }
         }
 
         try {
             val tgjuSymbol = TgjuSymbolMapper.toTgjuSymbol(currency.symbol)
-            val toTimestamp = System.currentTimeMillis() / 1000L
-            // Ensure at least 250+ candles for EMA 200 calculation
-            val candleWindowSeconds = timeframe.secondsPerCandle * 350L
+            val toTimestamp = nowMs / 1000L
+            // Pad intraday ranges so off-hours/weekends still return enough history for EMA 200.
+            val minWindowSeconds = if (timeframe.secondsPerCandle < 86400L) 14L * 86400L else 0L
+            val candleWindowSeconds = max(timeframe.secondsPerCandle * 350L, minWindowSeconds)
             val fromTimestamp = max(0L, toTimestamp - candleWindowSeconds)
 
-            val resolutionsToTry = when (timeframe.resolution) {
-                "1" -> listOf("1", "5", "15", "60")
-                "5" -> listOf("5", "15", "60")
+            val resolutionsToTry = when (timeframe) {
+                ChartTimeframe.MIN1 -> listOf("1", "5", "15", "60")
+                ChartTimeframe.MIN5 -> listOf("5", "15", "60")
+                ChartTimeframe.D1 -> listOf("D", "1D")
+                ChartTimeframe.D5 -> listOf("5D", "D")
+                ChartTimeframe.W1 -> listOf("W", "1W")
+                ChartTimeframe.W2 -> listOf("2W", "W", "D")
+                ChartTimeframe.M1 -> listOf("M", "1M", "W")
+                ChartTimeframe.M3 -> listOf("3M", "M", "W")
                 else -> listOf(timeframe.resolution)
+            }
+
+            val usdTomanRate = if (TgjuSymbolMapper.isUsdCrypto(currency.symbol)) {
+                ApiClient.getLiveUsdTomanRate()
+            } else {
+                null
             }
 
             for (res in resolutionsToTry) {
@@ -71,30 +90,28 @@ class TechnicalRepository {
                         val responseBody = response.body.string()
                         if (responseBody.isNotEmpty()) {
                             val history = json.decodeFromString<TgjuHistoryResponse>(responseBody)
-                            val rawCandles = convertToCandles(history, currency)
-                            if (rawCandles.isNotEmpty()) {
-                                val computedCandles = computeIndicators(rawCandles)
-                                candleCache[cacheKey] = computedCandles
-                                return@withContext computedCandles
+                            if (history.status == "ok") {
+                                val rawCandles = convertToCandles(history, currency, usdTomanRate)
+                                if (rawCandles.isNotEmpty()) {
+                                    val computedCandles = computeIndicators(rawCandles)
+                                    candleCache[cacheKey] = nowMs to computedCandles
+                                    return@withContext computedCandles
+                                }
                             }
                         }
                     }
                 }
             }
-        } catch (e: Exception) {
-            // Network or parse failure, fall back to fallback generator
+        } catch (_: Exception) {
         }
 
-        // Fallback: Generate realistic historical candles around current price
-        val fallback = generateFallbackCandles(currency, timeframe)
-        val computed = computeIndicators(fallback)
-        candleCache[cacheKey] = computed
-        computed
+        emptyList()
     }
 
     private fun convertToCandles(
         history: TgjuHistoryResponse,
         currency: CurrencyItem,
+        liveUsdTomanRate: Double?,
         maxCandles: Int = 350
     ): List<CandleData> {
         val times = history.timestamps ?: return emptyList()
@@ -107,26 +124,26 @@ class TechnicalRepository {
         val count = minOf(times.size, opens.size, highs.size, lows.size, closes.size)
         if (count == 0) return emptyList()
 
-        // TGJU TV2 often returns full multi-year intraday arrays; keep the most recent maxCandles for fast viewport & EMA warm-up
         val startIdx = max(0, count - maxCandles)
-
         val isToman = TgjuSymbolMapper.isTomanPrice(currency.symbol)
-        val divisor = if (isToman) 10.0 else 1.0
-
-        val lastClose = closes.lastOrNull() ?: 1.0
-        val baseLastClose = lastClose / divisor
-        val scaleFactor = if (currency.currentPrice > 0 && currency.currentPrice > baseLastClose * 5.0) {
-            currency.currentPrice / (if (baseLastClose <= 0) 1.0 else baseLastClose)
-        } else {
-            1.0
+        val isUsdCrypto = TgjuSymbolMapper.isUsdCrypto(currency.symbol)
+        val multiplier = when {
+            isToman -> 0.1
+            isUsdCrypto -> {
+                val usdRate = liveUsdTomanRate ?: return emptyList()
+                if (usdRate <= 0.0) return emptyList()
+                usdRate
+            }
+            else -> 1.0
         }
 
         val list = ArrayList<CandleData>(count - startIdx)
         for (i in startIdx until count) {
-            val o = (opens[i] / divisor) * scaleFactor
-            val h = (highs[i] / divisor) * scaleFactor
-            val l = (lows[i] / divisor) * scaleFactor
-            val c = (closes[i] / divisor) * scaleFactor
+            val o = opens[i] * multiplier
+            val h = highs[i] * multiplier
+            val l = lows[i] * multiplier
+            val c = closes[i] * multiplier
+            if (o <= 0.0 || c <= 0.0 || o.isNaN() || c.isNaN()) continue
             val v = if (i < volumes.size) volumes[i] else 0.0
 
             list.add(
@@ -140,7 +157,7 @@ class TechnicalRepository {
                 )
             )
         }
-        return list
+        return list.sortedBy { it.time }
     }
 
     private fun computeEmaSeries(candles: List<CandleData>, period: Int): DoubleArray {
@@ -176,39 +193,36 @@ class TechnicalRepository {
         val ema200List = computeEmaSeries(candles, 200)
         val rsiList = DoubleArray(n) { 50.0 }
 
-        // Compute RSI 14
         val rsiPeriod = 14
         if (n > 1) {
-            val gains = DoubleArray(n)
-            val losses = DoubleArray(n)
+            var sumGain = 0.0
+            var sumLoss = 0.0
+            var avgGain = 0.0
+            var avgLoss = 0.0
 
             for (i in 1 until n) {
                 val diff = candles[i].close - candles[i - 1].close
-                if (diff > 0) gains[i] = diff else losses[i] = -diff
-            }
+                val gain = if (diff > 0) diff else 0.0
+                val loss = if (diff < 0) -diff else 0.0
 
-            var avgGain = 0.0
-            var avgLoss = 0.0
-            val rsiSeed = min(rsiPeriod, n - 1)
-
-            for (i in 1..rsiSeed) {
-                avgGain += gains[i]
-                avgLoss += losses[i]
-            }
-            avgGain /= rsiPeriod
-            avgLoss /= rsiPeriod
-
-            for (i in 1 until n) {
-                if (i > rsiPeriod) {
-                    avgGain = (avgGain * (rsiPeriod - 1) + gains[i]) / rsiPeriod
-                    avgLoss = (avgLoss * (rsiPeriod - 1) + losses[i]) / rsiPeriod
+                if (i <= rsiPeriod) {
+                    sumGain += gain
+                    sumLoss += loss
+                    avgGain = sumGain / i
+                    avgLoss = sumLoss / i
+                } else {
+                    avgGain = (avgGain * (rsiPeriod - 1) + gain) / rsiPeriod
+                    avgLoss = (avgLoss * (rsiPeriod - 1) + loss) / rsiPeriod
                 }
 
-                val rs = if (avgLoss == 0.0) 100.0 else avgGain / avgLoss
-                val rsiVal = if (avgLoss == 0.0) 100.0 else 100.0 - (100.0 / (1.0 + rs))
+                val rsiVal = when {
+                    avgLoss == 0.0 && avgGain == 0.0 -> 50.0
+                    avgLoss == 0.0 -> 100.0
+                    else -> 100.0 - (100.0 / (1.0 + (avgGain / avgLoss)))
+                }
                 rsiList[i] = rsiVal.coerceIn(0.0, 100.0)
             }
-            rsiList[0] = rsiList[min(1, n - 1)]
+            rsiList[0] = rsiList[1]
         }
 
         return candles.mapIndexed { i, candle ->
@@ -222,57 +236,24 @@ class TechnicalRepository {
         }
     }
 
-    private fun generateFallbackCandles(currency: CurrencyItem, timeframe: ChartTimeframe): List<CandleData> {
-        val count = 120
-        val currentPrice = if (currency.currentPrice > 0) currency.currentPrice else 1000.0
-        val now = System.currentTimeMillis()
-        val intervalMs = timeframe.secondsPerCandle * 1000L
-        val random = java.util.Random(currency.symbol.hashCode().toLong())
-
-        val list = ArrayList<CandleData>(count)
-        var price = currentPrice * (1.0 - (currency.changePercentage / 100.0) * 0.5)
-
-        for (i in count - 1 downTo 0) {
-            val time = now - (i * intervalMs)
-            val volatility = 0.006 * (random.nextDouble() + 0.5)
-            val change = price * volatility * (if (random.nextBoolean()) 1.0 else -1.0)
-            val open = price
-            val close = max(open * 0.9, open + change)
-            val high = max(open, close) + (abs(change) * random.nextDouble() * 0.8)
-            val low = min(open, close) - (abs(change) * random.nextDouble() * 0.8)
-            val volume = (random.nextDouble() * 1000.0 + 100.0)
-
-            list.add(
-                CandleData(
-                    time = time,
-                    open = open,
-                    high = high,
-                    low = low,
-                    close = close,
-                    volume = volume
-                )
-            )
-            price = close
+    suspend fun evaluateMarketEmaStatuses(
+        items: List<CurrencyItem>,
+        existingCandles: Map<String, List<CandleData>>,
+        timeframe: ChartTimeframe = ChartTimeframe.D1
+    ): List<EmaAssetAnalysis> = coroutineScope {
+        val candlesMap = existingCandles.toMutableMap()
+        val missing = items.filter { (candlesMap[it.symbol]?.size ?: 0) < 30 }
+        if (missing.isNotEmpty()) {
+            val fetched = missing.map { item ->
+                async { item.symbol to getCandles(item, timeframe) }
+            }.awaitAll()
+            for ((sym, series) in fetched) {
+                if (series.isNotEmpty()) candlesMap[sym] = series
+            }
         }
-
-        // Adjust last candle to exactly match current price
-        val lastIdx = list.size - 1
-        if (lastIdx >= 0) {
-            val last = list[lastIdx]
-            list[lastIdx] = last.copy(
-                close = currentPrice,
-                high = max(last.high, currentPrice),
-                low = min(last.low, currentPrice)
-            )
-        }
-        return list
+        evaluateEmaStatus(items, candlesMap)
     }
 
-    /**
-     * Evaluates EMA 200 touch/relation for all items in the market.
-     * Items that reached EMA 200 from above -> TOUCHED_FROM_ABOVE (light red)
-     * Items that reached EMA 200 from below -> TOUCHED_FROM_BELOW (light green)
-     */
     fun evaluateEmaStatus(
         items: List<CurrencyItem>,
         recentCandlesMap: Map<String, List<CandleData>>
@@ -281,22 +262,16 @@ class TechnicalRepository {
             val candles = recentCandlesMap[item.symbol]
             val currentPrice = item.currentPrice
 
-            val emaVal: Double
-            val status: EmaTouchStatus
-            val distPct: Double
-
-            if (candles != null && candles.size >= 10) {
+            if (candles != null && candles.size >= 30 && currentPrice > 0.0) {
                 val latest = candles.last()
-                emaVal = latest.ema200 ?: latest.close
-                distPct = if (emaVal > 0) ((currentPrice - emaVal) / emaVal) * 100.0 else 0.0
+                val emaVal = latest.ema200 ?: latest.close
+                val distPct = if (emaVal > 0) ((currentPrice - emaVal) / emaVal) * 100.0 else 0.0
 
-                // Check recent candles (past 5 candles) to detect direction of approach
                 val pastCandles = candles.takeLast(10)
                 val wasAbove = pastCandles.any { it.close > (it.ema200 ?: it.close) * 1.01 }
                 val wasBelow = pastCandles.any { it.close < (it.ema200 ?: it.close) * 0.99 }
 
-                status = when {
-                    // Near EMA 200 within 2.5%
+                val status = when {
                     abs(distPct) <= 2.5 -> {
                         if (wasAbove && distPct <= 0.8) {
                             EmaTouchStatus.TOUCHED_FROM_ABOVE
@@ -309,7 +284,6 @@ class TechnicalRepository {
                         }
                     }
                     distPct > 0 -> {
-                        // In high growth zone pulling back toward EMA 200
                         if (item.changePercentage < -0.3 && distPct <= 5.0) {
                             EmaTouchStatus.TOUCHED_FROM_ABOVE
                         } else {
@@ -317,7 +291,6 @@ class TechnicalRepository {
                         }
                     }
                     else -> {
-                        // Rising from bottom toward EMA 200
                         if (item.changePercentage > 0.3 && distPct >= -5.0) {
                             EmaTouchStatus.TOUCHED_FROM_BELOW
                         } else {
@@ -325,29 +298,23 @@ class TechnicalRepository {
                         }
                     }
                 }
+
+                EmaAssetAnalysis(
+                    currencyItem = item,
+                    status = status,
+                    currentPrice = currentPrice,
+                    ema200 = emaVal,
+                    distancePercentage = distPct
+                )
             } else {
-                // Heuristic based on 24h change & previous price
-                val approxEma = if (item.previousPrice > 0) item.previousPrice else currentPrice
-                emaVal = approxEma
-                distPct = if (emaVal > 0) ((currentPrice - emaVal) / emaVal) * 100.0 else 0.0
-
-                status = when {
-                    abs(distPct) <= 2.5 -> {
-                        if (item.changePercentage < 0) EmaTouchStatus.TOUCHED_FROM_ABOVE
-                        else EmaTouchStatus.TOUCHED_FROM_BELOW
-                    }
-                    distPct > 0 -> EmaTouchStatus.ABOVE_EMA
-                    else -> EmaTouchStatus.BELOW_EMA
-                }
+                EmaAssetAnalysis(
+                    currencyItem = item,
+                    status = EmaTouchStatus.NONE,
+                    currentPrice = currentPrice,
+                    ema200 = 0.0,
+                    distancePercentage = 0.0
+                )
             }
-
-            EmaAssetAnalysis(
-                currencyItem = item,
-                status = status,
-                currentPrice = currentPrice,
-                ema200 = emaVal,
-                distancePercentage = distPct
-            )
         }
     }
 }

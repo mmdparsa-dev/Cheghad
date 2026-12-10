@@ -3,6 +3,7 @@ package com.mmdparsadev.cheghad.data.api
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.CurrencyResponse
 import com.mmdparsadev.cheghad.data.models.CurrencyType
+import com.mmdparsadev.cheghad.data.models.HistorySeriesResponse
 import com.mmdparsadev.cheghad.data.models.PriceDirection
 import com.mmdparsadev.cheghad.data.models.TgjuSymbolMapper
 import kotlinx.serialization.SerialName
@@ -27,13 +28,14 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.Locale
-import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.round
 
 object ApiClient {
-    private const val BASE_URL = "https://api.example.com/" // Intercepted locally via LiveTgjuInterceptor
+    // Retrofit hits a dummy base URL and this interceptor fulfills requests directly from TGJU endpoints.
+    private const val BASE_URL = "https://api.example.com/"
     private const val TGJU_AJAX_URL = "https://call.tgju.org/ajax.json"
     private const val TGJU_TV2_HISTORY_URL = "https://dashboard-api.tgju.org/v1/tv2/history"
     private const val USD_SLUG = "price_dollar_rl"
@@ -51,6 +53,10 @@ object ApiClient {
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(12, TimeUnit.SECONDS)
             .build()
+    }
+
+    private val fetchExecutor = Executors.newFixedThreadPool(2) { runnable ->
+        Thread(runnable, "tgju-fetch").apply { isDaemon = true }
     }
 
     @Volatile
@@ -114,47 +120,49 @@ object ApiClient {
 
     private val LiveTgjuInterceptor = Interceptor { chain ->
         val request = chain.request()
-        val uri = request.url.toString()
+        val path = request.url.encodedPath
 
-        if (uri.endsWith("/api/currencies")) {
-            return@Interceptor handleCurrenciesRequest(request)
+        when {
+            path.endsWith("/api/currencies") -> handleCurrenciesRequest(request)
+            path.endsWith("/api/currencies/history_series") -> handleHistoryRequest(request, includeTimestamps = true)
+            path.endsWith("/api/currencies/history") -> handleHistoryRequest(request, includeTimestamps = false)
+            else -> chain.proceed(request)
         }
-
-        if (uri.contains("/api/currencies/history")) {
-            return@Interceptor handleHistoryRequest(request)
-        }
-
-        chain.proceed(request)
     }
 
     private fun handleCurrenciesRequest(request: Request): Response {
-        val currentTimeMs = System.currentTimeMillis()
-        val toTs = currentTimeMs / 1000L
+        val toTs = System.currentTimeMillis() / 1000L
         val usoonSlug = TgjuSymbolMapper.toTgjuSymbol(USOON_SYMBOL)
 
-        val ajaxFuture = CompletableFuture.supplyAsync { fetchTgjuAjax() }
-        val usoonFuture = CompletableFuture.supplyAsync {
+        val ajaxFuture = fetchExecutor.submit<TgjuAjaxResult?> { fetchTgjuAjax() }
+        val usoonFuture = fetchExecutor.submit<TgjuTv2CloseResponse?> {
             fetchTv2History(usoonSlug, "60", toTs - 3L * 86400L, toTs)
         }
 
-        val ajaxResult = runCatching { ajaxFuture.get(12, TimeUnit.SECONDS) }.getOrNull()
-        val usoonHistory = runCatching { usoonFuture.get(12, TimeUnit.SECONDS) }.getOrNull()
+        val ajaxResult = runCatching { ajaxFuture.get(12, TimeUnit.SECONDS) }
+            .onFailure { ajaxFuture.cancel(true) }
+            .getOrNull()
+        val usoonHistory = runCatching { usoonFuture.get(12, TimeUnit.SECONDS) }
+            .onFailure { usoonFuture.cancel(true) }
+            .getOrNull()
 
         val liveUsdToman = ajaxResult?.prices?.get(USD_SLUG)?.div(10.0)
         if (ajaxResult == null || ajaxResult.prices.isEmpty() || liveUsdToman == null || liveUsdToman <= 0.0) {
             return errorResponse(request, 503, "Service Unavailable - Live TGJU USD rate unreachable")
         }
 
-        cachedUsdToman = liveUsdToman to currentTimeMs
+        val completedAtMs = System.currentTimeMillis()
+        cachedUsdToman = liveUsdToman to completedAtMs
 
         val mergedPrices = ajaxResult.prices.toMutableMap()
         val mergedPercentages = ajaxResult.percentages.toMutableMap()
 
+        // TGJU's ajax feed sometimes omits USOON; fall back to TV2 hourly candles when missing.
         val usoonCloses = usoonHistory?.closePrices?.filter { it > 0.0 }.orEmpty()
-        if (usoonCloses.isNotEmpty()) {
+        if (usoonCloses.isNotEmpty() && (mergedPrices[usoonSlug] == null || mergedPrices[usoonSlug] == 0.0)) {
             val latestClose = usoonCloses.last()
             mergedPrices[usoonSlug] = latestClose
-            if (usoonCloses.size >= 2) {
+            if (mergedPercentages[usoonSlug] == null && usoonCloses.size >= 2) {
                 val prevClose = usoonCloses[usoonCloses.size - 2]
                 if (prevClose > 0.0) {
                     mergedPercentages[usoonSlug] = ((latestClose - prevClose) / prevClose) * 100.0
@@ -166,13 +174,13 @@ object ApiClient {
             prices = mergedPrices,
             percentages = mergedPercentages,
             liveUsdToman = liveUsdToman,
-            timestampMs = currentTimeMs
+            timestampMs = completedAtMs
         )
         val payload = JsonConfig.encodeToString(CurrencyResponse(items))
         return jsonResponse(request, 200, "OK", payload)
     }
 
-    private fun handleHistoryRequest(request: Request): Response {
+    private fun handleHistoryRequest(request: Request, includeTimestamps: Boolean): Response {
         val symbol = request.url.queryParameter("symbol") ?: "USD"
         val range = request.url.queryParameter("range") ?: "DAY"
 
@@ -184,7 +192,7 @@ object ApiClient {
         val fromTs = (toTs - windowSeconds).coerceAtLeast(0L)
 
         var history = fetchTv2History(tgjuSlug, primaryResolution, fromTs, toTs)
-        var windowedCloses = sliceHistoryCloses(
+        var windowedPairs = sliceHistoryPairs(
             timestamps = history?.timestamps,
             closes = history?.closePrices.orEmpty(),
             fromTs = fromTs,
@@ -192,9 +200,8 @@ object ApiClient {
             windowSeconds = windowSeconds
         )
 
-        // Some TGJU assets lack 1m/5m candles or have very sparse hourly points in the immediate window;
-        // try alternate intraday resolutions so 1H and 1D charts show meaningful recent structure.
-        if (windowedCloses.size < 4 && primaryResolution in listOf("1", "5", "60")) {
+        // Some TGJU symbols skip 1m/5m bars or have sparse hourly ticks, so step through fallback resolutions.
+        if (windowedPairs.size < 4 && primaryResolution in listOf("1", "5", "60")) {
             val fallbackRes = when (primaryResolution) {
                 "1" -> listOf("5", "15", "60")
                 "5" -> listOf("15", "60")
@@ -203,32 +210,38 @@ object ApiClient {
             for (res in fallbackRes) {
                 val candidate = fetchTv2History(tgjuSlug, res, (toTs - maxOf(windowSeconds, 3L * 86400L)).coerceAtLeast(0L), toTs)
                     ?: continue
-                val candidateWindow = sliceHistoryCloses(
+                val candidateWindow = sliceHistoryPairs(
                     timestamps = candidate.timestamps,
                     closes = candidate.closePrices.orEmpty(),
                     fromTs = fromTs,
                     toTs = toTs,
                     windowSeconds = windowSeconds
                 )
-                if (candidateWindow.size > windowedCloses.size) {
+                if (candidateWindow.size > windowedPairs.size) {
                     history = candidate
-                    windowedCloses = candidateWindow
+                    windowedPairs = candidateWindow
                 }
-                if (windowedCloses.size >= 4) break
+                if (windowedPairs.size >= 4) break
             }
         }
 
         if (history == null || history.closePrices.isNullOrEmpty()) {
             return errorResponse(request, 503, "TGJU history unavailable for $symbol ($range)")
         }
-        if (windowedCloses.isEmpty()) {
+        if (windowedPairs.isEmpty()) {
             return errorResponse(request, 503, "Empty TGJU history window for $symbol ($range)")
         }
 
-        val converted = convertHistoryCloses(symbol, windowedCloses) { getLiveUsdTomanRate() }
+        val converted = convertHistoryCloses(symbol, windowedPairs.map { it.second }) { getLiveUsdTomanRate() }
             ?: return errorResponse(request, 503, "Live TGJU USD rate unavailable for $symbol conversion")
 
-        val jsonBody = JsonConfig.encodeToString(JsonArray(converted.map { JsonPrimitive(roundValue(it)) }))
+        val roundedPrices = converted.map { roundValue(it) }
+        val jsonBody = if (includeTimestamps) {
+            val timestampsMs = windowedPairs.map { it.first * 1000L }
+            JsonConfig.encodeToString(HistorySeriesResponse(prices = roundedPrices, timestamps = timestampsMs))
+        } else {
+            JsonConfig.encodeToString(JsonArray(roundedPrices.map { JsonPrimitive(it) }))
+        }
         return jsonResponse(request, 200, "OK", jsonBody)
     }
 
@@ -288,39 +301,47 @@ object ApiClient {
         }
     }
 
-    internal fun sliceHistoryCloses(
+    internal fun sliceHistoryPairs(
         timestamps: List<Long>?,
         closes: List<Double>,
         fromTs: Long,
         toTs: Long,
         windowSeconds: Long
-    ): List<Double> {
+    ): List<Pair<Long, Double>> {
         if (timestamps == null || timestamps.size < closes.size) {
-            return closes.filter { it > 0.0 }.takeLast(60)
+            return closes.filter { it > 0.0 }.takeLast(60).map { 0L to it }
         }
 
         val validPairs = closes.indices
             .map { i -> timestamps[i] to closes[i] }
             .filter { (ts, price) -> ts <= toTs && price > 0.0 && !price.isNaN() && !price.isInfinite() }
+            .sortedBy { it.first }
         if (validPairs.isEmpty()) return emptyList()
 
         val inWindow = validPairs.filter { (ts, _) -> ts >= fromTs }
         val latestTs = validPairs.last().first
         val isRecentEnough = latestTs >= toTs - (windowSeconds / 4L)
         val result = if (inWindow.size >= 2 && (isRecentEnough || inWindow.size >= 6)) {
-            inWindow.map { it.second }
+            inWindow
         } else {
-            // Anchor the requested window at the latest real candle when markets are closed (e.g. weekends/holidays/off-hours)
+            // Anchor window at the last real candle when markets are closed (weekends/holidays/off-hours).
             val anchorStart = (latestTs - windowSeconds).coerceAtLeast(0L)
-            validPairs.filter { (ts, _) -> ts >= anchorStart }.map { it.second }
+            validPairs.filter { (ts, _) -> ts >= anchorStart }
         }
         return if (result.size >= 2 || validPairs.size < 2) {
             result
         } else {
-            // Daily-only assets on short windows (e.g. 1H) still need at least 2 real points for a chart line
-            validPairs.takeLast(2).map { it.second }
+            validPairs.takeLast(2)
         }
     }
+
+    internal fun sliceHistoryCloses(
+        timestamps: List<Long>?,
+        closes: List<Double>,
+        fromTs: Long,
+        toTs: Long,
+        windowSeconds: Long
+    ): List<Double> = sliceHistoryPairs(timestamps, closes, fromTs, toTs, windowSeconds).map { it.second }
 
     internal fun convertHistoryCloses(
         symbol: String,
@@ -432,7 +453,7 @@ object ApiClient {
         }
     }
 
-    private fun getLiveUsdTomanRate(): Double? {
+    internal fun getLiveUsdTomanRate(): Double? {
         val now = System.currentTimeMillis()
         val cached = cachedUsdToman
         if (cached != null && (now - cached.second) < USD_CACHE_TTL_MS && cached.first > 0.0) {

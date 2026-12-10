@@ -32,6 +32,9 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.mmdparsadev.cheghad.MainActivity
@@ -41,6 +44,7 @@ import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.CurrencyType
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
+import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
 import androidx.compose.ui.graphics.toArgb
@@ -48,6 +52,7 @@ import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.data.repository.dataStore
 import kotlinx.coroutines.flow.first
 import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
+import kotlin.math.abs
 import kotlin.math.min
 
 import androidx.glance.appwidget.updateAll
@@ -61,6 +66,18 @@ suspend fun updateAllWidgets(context: Context) {
     }
 }
 
+internal fun enqueueCurrencyWidgetSync(context: Context, replaceExisting: Boolean = false) {
+    val request = OneTimeWorkRequestBuilder<CurrencySyncWorker>()
+        .setConstraints(
+            Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+        )
+        .build()
+    val policy = if (replaceExisting) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
+    WorkManager.getInstance(context).enqueueUniqueWork("widget_currency_sync", policy, request)
+}
+
 class CurrencyWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = CurrencyWidget()
 
@@ -70,8 +87,7 @@ class CurrencyWidgetReceiver : GlanceAppWidgetReceiver() {
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        val workRequest = OneTimeWorkRequestBuilder<CurrencySyncWorker>().build()
-        WorkManager.getInstance(context).enqueue(workRequest)
+        enqueueCurrencyWidgetSync(context)
     }
 }
 
@@ -81,17 +97,14 @@ class RefreshActionCallback : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters
     ) {
-        val workRequest = OneTimeWorkRequestBuilder<CurrencySyncWorker>().build()
-        WorkManager.getInstance(context).enqueue(workRequest)
+        enqueueCurrencyWidgetSync(context, replaceExisting = true)
     }
 }
 
-fun isAppEnglish(context: Context): Boolean {
-    val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-    val digitType = prefs.getString("digit_type", null)
+internal fun resolveWidgetLanguage(context: Context, digitType: String?): Boolean {
     if (digitType == "en") return true
     if (digitType == "fa") return false
-    return java.util.Locale.getDefault().language == "en"
+    return context.resources.configuration.locales[0]?.language == "en"
 }
 
 fun getWidgetLocalizedTitle(symbol: String, rawTitle: String, isEnglish: Boolean): String {
@@ -158,8 +171,9 @@ class CurrencyWidget : GlanceAppWidget() {
         val db = AppDatabase.getDatabase(context)
         val currencies = db.currencyDao().getAllCurrencies()
 
-        // Get app-wide settings for color seed
         val appSettings = context.dataStore.data.first()
+        val digitType = appSettings[dsStringPreferencesKey("digit_type")] ?: "fa"
+        val isEnglish = resolveWidgetLanguage(context, digitType)
         val appColorSeedName = appSettings[dsStringPreferencesKey("color_seed")] ?: "DEFAULT"
         val appColorSeed = AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
 
@@ -167,28 +181,33 @@ class CurrencyWidget : GlanceAppWidget() {
             val prefs = currentState<Preferences>()
             val selectedId = prefs[stringPreferencesKey("selected_currency_id")]
             val theme = prefs[stringPreferencesKey("widget_theme")] ?: "glassy"
-            
+
             val displayItem = currencies.find { it.id == selectedId } ?: currencies.firstOrNull()
 
             GlanceTheme {
-                WidgetLayout(displayItem, theme, appColorSeed)
+                WidgetLayout(displayItem, theme, appColorSeed, isEnglish, digitType)
             }
         }
     }
 }
 
 @Composable
-fun WidgetLayout(item: CurrencyItem?, theme: String, appColorSeed: AppThemeColor) {
+fun WidgetLayout(
+    item: CurrencyItem?,
+    theme: String,
+    appColorSeed: AppThemeColor,
+    isEnglish: Boolean = false,
+    digitType: String = "fa"
+) {
     val context = LocalContext.current
     val size = LocalSize.current
-    val isEnglish = isAppEnglish(context)
 
     val density = context.resources.displayMetrics.density
     val widthPx = (size.width.value * density).toInt().coerceAtLeast(150)
     val heightPx = (size.height.value * density).toInt().coerceAtLeast(150)
 
-    val bitmap = remember(item, isEnglish, widthPx, heightPx, theme, appColorSeed) {
-        renderWidgetBitmap(context, item, isEnglish, widthPx, heightPx, theme, appColorSeed)
+    val bitmap = remember(item, isEnglish, digitType, widthPx, heightPx, theme, appColorSeed) {
+        renderWidgetBitmap(context, item, isEnglish, widthPx, heightPx, theme, appColorSeed, digitType)
     }
 
     Image(
@@ -207,7 +226,8 @@ fun renderWidgetBitmap(
     widthPx: Int,
     heightPx: Int,
     theme: String,
-    appColorSeed: AppThemeColor = AppThemeColor.DEFAULT
+    appColorSeed: AppThemeColor = AppThemeColor.DEFAULT,
+    digitType: String = if (isEnglish) "en" else "fa"
 ): Bitmap {
     val w = widthPx.coerceAtLeast(150)
     val h = heightPx.coerceAtLeast(150)
@@ -220,29 +240,27 @@ fun renderWidgetBitmap(
         Typeface.DEFAULT
     }
 
-    // Proportional layout variables based on square dimensions
     val squareSide = min(w, h).toFloat()
     val padding = squareSide * 0.085f
     val cornerRadius = squareSide * 0.15f
 
     val isNegative = (item?.changePercentage ?: 0.0) < 0
-    val isZeroChange = Math.abs(item?.changePercentage ?: 0.0) < 0.001
+    val isZeroChange = abs(item?.changePercentage ?: 0.0) < 0.001
 
-    // 1. Background logic based on theme
     val bgColor = when (theme) {
         "dark" -> "#FF1E1E24".toColorInt()
         "light" -> android.graphics.Color.WHITE
         "trend" -> when {
-            isZeroChange -> "#FF757575".toColorInt() // Gray for no change
+            isZeroChange -> "#FF757575".toColorInt()
             isNegative -> "#FFD32F2F".toColorInt()
             else -> "#FF388E3C".toColorInt()
         }
         "app_color" -> {
             appColorSeed.seedColor.toArgb()
         }
-        else -> "#E61E1E24".toColorInt() // glassy (default)
+        else -> "#E61E1E24".toColorInt()
     }
-    
+
     val contentColor = if (theme == "light") android.graphics.Color.BLACK else android.graphics.Color.WHITE
     val secondaryContentColor = if (theme == "light") "#99000000".toColorInt() else "#B3FFFFFF".toColorInt()
 
@@ -259,17 +277,19 @@ fun renderWidgetBitmap(
             typeface = vazirTypeface
             textAlign = Paint.Align.CENTER
         }
-        val loadingText = "-------"
-        canvas.drawText(loadingText, w / 2f, h / 2f, loadingPaint)
+        canvas.drawText("-------", w / 2f, h / 2f, loadingPaint)
         return bitmap
     }
 
-    // Format strings
-    val digitType = if (isEnglish) "en" else "fa"
     val localizedTitle = getWidgetLocalizedTitle(item.symbol, item.title, isEnglish)
     val formattedPrice = formatPrice(item.currentPrice, digitType, item.symbol)
     val formattedPercent = formatPercent(item.changePercentage, digitType)
-    val unitText = if (isEnglish) "Toman" else "تومان"
+    val unitText = getAssetUnitLabel(
+        symbol = item.symbol,
+        tomanLabel = if (isEnglish) "Toman" else "تومان",
+        usdLabel = if (isEnglish) "USD" else "دلار",
+        pointLabel = if (isEnglish) "pts" else "واحد"
+    )
 
     val changeColor = when {
         isZeroChange -> secondaryContentColor
@@ -289,7 +309,6 @@ fun renderWidgetBitmap(
         else -> item.symbol.take(1).uppercase()
     }
 
-    // Dynamic scale ratios
     val badgeRadius = squareSide * 0.11f
     val badgeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = if (theme == "light") "#22000000".toColorInt() else "#33FFFFFF".toColorInt()
@@ -314,18 +333,15 @@ fun renderWidgetBitmap(
         typeface = vazirTypeface
     }
 
-    // 2. Top Header Row Positioning
     val topY = padding
     val badgeY = topY + badgeRadius
     val availableTitleWidth = w - (padding * 2.2f) - (badgeRadius * 2) - (padding * 0.5f)
 
-    // Auto-scale title if needed
     while (titlePaint.measureText(localizedTitle) > availableTitleWidth && titlePaint.textSize > squareSide * 0.04f) {
         titlePaint.textSize -= 0.5f
     }
 
     if (isEnglish) {
-        // LTR Layout: Title/Symbol on Left, Badge on Right
         val badgeX = w - padding - badgeRadius
         canvas.drawCircle(badgeX, badgeY, badgeRadius, badgeBgPaint)
         val badgeTextY = badgeY - ((badgeTextPaint.descent() + badgeTextPaint.ascent()) / 2f)
@@ -341,7 +357,6 @@ fun renderWidgetBitmap(
         val symbolBaselineY = titleBaselineY + symbolPaint.textSize + (squareSide * 0.02f)
         canvas.drawText(item.symbol.uppercase(), titleX, symbolBaselineY, symbolPaint)
     } else {
-        // RTL Layout: Badge on Left, Title/Symbol on Right
         val badgeX = padding + badgeRadius
         canvas.drawCircle(badgeX, badgeY, badgeRadius, badgeBgPaint)
         val badgeTextY = badgeY - ((badgeTextPaint.descent() + badgeTextPaint.ascent()) / 2f)
@@ -358,7 +373,6 @@ fun renderWidgetBitmap(
         canvas.drawText(item.symbol.uppercase(), titleX, symbolBaselineY, symbolPaint)
     }
 
-    // 3. Bottom Row Typography & Auto-scaling
     val pricePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = contentColor
         textSize = squareSide * 0.125f
@@ -380,7 +394,6 @@ fun renderWidgetBitmap(
     val percentWidth = percentPaint.measureText(formattedPercent)
     val maxPriceWidth = w - (padding * 2.2f) - percentWidth - (squareSide * 0.08f)
 
-    // Auto-fit price text if long
     while ((pricePaint.measureText(formattedPrice) + unitPaint.measureText(unitText)) > maxPriceWidth && pricePaint.textSize > squareSide * 0.05f) {
         pricePaint.textSize -= 0.5f
     }
@@ -388,7 +401,6 @@ fun renderWidgetBitmap(
     val bottomBaselineY = h - padding - (squareSide * 0.02f)
 
     if (isEnglish) {
-        // LTR: Price & Unit on Left, Percent on Right
         pricePaint.textAlign = Paint.Align.LEFT
         unitPaint.textAlign = Paint.Align.LEFT
         percentPaint.textAlign = Paint.Align.RIGHT
@@ -403,7 +415,6 @@ fun renderWidgetBitmap(
         val percentX = w - padding
         canvas.drawText(formattedPercent, percentX, bottomBaselineY, percentPaint)
     } else {
-        // RTL: Percent on Left, Price & Unit on Right
         pricePaint.textAlign = Paint.Align.RIGHT
         unitPaint.textAlign = Paint.Align.RIGHT
         percentPaint.textAlign = Paint.Align.LEFT
