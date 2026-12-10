@@ -39,7 +39,7 @@ If you discover a security vulnerability within this project, please follow thes
 |-------|--------------------|
 | 0.7.x | :x:                |
 | 0.8.x | :x:                |
-| 0.9.x | :white_check_mark: |
+| 0.9.x | :x:                |
 | 1.x.x | :white_check_mark: |
 ## گزارش آسیب‌پذیری‌های امنیتی
 

@@ -7,7 +7,7 @@
   <a href="https://github.com/mmdparsa-dev/Cheghad/releases">
     <img src="https://img.shields.io/github/v/release/mmdparsa-dev/Cheghad?style=for-the-badge&logo=android&label=Cheghad&color=green" />
   </a>
-  <a href="https://github.com/mmdparsa-dev/Cheghad/blob/main/LICENSE">
+  <a href="https://github.com/mmdparsa-dev/Cheghad/blob/master/LICENSE">
     <img alt="GitHub License" src="https://img.shields.io/github/license/mmdparsa-dev/Cheghad?style=for-the-badge&color=30363D" />
   </a>
   <a href="https://kotlinlang.org/">
@@ -169,4 +169,4 @@ Check out [CONTRIBUTING.md](CONTRIBUTING.md) before jumping in.
 ## License
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
-And Distributed under the **WTFPL License**. See [LICENSE-WTFPL](LICENCE-WTFPL) for details.
+And Distributed under the **WTFPL License**. See [LICENCE-WTFPL](LICENCE-WTFPL) for details.

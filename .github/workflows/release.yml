@@ -33,28 +33,37 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Run Tests & Lint
+        run: ./gradlew testDirectDebugUnitTest testStoreDebugUnitTest lintDirectDebug --no-daemon
+
       - name: Build Direct & Store Release APKs
-        run: ./gradlew assembleDirectRelease assembleStoreRelease -x validateSigningDirectRelease -x validateSigningStoreRelease -x lint -x test --no-daemon
+        run: ./gradlew assembleDirectRelease assembleStoreRelease -x validateSigningDirectRelease -x validateSigningStoreRelease --no-daemon
 
       - name: Sign Release APKs
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
           BUILD_TOOLS_DIR=$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -n 1)
 
           DIRECT_RAW=$(find app/build/outputs/apk/direct/release -name "*.apk" | head -n 1)
           $BUILD_TOOLS_DIR/zipalign -v -p 4 "$DIRECT_RAW" Cheghad-release.apk
           $BUILD_TOOLS_DIR/apksigner sign --ks keystore.jks \
-            --ks-pass pass:"${{ secrets.KEYSTORE_PASSWORD }}" \
-            --ks-key-alias "${{ secrets.KEY_ALIAS }}" \
-            --key-pass pass:"${{ secrets.KEY_PASSWORD }}" \
+            --ks-pass env:KS_PASS \
+            --ks-key-alias "$KS_ALIAS" \
+            --key-pass env:KEY_PASS \
             --out Cheghad-release.apk Cheghad-release.apk
 
           STORE_RAW=$(find app/build/outputs/apk/store/release -name "*.apk" | head -n 1)
           $BUILD_TOOLS_DIR/zipalign -v -p 4 "$STORE_RAW" Cheghad-store-release.apk
           $BUILD_TOOLS_DIR/apksigner sign --ks keystore.jks \
-            --ks-pass pass:"${{ secrets.KEYSTORE_PASSWORD }}" \
-            --ks-key-alias "${{ secrets.KEY_ALIAS }}" \
-            --key-pass pass:"${{ secrets.KEY_PASSWORD }}" \
+            --ks-pass env:KS_PASS \
+            --ks-key-alias "$KS_ALIAS" \
+            --key-pass env:KEY_PASS \
             --out Cheghad-store-release.apk Cheghad-store-release.apk
 
           rm keystore.jks
