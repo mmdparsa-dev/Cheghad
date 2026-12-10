@@ -30,6 +30,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    
     signingConfigs {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_PATH")
@@ -89,7 +94,7 @@ android {
         noCompress.add("ttf")
     }
 
-testOptions {
+    testOptions {
         unitTests {
             isIncludeAndroidResources = true
             all {
