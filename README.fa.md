@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="#چقد-اصلاً-چیه">فارسی</a>
+  <a href="#چقد">فارسی</a>
   •
   <a href="README.md">English</a>
 </p>
