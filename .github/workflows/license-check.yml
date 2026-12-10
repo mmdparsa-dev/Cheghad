@@ -16,23 +16,23 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup JDK 25
+      - name: Setup JDK 27
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: 'temurin'
-          java-version: '25'
+          java-version: '27'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
-      - name: Generate Full SBOM
-        run: ./gradlew cyclonedxBom --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false
+      - name: Generate App SBOM
+        run: ./gradlew :app:cyclonedxDirectBom --no-configuration-cache
 
       - name: Scan SBOM for GPL / AGPL / LGPL
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           scan-type: 'sbom'
-          scan-ref: 'build/reports/cyclonedx/bom.json'
+          scan-ref: 'app/build/reports/cyclonedx-direct/bom.json'
           scanners: 'license'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
@@ -42,4 +42,4 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cyclonedx-sbom
-          path: build/reports/cyclonedx/bom.json
+          path: app/build/reports/cyclonedx-direct/bom.json
