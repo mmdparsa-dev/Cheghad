@@ -1,4 +1,3 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -15,7 +14,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.roborazzi)
-    alias(libs.plugins.google.services)
 }
 
 android {
@@ -36,7 +34,7 @@ android {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_PATH")
                 ?: keystoreProperties.getProperty("storeFile")
-                ?: layout.projectDirectory.file("../my-upload-key.jks").asFile.absolutePath                ?: "${rootDir}/my-upload-key.jks"
+                ?: layout.projectDirectory.file("../my-upload-key.jks").asFile.absolutePath
 
             storeFile = file(keystorePath)
             storePassword = System.getenv("STORE_PASSWORD")
@@ -98,7 +96,8 @@ testOptions {
                 it.jvmArgs(
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
-                    "--add-opens=java.base/java.util=ALL-UNNAMED"
+                    "--add-opens=java.base/java.util=ALL-UNNAMED",
+                    "--enable-native-access=ALL-UNNAMED"
                 )
             }
         }
@@ -112,10 +111,6 @@ kotlin {
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api"
         )
     }
-}
-
-googleServices {
-    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
 
 dependencies {
@@ -138,15 +133,12 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.retrofit)
-    implementation(libs.converter.moshi)
     implementation(libs.retrofit2.kotlinx.serialization.converter)
-    implementation(libs.moshi.kotlin)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room3.compiler)
-    ksp(libs.moshi.kotlin.codegen)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.core)
     testImplementation(libs.androidx.junit)
