@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -84,6 +85,7 @@ import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.formatPriceInput
 import com.mmdparsadev.cheghad.utils.formatPriceTextFieldValue
 import com.mmdparsadev.cheghad.utils.formatTargetPrice
+import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.utils.parseTargetPrice
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
@@ -96,6 +98,7 @@ fun AssetDetailDialog(
     item: CurrencyItem,
     timeRangeOrder: List<TimeRange>,
     historyPoints: List<Double>,
+    historyTimestamps: List<Long> = emptyList(),
     isHistoryLoading: Boolean,
     calendarType: String = "jalali",
     colorSchemeMode: String = "standard",
@@ -131,9 +134,10 @@ fun AssetDetailDialog(
     val isJalali = calendarType == "jalali"
     val isEnglish = LocalLocale.current.platformLocale.language == "en"
 
-    val labels = remember(item.symbol, points.size, selectedTimeRange, calendarType, isEnglish) {
+    val labels = remember(item.symbol, points.size, historyTimestamps, selectedTimeRange, calendarType, isEnglish) {
         buildChartAxisLabels(
             count = points.size,
+            timestampsMs = historyTimestamps,
             range = selectedTimeRange,
             isJalali = isJalali,
             isEnglish = isEnglish
@@ -165,8 +169,17 @@ fun AssetDetailDialog(
     }
 
     val formattedDisplayPrice = formatPrice(displayPrice, digitType, item.symbol)
+    val unitLabel = getAssetUnitLabel(
+        symbol = item.symbol,
+        tomanLabel = stringResource(R.string.currency_toman),
+        usdLabel = stringResource(R.string.currency_usd_unit),
+        pointLabel = stringResource(R.string.currency_point_unit)
+    )
     val isTv = isTvDevice()
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -263,7 +276,7 @@ fun AssetDetailDialog(
                             label = "DialogPriceAnim"
                         ) { priceStr ->
                             Text(
-                                text = stringResource(R.string.currency_toman) + " " + priceStr,
+                                text = "$priceStr $unitLabel",
                                 fontSize = adaptiveSp(22f),
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onBackground
@@ -437,7 +450,7 @@ fun AssetDetailDialog(
                             },
                             label = { Text(stringResource(R.string.alarm_target_price)) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                             textStyle = LocalTextStyle.current.copy(
                                 fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
                                 fontWeight = FontWeight.SemiBold
@@ -458,6 +471,14 @@ fun AssetDetailDialog(
 
                         Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
+                        val saveFocus = rememberTvFocusState(
+                            isTv = isTv,
+                            focusedScale = 1.03f,
+                            focusedBorderWidth = 2.5.dp,
+                            unfocusedBorderWidth = 0.dp,
+                            focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
+                            unfocusedBorderColor = Color.Transparent
+                        )
                         Button(
                             onClick = {
                                 val price = parseTargetPrice(targetPriceTextFieldValue.text)
@@ -469,7 +490,12 @@ fun AssetDetailDialog(
                                     onSaveAlarm(price, isAbove)
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth().height(adaptiveDp(56f)),
+                            interactionSource = saveFocus.interactionSource,
+                            border = if (saveFocus.isFocused) BorderStroke(saveFocus.borderWidth, saveFocus.borderColor) else null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(adaptiveDp(56f))
+                                .scale(saveFocus.scale),
                             shape = RoundedCornerShape(adaptiveDp(20f))
                         ) {
                             Text(stringResource(R.string.alarm_button_save))
@@ -485,6 +511,7 @@ fun AssetDetailDialog(
 
 private fun buildChartAxisLabels(
     count: Int,
+    timestampsMs: List<Long>,
     range: TimeRange,
     isJalali: Boolean,
     isEnglish: Boolean
@@ -514,11 +541,16 @@ private fun buildChartAxisLabels(
         TimeRange.YEAR -> 365L * 86_400_000L
     }
 
+    val useRealTimestamps = timestampsMs.size == count && timestampsMs.all { it > 0L }
     val cal = Calendar.getInstance()
     val persianLocale = if (isJalali) android.icu.util.ULocale("fa_IR@calendar=persian") else null
 
     return List(count) { i ->
-        val pointTime = if (count <= 1) nowMs else nowMs - durationMs * (count - 1 - i) / (count - 1)
+        val pointTime = when {
+            useRealTimestamps -> timestampsMs[i]
+            count <= 1 -> nowMs
+            else -> nowMs - durationMs * (count - 1 - i) / (count - 1)
+        }
         cal.timeInMillis = pointTime
 
         when (range) {
@@ -526,8 +558,12 @@ private fun buildChartAxisLabels(
             TimeRange.DAY -> String.format(Locale.US, "%02d:00", cal.get(Calendar.HOUR_OF_DAY))
             TimeRange.WEEK -> {
                 val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
-                val dayIndex = if (dayOfWeek == Calendar.SATURDAY) 0 else dayOfWeek
-                daysOfWeek.getOrElse(dayIndex % 7) { "" }
+                val dayIndex = if (isJalali) {
+                    (dayOfWeek - Calendar.SATURDAY + 7) % 7
+                } else {
+                    (dayOfWeek - Calendar.SUNDAY + 7) % 7
+                }
+                daysOfWeek.getOrElse(dayIndex) { "" }
             }
             TimeRange.MONTH -> {
                 if (persianLocale != null) {

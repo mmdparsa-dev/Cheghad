@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,14 +46,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.components.adaptiveDp
 import com.mmdparsadev.cheghad.ui.components.adaptiveSp
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
+import com.mmdparsadev.cheghad.ui.rememberTvFocusState
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 import com.mmdparsadev.cheghad.utils.HapticType
 import com.mmdparsadev.cheghad.utils.HapticUtils
@@ -60,6 +66,7 @@ import com.mmdparsadev.cheghad.utils.HapticUtils
 @Composable
 fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
     val context = LocalContext.current
+    val isTv = isTvDevice()
     var selectedLang by remember { mutableStateOf("fa") }
     var selectedTheme by remember { mutableStateOf("system") }
     val scrollState = rememberScrollState()
@@ -71,15 +78,18 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .navigationBarsPadding(),
+                .then(if (!isTv) Modifier.navigationBarsPadding() else Modifier),
             contentAlignment = Alignment.Center
         ) {
-            val cardMaxHeight = maxHeight - adaptiveDp(32f)
+            val cardMaxHeight = maxHeight - adaptiveDp(if (isTv) 16f else 32f)
             Card(
                 modifier = Modifier
-                    .fillMaxWidth(0.92f)
+                    .then(
+                        if (isTv) Modifier.widthIn(max = 580.dp).fillMaxWidth(0.75f)
+                        else Modifier.fillMaxWidth(0.92f)
+                    )
                     .heightIn(max = cardMaxHeight)
-                    .padding(adaptiveDp(16f)),
+                    .padding(if (isTv) 8.dp else adaptiveDp(16f)),
                 shape = RoundedCornerShape(adaptiveDp(32f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = adaptiveDp(6f)),
@@ -89,12 +99,12 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(scrollState)
-                        .padding(adaptiveDp(28f)),
+                        .padding(if (isTv) 20.dp else adaptiveDp(28f)),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(adaptiveDp(80f))
+                            .size(if (isTv) 52.dp else adaptiveDp(80f))
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
@@ -103,11 +113,11 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                             imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(adaptiveDp(44f))
+                            modifier = Modifier.size(if (isTv) 28.dp else adaptiveDp(44f))
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(adaptiveDp(20f)))
+                    Spacer(modifier = Modifier.height(if (isTv) 10.dp else adaptiveDp(20f)))
 
                     Text(
                         text = "چقد",
@@ -139,7 +149,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                         fontFamily = getFontFamilyForText(welcomeDesc)
                     )
 
-                    Spacer(modifier = Modifier.height(adaptiveDp(28f)))
+                    Spacer(modifier = Modifier.height(if (isTv) 10.dp else adaptiveDp(28f)))
 
                     Text(
                         text = "زبان مورد نظر خود را انتخاب کنید / Select Language",
@@ -148,31 +158,61 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
 
-                    Spacer(modifier = Modifier.height(adaptiveDp(12f)))
+                    Spacer(modifier = Modifier.height(if (isTv) 8.dp else adaptiveDp(12f)))
 
-                    LanguageOptionCard(
-                        flag = "🇮🇷",
-                        title = stringResource(R.string.persian),
-                        subtitle = "فارسی",
-                        selected = selectedLang == "fa",
-                        onSelect = {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            selectedLang = "fa"
+                    if (isTv) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            LanguageOptionCard(
+                                flag = "🇮🇷",
+                                title = stringResource(R.string.persian),
+                                subtitle = "فارسی",
+                                selected = selectedLang == "fa",
+                                onSelect = {
+                                    HapticUtils.vibrate(context, HapticType.LIGHT)
+                                    selectedLang = "fa"
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                            LanguageOptionCard(
+                                flag = "🇬🇧",
+                                title = stringResource(R.string.english),
+                                subtitle = "English",
+                                selected = selectedLang == "en",
+                                onSelect = {
+                                    HapticUtils.vibrate(context, HapticType.LIGHT)
+                                    selectedLang = "en"
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
-                    )
+                    } else {
+                        LanguageOptionCard(
+                            flag = "🇮🇷",
+                            title = stringResource(R.string.persian),
+                            subtitle = "فارسی",
+                            selected = selectedLang == "fa",
+                            onSelect = {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                selectedLang = "fa"
+                            }
+                        )
 
-                    Spacer(modifier = Modifier.height(adaptiveDp(12f)))
+                        Spacer(modifier = Modifier.height(adaptiveDp(12f)))
 
-                    LanguageOptionCard(
-                        flag = "🇬🇧",
-                        title = stringResource(R.string.english),
-                        subtitle = "English",
-                        selected = selectedLang == "en",
-                        onSelect = {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            selectedLang = "en"
-                        }
-                    )
+                        LanguageOptionCard(
+                            flag = "🇬🇧",
+                            title = stringResource(R.string.english),
+                            subtitle = "English",
+                            selected = selectedLang == "en",
+                            onSelect = {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                selectedLang = "en"
+                            }
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(adaptiveDp(20f)))
                     Text(
@@ -210,17 +250,32 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(adaptiveDp(28f)))
+                    Spacer(modifier = Modifier.height(if (isTv) 12.dp else adaptiveDp(28f)))
 
                     val continueLabel = stringResource(R.string.continue_btn)
+                    val continueFocus = rememberTvFocusState(
+                        isTv = isTv,
+                        focusedScale = 1.03f,
+                        focusedBorderWidth = 2.5.dp,
+                        unfocusedBorderWidth = 0.dp,
+                        focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
+                        unfocusedBorderColor = Color.Transparent
+                    )
                     Button(
                         onClick = {
                             HapticUtils.vibrate(context, HapticType.LIGHT)
                             onComplete(selectedLang, selectedTheme)
                         },
+                        interactionSource = continueFocus.interactionSource,
+                        border = if (continueFocus.isFocused) BorderStroke(continueFocus.borderWidth, continueFocus.borderColor) else null,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(adaptiveDp(56f)),
+                            .height(adaptiveDp(52f))
+                            .zIndex(if (continueFocus.isFocused) 2f else 0f)
+                            .graphicsLayer {
+                                scaleX = continueFocus.scale
+                                scaleY = continueFocus.scale
+                            },
                         shape = RoundedCornerShape(adaptiveDp(20f)),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = adaptiveDp(2f))
                     ) {
@@ -254,24 +309,41 @@ private fun LanguageOptionCard(
     title: String,
     subtitle: String,
     selected: Boolean,
-    onSelect: () -> Unit
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val isTv = isTvDevice()
+    val cardFocus = rememberTvFocusState(
+        isTv = isTv,
+        focusedScale = 1.03f,
+        focusedBorderWidth = 2.5.dp,
+        unfocusedBorderWidth = if (selected) adaptiveDp(2f) else adaptiveDp(1f),
+        unfocusedBorderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    )
     Card(
         onClick = onSelect,
+        interactionSource = cardFocus.interactionSource,
         shape = RoundedCornerShape(adaptiveDp(24f)),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else Color.Transparent
+            containerColor = when {
+                cardFocus.isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                else -> Color.Transparent
+            }
         ),
-        border = BorderStroke(
-            width = if (selected) adaptiveDp(2f) else adaptiveDp(1f),
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        ),
-        modifier = Modifier.fillMaxWidth()
+        border = BorderStroke(cardFocus.borderWidth, cardFocus.borderColor),
+        modifier = modifier
+            .fillMaxWidth()
+            .zIndex(if (cardFocus.isFocused) 2f else 0f)
+            .graphicsLayer {
+                scaleX = cardFocus.scale
+                scaleY = cardFocus.scale
+            }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = adaptiveDp(18f), vertical = adaptiveDp(14f)),
+                .padding(horizontal = adaptiveDp(18f), vertical = adaptiveDp(12f)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -296,7 +368,7 @@ private fun LanguageOptionCard(
             }
             RadioButton(
                 selected = selected,
-                onClick = onSelect,
+                onClick = null,
                 colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
             )
         }

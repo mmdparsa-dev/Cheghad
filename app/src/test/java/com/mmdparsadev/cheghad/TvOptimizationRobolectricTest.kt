@@ -13,8 +13,10 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.mmdparsadev.cheghad.data.models.AlarmEntity
 import com.mmdparsadev.cheghad.data.models.CandleData
 import com.mmdparsadev.cheghad.data.models.ChartTimeframe
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
@@ -27,10 +29,15 @@ import com.mmdparsadev.cheghad.data.models.TimeRange
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.NewsScreen
+import com.mmdparsadev.cheghad.ui.alarms.AlarmsScreen
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
+import com.mmdparsadev.cheghad.ui.home.AssetListItem
+import com.mmdparsadev.cheghad.ui.home.BentoGrid
+import com.mmdparsadev.cheghad.ui.settings.SettingsScreen
 import com.mmdparsadev.cheghad.ui.settings.SettingsSwitchRow
 import com.mmdparsadev.cheghad.ui.settings.TimeRangeReorderSection
 import com.mmdparsadev.cheghad.ui.technical.TechnicalCandlestickChart
+import com.mmdparsadev.cheghad.ui.welcome.WelcomeScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -224,5 +231,131 @@ class TvOptimizationRobolectricTest {
         }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("TV Market Brief").assertIsDisplayed()
+    }
+
+    @Test
+    fun welcomeScreen_selectsLanguageAndCompletesInTvMode() {
+        var completedLang: String? = null
+        var completedTheme: String? = null
+        val englishLabel = appContext.getString(R.string.english)
+        val continueLabel = appContext.getString(R.string.continue_btn)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                WelcomeScreen(onComplete = { lang, theme ->
+                    completedLang = lang
+                    completedTheme = theme
+                })
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText(englishLabel).performScrollTo().performClick()
+        composeTestRule.onNodeWithText(continueLabel).performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals("en", completedLang)
+        assertEquals("system", completedTheme)
+    }
+
+    @Test
+    fun settingsScreen_hidesLockscreenWidgetSettingsOnTv() {
+        val widgetTitle = appContext.getString(R.string.settings_lockscreen_widgets_title)
+        val settingsTitle = appContext.getString(R.string.settings_title)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                SettingsScreen(
+                    innerPadding = PaddingValues(0.dp),
+                    onLanguageSelected = {},
+                    appThemeMode = "system",
+                    onThemeSelected = {},
+                    timeRangeOrder = listOf(TimeRange.DAY, TimeRange.WEEK),
+                    onTimeRangeOrderChanged = {},
+                    allCurrencies = listOf(sampleCurrency("USD"))
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText(settingsTitle).assertIsDisplayed()
+        composeTestRule.onAllNodesWithText(widgetTitle).assertCountEquals(0)
+    }
+
+    @Test
+    fun alarmsScreen_triggersEditAndDeleteInTvMode() {
+        var editedAlarm: AlarmEntity? = null
+        var deletedAlarm: AlarmEntity? = null
+        val sampleAlarm = AlarmEntity(
+            id = 42L,
+            symbol = "USD",
+            title = "US Dollar",
+            targetPrice = 95_000.0,
+            isAbove = true
+        )
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                AlarmsScreen(
+                    alarms = listOf(sampleAlarm),
+                    innerPadding = PaddingValues(0.dp),
+                    digitType = "en",
+                    onDeleteAlarm = { deletedAlarm = it },
+                    onEditAlarm = { editedAlarm = it }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithContentDescription("Edit Alarm").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithContentDescription("Delete Alarm").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(42L, editedAlarm?.id)
+        assertEquals(42L, deletedAlarm?.id)
+    }
+
+    @Test
+    fun bentoGrid_exposesDpadSwapControlsOnTv() {
+        var symbols = listOf("USD", "EUR", "GOLD", "BTC", "ETH")
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                BentoGrid(
+                    items = symbols.map { sampleCurrency(it) },
+                    homeSymbols = symbols,
+                    isEditing = true,
+                    digitType = "en",
+                    onSymbolsChanged = { symbols = it }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithContentDescription("Move Forward").onFirst().performClick()
+        composeTestRule.waitForIdle()
+        assertEquals("EUR", symbols[0])
+        assertEquals("USD", symbols[1])
+    }
+
+    @Test
+    fun assetListItem_exposesDpadReorderControlsOnTv() {
+        var movedDown = false
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                AssetListItem(
+                    item = sampleCurrency("USD"),
+                    digitType = "en",
+                    isReordering = true,
+                    canMoveUp = false,
+                    canMoveDown = true,
+                    onMoveDown = { movedDown = true }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithContentDescription("Move Down").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+        assertTrue(movedDown)
     }
 }

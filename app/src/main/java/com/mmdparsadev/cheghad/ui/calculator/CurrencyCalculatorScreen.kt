@@ -1,5 +1,6 @@
 package com.mmdparsadev.cheghad.ui.calculator
 
+import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
@@ -11,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,7 +37,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.BottomSheetDefaults
@@ -43,7 +44,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -72,58 +72,30 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.edit
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
+import com.mmdparsadev.cheghad.ui.TvFocusableIconButton
 import com.mmdparsadev.cheghad.ui.components.adaptiveSp
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.rememberTvFocusState
-import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 import com.mmdparsadev.cheghad.utils.HapticType
 import com.mmdparsadev.cheghad.utils.HapticUtils
 import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
+import com.mmdparsadev.cheghad.utils.isIndexAsset
+import com.mmdparsadev.cheghad.utils.parseTargetPrice
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
-
-@Serializable
-data class CalculationHistoryItem(
-    val assetSymbol: String,
-    val amount: String,
-    val result: String,
-    val mode: Int, // 0: Asset to Toman, 1: Toman to Asset
-    val timestamp: Long = System.currentTimeMillis()
-)
-
-fun formatCalculatorToman(
-    value: Double,
-    digitType: String,
-    tomanLabel: String
-): String {
-    if (value.isInfinite() || value.isNaN()) return "Overflow"
-    return "${formatPrice(value, digitType)} $tomanLabel"
-}
-
-fun formatCalculatorAssetAmount(
-    amount: Double,
-    symbol: String,
-    digitType: String,
-    inputOverflow: Boolean = false
-): String {
-    if (inputOverflow || amount.isInfinite() || amount.isNaN()) return "Overflow"
-    return String.format(Locale.US, "%.4f", amount).toLocalizedDigits(digitType) + " " + symbol
-}
 
 @Composable
 fun CurrencyCalculatorScreen(
@@ -134,14 +106,20 @@ fun CurrencyCalculatorScreen(
     val context = LocalContext.current
     val currentLocale = LocalLocale.current.platformLocale
     val isTv = isTvDevice()
-    var calcSelectedItemId by rememberSaveable { mutableStateOf(items.firstOrNull()?.id ?: "") }
-    val selectedItem = items.find { it.id == calcSelectedItemId } ?: items.firstOrNull()
+    val convertibleItems = remember(items) { items.filter { !isIndexAsset(it.symbol) } }
+    val usdTomanRate = remember(items) {
+        items.find { it.symbol.equals("USD", ignoreCase = true) }?.currentPrice ?: 0.0
+    }
+
+    var calcSelectedItemId by rememberSaveable { mutableStateOf(convertibleItems.firstOrNull()?.id ?: "") }
+    val selectedItem = convertibleItems.find { it.id == calcSelectedItemId } ?: convertibleItems.firstOrNull()
 
     var quantityInput by rememberSaveable { mutableStateOf("1") }
     var tomanInput by rememberSaveable { mutableStateOf("") }
     var calculationMode by rememberSaveable { mutableIntStateOf(0) }
 
-    var historyJson by rememberSaveable { mutableStateOf("[]") }
+    val calcPrefs = remember(context) { context.getSharedPreferences("calculator_prefs", Context.MODE_PRIVATE) }
+    var historyJson by rememberSaveable { mutableStateOf(calcPrefs.getString("calc_history", "[]") ?: "[]") }
     val historyList = remember(historyJson) {
         try {
             Json.decodeFromString<List<CalculationHistoryItem>>(historyJson)
@@ -150,21 +128,29 @@ fun CurrencyCalculatorScreen(
         }
     }
 
-    val quantity = quantityInput.toDoubleOrNull() ?: 0.0
-    val currentPrice = selectedItem?.currentPrice ?: 0.0
-    val totalToman = quantity * currentPrice
-    val tomanEntered = tomanInput.toDoubleOrNull() ?: 0.0
+    val quantity = parseTargetPrice(quantityInput) ?: 0.0
+    val unitPriceToman = resolveTomanUnitPrice(selectedItem, usdTomanRate)
+    val totalToman = quantity * unitPriceToman
+    val tomanEntered = parseTargetPrice(tomanInput) ?: 0.0
+
+    val updateHistoryJson: (String) -> Unit = { encoded ->
+        historyJson = encoded
+        calcPrefs.edit { putString("calc_history", encoded) }
+    }
 
     val addToHistory: (String, String, String, Int) -> Unit = { symbol, amount, result, mode ->
         val newItem = CalculationHistoryItem(symbol, amount, result, mode)
         val current = historyList.toMutableList()
         current.add(0, newItem)
         if (current.size > 20) current.removeAt(current.size - 1)
-        historyJson = Json.encodeToString(current)
+        updateHistoryJson(Json.encodeToString(current))
     }
 
     val scope = rememberCoroutineScope()
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     var showHistorySheet by remember { mutableStateOf(false) }
 
     Box(
@@ -251,9 +237,9 @@ fun CurrencyCalculatorScreen(
                         ) { item ->
                             if (item != null) {
                                 val displayText = if (item.mode == 0) {
-                                    "${item.amount} ${item.assetSymbol}"
+                                    "${item.amount.toLocalizedDigits(digitType)} ${item.assetSymbol}"
                                 } else {
-                                    formatPrice(item.amount.toDoubleOrNull() ?: 0.0, digitType)
+                                    formatPrice(parseTargetPrice(item.amount) ?: 0.0, digitType)
                                 }
                                 Text(
                                     text = displayText,
@@ -283,61 +269,78 @@ fun CurrencyCalculatorScreen(
                     sheetState = sheetState,
                     dragHandle = { BottomSheetDefaults.DragHandle() }
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 32.dp)
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(if (isTv) Modifier.widthIn(max = 680.dp) else Modifier)
+                                .padding(horizontal = 24.dp)
+                                .padding(bottom = 32.dp)
                         ) {
-                            Text(
-                                text = stringResource(R.string.history_title),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (historyList.isNotEmpty()) {
-                                TextButton(onClick = {
-                                    HapticUtils.vibrate(context, HapticType.LIGHT)
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            showHistorySheet = false
-                                            historyJson = "[]"
-                                        }
-                                    }
-                                }) {
-                                    Text(stringResource(R.string.clear_history), color = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        if (historyList.isEmpty()) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(150.dp),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = stringResource(R.string.history_empty),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                    text = stringResource(R.string.history_title),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
                                 )
-                            }
-                        } else {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items(historyList) { historyItem ->
-                                    CalculationHistoryCard(
-                                        historyItem = historyItem,
-                                        digitType = digitType,
-                                        datePattern = "HH:mm - yyyy/MM/dd",
-                                        locale = currentLocale
+                                if (historyList.isNotEmpty()) {
+                                    val clearFocus = rememberTvFocusState(
+                                        isTv = isTv,
+                                        focusedScale = 1.05f,
+                                        focusedBorderWidth = 2.dp,
+                                        unfocusedBorderWidth = 0.dp,
+                                        unfocusedBorderColor = Color.Transparent
                                     )
+                                    TextButton(
+                                        onClick = {
+                                            HapticUtils.vibrate(context, HapticType.LIGHT)
+                                            updateHistoryJson("[]")
+                                            scope.launch {
+                                                sheetState.hide()
+                                                showHistorySheet = false
+                                            }
+                                        },
+                                        interactionSource = clearFocus.interactionSource,
+                                        border = if (clearFocus.isFocused) BorderStroke(clearFocus.borderWidth, clearFocus.borderColor) else null,
+                                        modifier = Modifier.scale(clearFocus.scale)
+                                    ) {
+                                        Text(stringResource(R.string.clear_history), color = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            if (historyList.isEmpty()) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.history_empty),
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                    )
+                                }
+                            } else {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(historyList) { historyItem ->
+                                        CalculationHistoryCard(
+                                            historyItem = historyItem,
+                                            digitType = digitType,
+                                            datePattern = "HH:mm - yyyy/MM/dd",
+                                            locale = currentLocale
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -393,14 +396,14 @@ fun CurrencyCalculatorScreen(
                             Spacer(modifier = Modifier.height(12.dp))
 
                             ExpressiveConnectedButtonGroup(
-                                itemsCount = items.size,
-                                selectedIndex = items.indexOf(selectedItem).coerceAtLeast(0),
-                                onSelect = { index -> calcSelectedItemId = items[index].id },
+                                itemsCount = convertibleItems.size,
+                                selectedIndex = convertibleItems.indexOf(selectedItem).coerceAtLeast(0),
+                                onSelect = { index -> calcSelectedItemId = convertibleItems[index].id },
                                 scrollable = true,
                                 height = 44.dp,
                                 spacing = 4.dp
                             ) { index, isSelected ->
-                                val item = items[index]
+                                val item = convertibleItems[index]
                                 val itemTitle = getLocalizedTitle(item.symbol, item.title)
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -414,8 +417,8 @@ fun CurrencyCalculatorScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = item.symbol.take(2),
-                                            fontSize = 9.sp,
+                                            text = item.symbol.take(3),
+                                            fontSize = 8.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                                         )
@@ -424,8 +427,7 @@ fun CurrencyCalculatorScreen(
                                     Text(
                                         text = itemTitle,
                                         fontSize = 12.sp,
-                                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                        fontFamily = getFontFamilyForText(itemTitle)
+                                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium
                                     )
                                 }
                             }
@@ -443,7 +445,7 @@ fun CurrencyCalculatorScreen(
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                                     focusedBorderColor = MaterialTheme.colorScheme.primary
                                 ),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
                             )
 
                             Spacer(modifier = Modifier.height(20.dp))
@@ -489,6 +491,14 @@ fun CurrencyCalculatorScreen(
                                             )
                                         }
                                     }
+                                    val saveBtnFocus = rememberTvFocusState(
+                                        isTv = isTv,
+                                        focusedScale = 1.12f,
+                                        focusedBorderWidth = 2.dp,
+                                        unfocusedBorderWidth = 0.dp,
+                                        focusedBorderColor = MaterialTheme.colorScheme.onPrimary,
+                                        unfocusedBorderColor = Color.Transparent
+                                    )
                                     FilledTonalIconButton(
                                         onClick = {
                                             if (quantityInput.isNotEmpty() && !totalToman.isInfinite() && !totalToman.isNaN()) {
@@ -501,10 +511,18 @@ fun CurrencyCalculatorScreen(
                                                 )
                                             }
                                         },
+                                        interactionSource = saveBtnFocus.interactionSource,
                                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
+                                            containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = if (saveBtnFocus.isFocused) 0.4f else 0.2f),
                                             contentColor = MaterialTheme.colorScheme.onPrimary
-                                        )
+                                        ),
+                                        modifier = Modifier
+                                            .scale(saveBtnFocus.scale)
+                                            .then(
+                                                if (saveBtnFocus.isFocused) {
+                                                    Modifier.border(saveBtnFocus.borderWidth, saveBtnFocus.borderColor, CircleShape)
+                                                } else Modifier
+                                            )
                                     ) {
                                         Icon(Icons.Default.Add, contentDescription = "Save")
                                     }
@@ -537,10 +555,13 @@ fun CurrencyCalculatorScreen(
                                 shape = RoundedCornerShape(24.dp),
                                 trailingIcon = {
                                     if (tomanInput.isNotEmpty()) {
-                                        IconButton(onClick = {
-                                            HapticUtils.vibrate(context, HapticType.MEDIUM)
-                                            addToHistory("", tomanInput, tomanInput, 1)
-                                        }) {
+                                        TvFocusableIconButton(
+                                            onClick = {
+                                                HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                                addToHistory("", tomanInput, tomanInput, 1)
+                                            },
+                                            isTv = isTv
+                                        ) {
                                             Icon(Icons.Default.Add, contentDescription = "Save")
                                         }
                                     }
@@ -549,7 +570,7 @@ fun CurrencyCalculatorScreen(
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                                     focusedBorderColor = MaterialTheme.colorScheme.primary
                                 ),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
                             )
 
                             Spacer(modifier = Modifier.height(24.dp))
@@ -562,8 +583,9 @@ fun CurrencyCalculatorScreen(
                             Spacer(modifier = Modifier.height(12.dp))
 
                             val isTomanOverflow = tomanEntered.isInfinite() || tomanEntered.isNaN()
-                            items.forEach { item ->
-                                val calculatedAmount = if (item.currentPrice > 0) tomanEntered / item.currentPrice else 0.0
+                            convertibleItems.forEach { item ->
+                                val itemTomanPrice = resolveTomanUnitPrice(item, usdTomanRate)
+                                val calculatedAmount = if (itemTomanPrice > 0.0) tomanEntered / itemTomanPrice else 0.0
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -623,7 +645,7 @@ fun CurrencyCalculatorScreen(
                                     )
                                     TextButton(onClick = {
                                         HapticUtils.vibrate(context, HapticType.MEDIUM)
-                                        historyJson = "[]"
+                                        updateHistoryJson("[]")
                                     }) {
                                         Text(stringResource(R.string.clear_history), fontSize = 12.sp)
                                     }
@@ -648,58 +670,3 @@ fun CurrencyCalculatorScreen(
     }
 }
 
-@Composable
-private fun CalculationHistoryCard(
-    historyItem: CalculationHistoryItem,
-    digitType: String,
-    datePattern: String,
-    locale: Locale,
-    modifier: Modifier = Modifier
-) {
-    val tomanLabel = stringResource(R.string.currency_toman)
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = if (historyItem.mode == 0) {
-                        "${historyItem.amount} ${historyItem.assetSymbol}"
-                    } else {
-                        "${formatPrice(historyItem.amount.toDoubleOrNull() ?: 0.0, digitType)} $tomanLabel"
-                    },
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = SimpleDateFormat(datePattern, locale).format(Date(historyItem.timestamp)),
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp).padding(horizontal = 4.dp),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-            )
-            Text(
-                text = if (historyItem.mode == 0) {
-                    if (historyItem.result == "Overflow") "Overflow" else "${historyItem.result} $tomanLabel"
-                } else {
-                    historyItem.result
-                },
-                fontSize = 14.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.End
-            )
-        }
-    }
-}
