@@ -12,11 +12,11 @@
 
     <path
         android:pathData="M8,74 L30,50 L46,60 L74,18 L92,30 L114,8"
+        android:strokeWidth="3.2"
         android:strokeAlpha="0.82"
         android:strokeColor="#FF00E676"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3.2" />
+        android:strokeLineJoin="round" />
 
     <path
         android:fillAlpha="0.85"

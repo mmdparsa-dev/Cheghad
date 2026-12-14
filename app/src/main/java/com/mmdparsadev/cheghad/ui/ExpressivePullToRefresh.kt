@@ -1,27 +1,40 @@
 package com.mmdparsadev.cheghad.ui
 
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.runtime.*
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import com.mmdparsadev.cheghad.R
-import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.mmdparsadev.cheghad.R
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -108,7 +121,9 @@ fun ExpressivePullToRefreshIndicator(
                     Spacer(modifier = Modifier.width(10.dp))
 
                     Text(
-                        text = if (isRefreshing) stringResource(R.string.pull_refresh_updating) else if (distanceFraction >= 1f) stringResource(R.string.pull_refresh_release) else stringResource(R.string.pull_refresh_pull),
+                        text = if (isRefreshing) stringResource(R.string.pull_refresh_updating) else if (distanceFraction >= 1f) stringResource(
+                            R.string.pull_refresh_release
+                        ) else stringResource(R.string.pull_refresh_pull),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,

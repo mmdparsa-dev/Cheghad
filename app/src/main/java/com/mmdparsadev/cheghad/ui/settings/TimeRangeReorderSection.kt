@@ -99,7 +99,10 @@ fun TimeRangeReorderSection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f), RoundedCornerShape(adaptiveDp(24f)))
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+                RoundedCornerShape(adaptiveDp(24f))
+            )
             .padding(adaptiveDp(8f))
     ) {
         Box(
@@ -118,28 +121,41 @@ fun TimeRangeReorderSection(
                         if (!isDragging) {
                             yAnim.animateTo(
                                 targetValue = targetY,
-                                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium)
+                                animationSpec = spring(
+                                    dampingRatio = 0.85f,
+                                    stiffness = Spring.StiffnessMedium
+                                )
                             )
                         }
                     }
 
                     val scale by animateFloatAsState(
                         targetValue = if (isDragging) 1.03f else 1f,
-                        animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMedium),
+                        animationSpec = spring(
+                            dampingRatio = 0.82f,
+                            stiffness = Spring.StiffnessMedium
+                        ),
                         label = "scale_${range.id}"
                     )
                     val shadowElevation by animateDpAsState(
                         targetValue = if (isDragging) adaptiveDp(8f) else 0.dp,
-                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessMedium
+                        ),
                         label = "elevation_${range.id}"
                     )
                     val rowBackground by animateColorAsState(
-                        targetValue = if (isDragging) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface,
+                        targetValue = if (isDragging) MaterialTheme.colorScheme.primaryContainer.copy(
+                            alpha = 0.55f
+                        ) else MaterialTheme.colorScheme.surface,
                         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
                         label = "bg_${range.id}"
                     )
                     val rowBorderColor by animateColorAsState(
-                        targetValue = if (isDragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                        targetValue = if (isDragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = 0.45f
+                        ),
                         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
                         label = "border_${range.id}"
                     )
@@ -160,7 +176,10 @@ fun TimeRangeReorderSection(
                                 scaleY = scale
                                 this.shadowElevation = shadowElevation.toPx()
                             }
-                            .background(color = rowBackground, shape = RoundedCornerShape(adaptiveDp(18f)))
+                            .background(
+                                color = rowBackground,
+                                shape = RoundedCornerShape(adaptiveDp(18f))
+                            )
                             .border(
                                 width = if (isDragging) adaptiveDp(1.5f) else adaptiveDp(1f),
                                 color = rowBorderColor,
@@ -186,11 +205,15 @@ fun TimeRangeReorderSection(
                                                 if (draggedId != range.id) return@detectDragGestures
                                                 val order = latestOrder
                                                 val stepPx = latestSlotDistancePx
-                                                val maxY = (order.lastIndex * stepPx).coerceAtLeast(0f)
-                                                activeDragY = (activeDragY + dragAmount.y).coerceIn(0f, maxY)
+                                                val maxY =
+                                                    (order.lastIndex * stepPx).coerceAtLeast(0f)
+                                                activeDragY =
+                                                    (activeDragY + dragAmount.y).coerceIn(0f, maxY)
 
-                                                val currentIdx = order.indexOfFirst { it.id == range.id }
-                                                val targetIdx = (activeDragY / stepPx).roundToInt().coerceIn(0, order.lastIndex)
+                                                val currentIdx =
+                                                    order.indexOfFirst { it.id == range.id }
+                                                val targetIdx = (activeDragY / stepPx).roundToInt()
+                                                    .coerceIn(0, order.lastIndex)
                                                 if (currentIdx != -1 && targetIdx != currentIdx) {
                                                     val mutable = order.toMutableList()
                                                     val moved = mutable.removeAt(currentIdx)
@@ -267,7 +290,11 @@ fun TimeRangeReorderSection(
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(if (isTv) 8.dp else adaptiveDp(2f))
+                            horizontalArrangement = Arrangement.spacedBy(
+                                if (isTv) 8.dp else adaptiveDp(
+                                    2f
+                                )
+                            )
                         ) {
                             val canMoveUp = index > 0 && draggedId == null
                             val canMoveDown = index < localOrder.lastIndex && draggedId == null
@@ -291,7 +318,9 @@ fun TimeRangeReorderSection(
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowUp,
                                     contentDescription = "Move Up",
-                                    tint = if (canMoveUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
+                                    tint = if (canMoveUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                        alpha = 0.25f
+                                    ),
                                     modifier = Modifier.size(if (isTv) 22.dp else adaptiveDp(20f))
                                 )
                             }
@@ -305,7 +334,9 @@ fun TimeRangeReorderSection(
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowDown,
                                     contentDescription = "Move Down",
-                                    tint = if (canMoveDown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
+                                    tint = if (canMoveDown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                        alpha = 0.25f
+                                    ),
                                     modifier = Modifier.size(if (isTv) 22.dp else adaptiveDp(20f))
                                 )
                             }

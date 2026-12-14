@@ -3,20 +3,22 @@ package com.mmdparsadev.cheghad.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.background
 import androidx.glance.appwidget.cornerRadius
-import androidx.glance.unit.ColorProvider
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -29,21 +31,19 @@ import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.compose.ui.graphics.Color
-import androidx.glance.LocalSize
-import androidx.glance.appwidget.SizeMode
-import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
-import com.mmdparsadev.cheghad.data.repository.dataStore
-import kotlinx.coroutines.flow.first
-import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
+import androidx.glance.unit.ColorProvider
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
+import com.mmdparsadev.cheghad.data.repository.dataStore
+import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
+import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.min
+import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
 
 private fun fixedColorProvider(color: Color): ColorProvider = object : ColorProvider {
     override fun getColor(context: Context): Color = color
@@ -87,9 +87,11 @@ class MinimalBadgeWidget : GlanceAppWidget() {
         val digitType = appSettings[dsStringPreferencesKey("digit_type")] ?: "fa"
         val isEnglish = resolveWidgetLanguage(context, digitType)
         val appColorSeedName = appSettings[dsStringPreferencesKey("color_seed")] ?: "DEFAULT"
-        val appColorSeed = AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
+        val appColorSeed =
+            AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
 
-        val selectedId = appSettings[dsStringPreferencesKey("lockscreen_widget_currency_id")] ?: "USD"
+        val selectedId =
+            appSettings[dsStringPreferencesKey("lockscreen_widget_currency_id")] ?: "USD"
         val widgetTheme = appSettings[dsStringPreferencesKey("lockscreen_widget_theme")] ?: "glassy"
 
         provideContent {
@@ -114,9 +116,11 @@ class PriceDeltaWidget : GlanceAppWidget() {
         val digitType = appSettings[dsStringPreferencesKey("digit_type")] ?: "fa"
         val isEnglish = resolveWidgetLanguage(context, digitType)
         val appColorSeedName = appSettings[dsStringPreferencesKey("color_seed")] ?: "DEFAULT"
-        val appColorSeed = AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
+        val appColorSeed =
+            AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
 
-        val selectedId = appSettings[dsStringPreferencesKey("lockscreen_widget_currency_id")] ?: "USD"
+        val selectedId =
+            appSettings[dsStringPreferencesKey("lockscreen_widget_currency_id")] ?: "USD"
         val widgetTheme = appSettings[dsStringPreferencesKey("lockscreen_widget_theme")] ?: "glassy"
 
         provideContent {
@@ -153,17 +157,23 @@ fun MinimalBadgeLayout(
             }
             GlanceModifier.background(fixedColorProvider(Color(context.getColor(colorRes))))
         }
+
         "app_color" -> {
             GlanceModifier.background(fixedColorProvider(appColorSeed.seedColor))
         }
+
         else -> GlanceModifier
     }
 
     val size = LocalSize.current
     val minSide = min(size.width.value, size.height.value)
-    
-    val contentColor = if (theme == "light") fixedColorProvider(Color.Black) else fixedColorProvider(Color.White)
-    val secondaryColor = if (theme == "light") fixedColorProvider(Color(context.getColor(R.color.widget_secondary_light))) else fixedColorProvider(Color(context.getColor(R.color.widget_secondary_dark)))
+
+    val contentColor =
+        if (theme == "light") fixedColorProvider(Color.Black) else fixedColorProvider(Color.White)
+    val secondaryColor =
+        if (theme == "light") fixedColorProvider(Color(context.getColor(R.color.widget_secondary_light))) else fixedColorProvider(
+            Color(context.getColor(R.color.widget_secondary_dark))
+        )
 
     Box(
         modifier = GlanceModifier
@@ -221,17 +231,23 @@ fun PriceDeltaLayout(
             }
             GlanceModifier.background(fixedColorProvider(Color(context.getColor(colorRes))))
         }
+
         "app_color" -> {
             GlanceModifier.background(fixedColorProvider(appColorSeed.seedColor))
         }
+
         else -> GlanceModifier
     }
 
     val size = LocalSize.current
     val minSide = min(size.width.value, size.height.value)
-    
-    val contentColor = if (theme == "light") fixedColorProvider(Color.Black) else fixedColorProvider(Color.White)
-    val secondaryColor = if (theme == "light") fixedColorProvider(Color(context.getColor(R.color.widget_secondary_light))) else fixedColorProvider(Color(context.getColor(R.color.widget_secondary_dark)))
+
+    val contentColor =
+        if (theme == "light") fixedColorProvider(Color.Black) else fixedColorProvider(Color.White)
+    val secondaryColor =
+        if (theme == "light") fixedColorProvider(Color(context.getColor(R.color.widget_secondary_light))) else fixedColorProvider(
+            Color(context.getColor(R.color.widget_secondary_dark))
+        )
 
     Box(
         modifier = GlanceModifier
@@ -266,16 +282,16 @@ fun PriceDeltaLayout(
                         )
                     )
                 }
-                
+
                 Spacer(modifier = GlanceModifier.width((size.width.value * 0.05f).dp))
-                
+
                 val percentColor = when {
                     theme == "trend" -> contentColor
                     theme == "glassy" -> if (isNegative) GlanceTheme.colors.error else GlanceTheme.colors.primary
                     isNegative -> fixedColorProvider(Color(context.getColor(R.color.widget_negative_red)))
                     else -> fixedColorProvider(Color(context.getColor(R.color.widget_positive_green)))
                 }
-                
+
                 Text(
                     text = formatPercent(item.changePercentage, digitType),
                     style = TextStyle(

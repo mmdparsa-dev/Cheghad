@@ -113,7 +113,12 @@ fun AssetDetailDialog(
     val motionScheme = MaterialTheme.motionScheme
     var targetPriceTextFieldValue by remember(item.symbol) {
         val initialText = formatTargetPrice(item.currentPrice, digitType)
-        mutableStateOf(TextFieldValue(text = initialText, selection = TextRange(initialText.length)))
+        mutableStateOf(
+            TextFieldValue(
+                text = initialText,
+                selection = TextRange(initialText.length)
+            )
+        )
     }
     var isAbove by remember { mutableStateOf(true) }
     var selectedTimeRange by remember { mutableStateOf(TimeRange.DAY) }
@@ -130,11 +135,21 @@ fun AssetDetailDialog(
         onFetchHistory(selectedTimeRange)
     }
 
-    val points = if (historyPoints.isNotEmpty()) historyPoints else listOf(item.currentPrice, item.currentPrice)
+    val points = if (historyPoints.isNotEmpty()) historyPoints else listOf(
+        item.currentPrice,
+        item.currentPrice
+    )
     val isJalali = calendarType == "jalali"
     val isEnglish = LocalLocale.current.platformLocale.language == "en"
 
-    val labels = remember(item.symbol, points.size, historyTimestamps, selectedTimeRange, calendarType, isEnglish) {
+    val labels = remember(
+        item.symbol,
+        points.size,
+        historyTimestamps,
+        selectedTimeRange,
+        calendarType,
+        isEnglish
+    ) {
         buildChartAxisLabels(
             count = points.size,
             timestampsMs = historyTimestamps,
@@ -146,7 +161,8 @@ fun AssetDetailDialog(
 
     var activeIndex by remember { mutableStateOf<Int?>(null) }
 
-    val displayPrice = if (activeIndex != null && activeIndex!! < points.size) points[activeIndex!!] else item.currentPrice
+    val displayPrice =
+        if (activeIndex != null && activeIndex!! < points.size) points[activeIndex!!] else item.currentPrice
     val displayLabel = if (activeIndex != null && activeIndex!! < labels.size) {
         val timePrefix = if (isEnglish) {
             when (selectedTimeRange) {
@@ -222,8 +238,17 @@ fun AssetDetailDialog(
                         }
                         Spacer(modifier = Modifier.width(adaptiveDp(12f)))
                         Column {
-                            Text(getLocalizedTitle(item.symbol, item.title), fontSize = adaptiveSp(16f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                            Text(item.symbol, fontSize = adaptiveSp(12f), color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
+                            Text(
+                                getLocalizedTitle(item.symbol, item.title),
+                                fontSize = adaptiveSp(16f),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                item.symbol,
+                                fontSize = adaptiveSp(12f),
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                            )
                         }
                     }
                     TvFocusableIconButton(onClick = onDismiss, isTv = isTv) {
@@ -233,8 +258,12 @@ fun AssetDetailDialog(
 
                 Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
-                val upColor = if (colorSchemeMode == "inverted") MaterialTheme.colorScheme.error else Color(0xFF4CAF50)
-                val downColor = if (colorSchemeMode == "inverted") Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
+                val upColor =
+                    if (colorSchemeMode == "inverted") MaterialTheme.colorScheme.error else Color(
+                        0xFF4CAF50
+                    )
+                val downColor =
+                    if (colorSchemeMode == "inverted") Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
                 val isZeroChange = abs(item.changePercentage) < 0.001
                 val isDark = MaterialTheme.colorScheme.background.red < 0.5f
                 val changeColor = when {
@@ -253,10 +282,10 @@ fun AssetDetailDialog(
                             targetState = displayLabel.toLocalizedDigits(digitType),
                             transitionSpec = {
                                 (fadeIn(motionScheme.defaultEffectsSpec()) +
-                                    slideInVertically(motionScheme.defaultEffectsSpec()) { it / 2 })
+                                        slideInVertically(motionScheme.defaultEffectsSpec()) { it / 2 })
                                     .togetherWith(
                                         fadeOut(motionScheme.fastEffectsSpec()) +
-                                            slideOutVertically(motionScheme.fastEffectsSpec()) { -it / 2 }
+                                                slideOutVertically(motionScheme.fastEffectsSpec()) { -it / 2 }
                                     )
                             },
                             label = "DialogLabelAnim"
@@ -271,7 +300,11 @@ fun AssetDetailDialog(
                         AnimatedContent(
                             targetState = formattedDisplayPrice,
                             transitionSpec = {
-                                fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(fadeOut(motionScheme.defaultEffectsSpec()))
+                                fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                                    fadeOut(
+                                        motionScheme.defaultEffectsSpec()
+                                    )
+                                )
                             },
                             label = "DialogPriceAnim"
                         ) { priceStr ->
@@ -319,7 +352,10 @@ fun AssetDetailDialog(
                         Box(
                             modifier = Modifier
                                 .matchParentSize()
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f), RoundedCornerShape(adaptiveDp(24f))),
+                                .background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
+                                    RoundedCornerShape(adaptiveDp(24f))
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(
@@ -358,7 +394,9 @@ fun AssetDetailDialog(
                     onClick = onOpenTechnicalChart,
                     interactionSource = techBtnFocus.interactionSource,
                     shape = RoundedCornerShape(adaptiveDp(18f)),
-                    color = if (techBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    color = if (techBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(
+                        alpha = 0.45f
+                    ),
                     border = BorderStroke(techBtnFocus.borderWidth, techBtnFocus.borderColor),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -408,7 +446,9 @@ fun AssetDetailDialog(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(adaptiveDp(18f)).rotate(180f)
+                            modifier = Modifier
+                                .size(adaptiveDp(18f))
+                                .rotate(180f)
                         )
                     }
                 }
@@ -418,8 +458,15 @@ fun AssetDetailDialog(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(adaptiveDp(18f)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
-                    border = BorderStroke(adaptiveDp(1f), MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                            alpha = 0.35f
+                        )
+                    ),
+                    border = BorderStroke(
+                        adaptiveDp(1f),
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
                 ) {
                     Column(
                         modifier = Modifier
@@ -446,11 +493,18 @@ fun AssetDetailDialog(
                         OutlinedTextField(
                             value = targetPriceTextFieldValue,
                             onValueChange = { newValue ->
-                                targetPriceTextFieldValue = formatPriceTextFieldValue(targetPriceTextFieldValue, newValue, digitType)
+                                targetPriceTextFieldValue = formatPriceTextFieldValue(
+                                    targetPriceTextFieldValue,
+                                    newValue,
+                                    digitType
+                                )
                             },
                             label = { Text(stringResource(R.string.alarm_target_price)) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Done
+                            ),
                             textStyle = LocalTextStyle.current.copy(
                                 fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
                                 fontWeight = FontWeight.SemiBold
@@ -484,14 +538,21 @@ fun AssetDetailDialog(
                                 val price = parseTargetPrice(targetPriceTextFieldValue.text)
                                 if (price == null || price <= 0.0) {
                                     HapticUtils.vibrate(context, HapticType.ERROR)
-                                    Toast.makeText(context, resources.getString(R.string.alarm_invalid_price), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        resources.getString(R.string.alarm_invalid_price),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 } else {
                                     HapticUtils.vibrate(context, HapticType.SUCCESS)
                                     onSaveAlarm(price, isAbove)
                                 }
                             },
                             interactionSource = saveFocus.interactionSource,
-                            border = if (saveFocus.isFocused) BorderStroke(saveFocus.borderWidth, saveFocus.borderColor) else null,
+                            border = if (saveFocus.isFocused) BorderStroke(
+                                saveFocus.borderWidth,
+                                saveFocus.borderColor
+                            ) else null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(adaptiveDp(56f))
@@ -526,10 +587,65 @@ private fun buildChartAxisLabels(
     }
 
     val monthNames = when {
-        isJalali && isEnglish -> listOf("Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand")
-        isJalali -> listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
-        isEnglish -> listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-        else -> listOf("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
+        isJalali && isEnglish -> listOf(
+            "Farvardin",
+            "Ordibehesht",
+            "Khordad",
+            "Tir",
+            "Mordad",
+            "Shahrivar",
+            "Mehr",
+            "Aban",
+            "Azar",
+            "Dey",
+            "Bahman",
+            "Esfand"
+        )
+
+        isJalali -> listOf(
+            "فروردین",
+            "اردیبهشت",
+            "خرداد",
+            "تیر",
+            "مرداد",
+            "شهریور",
+            "مهر",
+            "آبان",
+            "آذر",
+            "دی",
+            "بهمن",
+            "اسفند"
+        )
+
+        isEnglish -> listOf(
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+        )
+
+        else -> listOf(
+            "ژانویه",
+            "فوریه",
+            "مارس",
+            "آوریل",
+            "مه",
+            "ژوئن",
+            "ژوئیه",
+            "اوت",
+            "سپتامبر",
+            "اکتبر",
+            "نوامبر",
+            "دسامبر"
+        )
     }
 
     val nowMs = System.currentTimeMillis()
@@ -554,7 +670,13 @@ private fun buildChartAxisLabels(
         cal.timeInMillis = pointTime
 
         when (range) {
-            TimeRange.HOUR -> String.format(Locale.US, "%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+            TimeRange.HOUR -> String.format(
+                Locale.US,
+                "%02d:%02d",
+                cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE)
+            )
+
             TimeRange.DAY -> String.format(Locale.US, "%02d:00", cal.get(Calendar.HOUR_OF_DAY))
             TimeRange.WEEK -> {
                 val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
@@ -565,6 +687,7 @@ private fun buildChartAxisLabels(
                 }
                 daysOfWeek.getOrElse(dayIndex) { "" }
             }
+
             TimeRange.MONTH -> {
                 if (persianLocale != null) {
                     try {
@@ -578,6 +701,7 @@ private fun buildChartAxisLabels(
                     "${cal.get(Calendar.DAY_OF_MONTH)}"
                 }
             }
+
             TimeRange.YEAR -> {
                 val monthIdx = if (persianLocale != null) {
                     try {

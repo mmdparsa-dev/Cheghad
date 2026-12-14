@@ -369,7 +369,9 @@ internal fun DrawScope.drawCandlestickCanvas(
             val ctBounds = Rect()
             crossTimePaint.getTextBounds(crossTimeText, 0, crossTimeText.length, ctBounds)
             val ctW = (ctBounds.width().toFloat() + 12.dp.toPx()).coerceAtMost(chartWidth)
-            val ctH = (if (isTvMode) 24.dp.toPx() else 16.dp.toPx()).coerceAtMost(timeAxisHeight.coerceAtLeast(1f))
+            val ctH = (if (isTvMode) 24.dp.toPx() else 16.dp.toPx()).coerceAtMost(
+                timeAxisHeight.coerceAtLeast(1f)
+            )
             val ctX = (crossX - (ctW / 2f)).coerceIn(0f, (chartWidth - ctW).coerceAtLeast(0f))
             val ctY = usablePlotHeight + 2.dp.toPx()
 
@@ -406,7 +408,8 @@ internal fun DrawScope.drawCandlestickCanvas(
     )
 
     val tickCount = if (isTvMode || isLandscapeMode) 6 else 4
-    val timeSpanMs = if (visibleCandles.size >= 2) visibleCandles.last().time - visibleCandles.first().time else 86400000L
+    val timeSpanMs =
+        if (visibleCandles.size >= 2) visibleCandles.last().time - visibleCandles.first().time else 86400000L
     val timePaint = Paint().apply {
         color = android.graphics.Color.GRAY
         textSize = if (isTvMode) 11.5.sp.toPx() else 8.sp.toPx()
@@ -415,7 +418,8 @@ internal fun DrawScope.drawCandlestickCanvas(
     }
 
     for (t in 0..tickCount) {
-        val candleIdx = ((visibleCandles.size - 1) * t / tickCount).coerceIn(0, visibleCandles.size - 1)
+        val candleIdx =
+            ((visibleCandles.size - 1) * t / tickCount).coerceIn(0, visibleCandles.size - 1)
         val c = visibleCandles[candleIdx]
         val cX = (candleIdx * candleWidth) + (candleWidth / 2f)
 

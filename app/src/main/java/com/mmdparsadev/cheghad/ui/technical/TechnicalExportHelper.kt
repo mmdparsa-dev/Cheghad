@@ -73,7 +73,10 @@ object TechnicalExportHelper {
             val uri = withContext(Dispatchers.IO) {
                 val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
                 val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                val file = File(exportDir, "Cheghad_${currency.symbol}_${timeframe.titleEn}_$timeStamp.png")
+                val file = File(
+                    exportDir,
+                    "Cheghad_${currency.symbol}_${timeframe.titleEn}_$timeStamp.png"
+                )
 
                 FileOutputStream(file).use { out ->
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -94,18 +97,40 @@ object TechnicalExportHelper {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.tech_share_png_subject, localizedTitle, currency.symbol))
-                    putExtra(Intent.EXTRA_TEXT, context.getString(R.string.tech_share_png_body, localizedTitle, currency.symbol, tfTitle))
+                    putExtra(
+                        Intent.EXTRA_SUBJECT,
+                        context.getString(
+                            R.string.tech_share_png_subject,
+                            localizedTitle,
+                            currency.symbol
+                        )
+                    )
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        context.getString(
+                            R.string.tech_share_png_body,
+                            localizedTitle,
+                            currency.symbol,
+                            tfTitle
+                        )
+                    )
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
 
-                val chooser = Intent.createChooser(shareIntent, context.getString(R.string.tech_share_png_chooser))
+                val chooser = Intent.createChooser(
+                    shareIntent,
+                    context.getString(R.string.tech_share_png_chooser)
+                )
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooser)
             }
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, context.getString(R.string.tech_share_png_error, e.localizedMessage ?: ""), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.tech_share_png_error, e.localizedMessage ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -125,11 +150,15 @@ object TechnicalExportHelper {
                     val contentValues = ContentValues().apply {
                         put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                         put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Cheghad")
+                        put(
+                            MediaStore.MediaColumns.RELATIVE_PATH,
+                            "${Environment.DIRECTORY_PICTURES}/Cheghad"
+                        )
                         put(MediaStore.MediaColumns.IS_PENDING, 1)
                     }
                     val resolver = context.contentResolver
-                    val inserted = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+                    val inserted =
+                        resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
                     if (inserted != null) {
                         resolver.openOutputStream(inserted)?.use { out ->
                             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -151,14 +180,21 @@ object TechnicalExportHelper {
             uri
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, context.getString(R.string.tech_save_png_error, e.localizedMessage ?: ""), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.tech_save_png_error, e.localizedMessage ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             null
         }
     }
 
     private fun resolveLegacyDir(context: Context, envType: String): Pair<File, Boolean> {
-        val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        val hasPerm = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        ) == PackageManager.PERMISSION_GRANTED
         if (hasPerm) {
             val publicDir = Environment.getExternalStoragePublicDirectory(envType)
             if (publicDir != null) {
@@ -169,7 +205,11 @@ object TechnicalExportHelper {
         return File(appDir, "Cheghad").apply { mkdirs() } to false
     }
 
-    private fun savePngToExternalLegacy(context: Context, bitmap: Bitmap, fileName: String): Pair<Uri, String> {
+    private fun savePngToExternalLegacy(
+        context: Context,
+        bitmap: Bitmap,
+        fileName: String
+    ): Pair<Uri, String> {
         val (targetDir, isPublic) = resolveLegacyDir(context, Environment.DIRECTORY_PICTURES)
         val file = File(targetDir, fileName)
 
@@ -177,7 +217,12 @@ object TechnicalExportHelper {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
         if (isPublic) {
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/png"), null)
+            MediaScannerConnection.scanFile(
+                context,
+                arrayOf(file.absolutePath),
+                arrayOf("image/png"),
+                null
+            )
         }
         return Uri.fromFile(file) to context.getString(R.string.tech_save_png_dir_ok, file.name)
     }
@@ -193,11 +238,20 @@ object TechnicalExportHelper {
     ) {
         try {
             val uri = withContext(Dispatchers.IO) {
-                val pdfDocument = createPdfDocument(context, chartBitmap, currency, timeframe, candles, enabledEmas, digitType)
+                val pdfDocument = createPdfDocument(
+                    context,
+                    chartBitmap,
+                    currency,
+                    timeframe,
+                    candles,
+                    enabledEmas,
+                    digitType
+                )
                 try {
                     val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
                     val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                    val file = File(exportDir, "Cheghad_Technical_${currency.symbol}_$timeStamp.pdf")
+                    val file =
+                        File(exportDir, "Cheghad_Technical_${currency.symbol}_$timeStamp.pdf")
 
                     FileOutputStream(file).use { out ->
                         pdfDocument.writeTo(out)
@@ -218,18 +272,35 @@ object TechnicalExportHelper {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/pdf"
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.tech_share_pdf_subject, localizedTitle, currency.symbol))
-                    putExtra(Intent.EXTRA_TEXT, context.getString(R.string.tech_share_pdf_body, localizedTitle))
+                    putExtra(
+                        Intent.EXTRA_SUBJECT,
+                        context.getString(
+                            R.string.tech_share_pdf_subject,
+                            localizedTitle,
+                            currency.symbol
+                        )
+                    )
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        context.getString(R.string.tech_share_pdf_body, localizedTitle)
+                    )
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
 
-                val chooser = Intent.createChooser(shareIntent, context.getString(R.string.tech_share_pdf_chooser))
+                val chooser = Intent.createChooser(
+                    shareIntent,
+                    context.getString(R.string.tech_share_pdf_chooser)
+                )
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooser)
             }
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, context.getString(R.string.tech_share_pdf_error, e.localizedMessage ?: ""), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.tech_share_pdf_error, e.localizedMessage ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -248,17 +319,31 @@ object TechnicalExportHelper {
 
         return try {
             val (uri, toastMsg) = withContext(Dispatchers.IO) {
-                val pdfDocument = createPdfDocument(context, chartBitmap, currency, timeframe, candles, enabledEmas, digitType)
+                val pdfDocument = createPdfDocument(
+                    context,
+                    chartBitmap,
+                    currency,
+                    timeframe,
+                    candles,
+                    enabledEmas,
+                    digitType
+                )
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         val contentValues = ContentValues().apply {
                             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                             put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Cheghad")
+                            put(
+                                MediaStore.MediaColumns.RELATIVE_PATH,
+                                "${Environment.DIRECTORY_DOWNLOADS}/Cheghad"
+                            )
                             put(MediaStore.MediaColumns.IS_PENDING, 1)
                         }
                         val resolver = context.contentResolver
-                        val inserted = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+                        val inserted = resolver.insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                            contentValues
+                        )
                         if (inserted != null) {
                             resolver.openOutputStream(inserted)?.use { out ->
                                 pdfDocument.writeTo(out)
@@ -266,7 +351,10 @@ object TechnicalExportHelper {
                             contentValues.clear()
                             contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
                             resolver.update(inserted, contentValues, null, null)
-                            inserted to context.getString(R.string.tech_save_pdf_downloads_ok, fileName)
+                            inserted to context.getString(
+                                R.string.tech_save_pdf_downloads_ok,
+                                fileName
+                            )
                         } else {
                             writePdfToExternalLegacy(context, pdfDocument, fileName)
                         }
@@ -283,7 +371,11 @@ object TechnicalExportHelper {
             uri
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, context.getString(R.string.tech_save_pdf_error, e.localizedMessage ?: ""), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.tech_save_pdf_error, e.localizedMessage ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             null
         }
@@ -300,7 +392,12 @@ object TechnicalExportHelper {
             pdfDocument.writeTo(out)
         }
         if (isPublic) {
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
+            MediaScannerConnection.scanFile(
+                context,
+                arrayOf(file.absolutePath),
+                arrayOf("application/pdf"),
+                null
+            )
         }
         return Uri.fromFile(file) to context.getString(R.string.tech_save_pdf_dir_ok, file.name)
     }
@@ -342,7 +439,12 @@ object TechnicalExportHelper {
             textAlign = Paint.Align.RIGHT
         }
         val dateStr = SimpleDateFormat("yyyy/MM/dd - HH:mm", Locale.getDefault()).format(Date())
-        canvas.drawText(context.getString(R.string.tech_pdf_report_date, dateStr), pageWidth - 30f, 42f, subTextPaint)
+        canvas.drawText(
+            context.getString(R.string.tech_pdf_report_date, dateStr),
+            pageWidth - 30f,
+            42f,
+            subTextPaint
+        )
 
         val assetPaint = Paint().apply {
             color = android.graphics.Color.rgb(30, 41, 59)
@@ -361,12 +463,17 @@ object TechnicalExportHelper {
         val unitLabel = getAssetUnitLabel(context, currency.symbol)
         val priceWithUnit = "${formatPrice(currency.currentPrice, digitType)} $unitLabel"
         val latestCandle = candles.lastOrNull()
-        val activeEmas = if (enabledEmas.isEmpty()) listOf(EmaPeriod.EMA_200) else EmaPeriod.entries.filter { it in enabledEmas }
+        val activeEmas =
+            if (enabledEmas.isEmpty()) listOf(EmaPeriod.EMA_200) else EmaPeriod.entries.filter { it in enabledEmas }
         val emaSummary = activeEmas.joinToString(" | ") { period ->
-            val valStr = latestCandle?.let { period.extractFrom(it) }?.let { formatPrice(it, digitType) } ?: "-"
+            val valStr =
+                latestCandle?.let { period.extractFrom(it) }?.let { formatPrice(it, digitType) }
+                    ?: "-"
             "${period.label}: $valStr"
         }
-        val rsiStr = latestCandle?.rsi?.let { String.format(Locale.US, "%.1f", it).toLocalizedDigits(digitType) } ?: "-"
+        val rsiStr = latestCandle?.rsi?.let {
+            String.format(Locale.US, "%.1f", it).toLocalizedDigits(digitType)
+        } ?: "-"
         val isEnglish = context.getString(R.string.tech_lang_code) == "en"
         val metaLine = context.getString(
             R.string.tech_pdf_meta_line,
@@ -408,7 +515,12 @@ object TechnicalExportHelper {
             isAntiAlias = true
         }
         canvas.drawText(context.getString(R.string.tech_pdf_footer_source), 30f, 530f, footerPaint)
-        canvas.drawText(context.getString(R.string.tech_pdf_footer_disclaimer), 30f, 550f, footerPaint)
+        canvas.drawText(
+            context.getString(R.string.tech_pdf_footer_disclaimer),
+            30f,
+            550f,
+            footerPaint
+        )
 
         pdfDocument.finishPage(page)
         return pdfDocument

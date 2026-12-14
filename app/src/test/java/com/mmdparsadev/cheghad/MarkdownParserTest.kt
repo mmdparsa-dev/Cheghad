@@ -7,7 +7,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.mmdparsadev.cheghad.ui.MarkdownBlock
 import com.mmdparsadev.cheghad.ui.buildMarkdownAnnotatedString
 import com.mmdparsadev.cheghad.ui.parseMarkdownBlocks
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkdownParserTest {
@@ -94,7 +96,8 @@ class MarkdownParserTest {
 
     @Test
     fun testBuildMarkdownAnnotatedString() {
-        val text = "تغییرات: **بولد** و *ایتالیک* و `کد` و [لینک](https://cheghad.ir) و ~~خط‌خورده~~"
+        val text =
+            "تغییرات: **بولد** و *ایتالیک* و `کد` و [لینک](https://cheghad.ir) و ~~خط‌خورده~~"
         val primary = Color.Blue
         val link = Color.Cyan
         val codeBg = Color.LightGray

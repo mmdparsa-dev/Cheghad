@@ -7,19 +7,49 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,16 +63,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
-import com.mmdparsadev.cheghad.utils.getLocalizedTitle
-import androidx.activity.viewModels
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mmdparsadev.cheghad.ui.viewmodel.SettingsViewModel
 import com.mmdparsadev.cheghad.data.repository.SettingsRepository
 import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.ui.theme.MyApplicationTheme
+import com.mmdparsadev.cheghad.ui.viewmodel.SettingsViewModel
+import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import kotlinx.coroutines.launch
 
 class WidgetConfigActivity : ComponentActivity() {
@@ -76,7 +105,8 @@ class WidgetConfigActivity : ComponentActivity() {
 
             val appThemeMode = userSettings.themeMode
             val colorSeedName = userSettings.colorSeed
-            val selectedAppColor = AppThemeColor.entries.find { it.name == colorSeedName } ?: AppThemeColor.DEFAULT
+            val selectedAppColor =
+                AppThemeColor.entries.find { it.name == colorSeedName } ?: AppThemeColor.DEFAULT
 
             MyApplicationTheme(
                 themeMode = appThemeMode,
@@ -106,7 +136,7 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val db = remember { AppDatabase.getDatabase(context) }
-    
+
     var currencies by remember { mutableStateOf<List<CurrencyItem>>(emptyList()) }
     var selectedCurrencyId by remember { mutableStateOf("") }
     var selectedTheme by remember { mutableStateOf("glassy") }
@@ -114,10 +144,15 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
 
     LaunchedEffect(Unit) {
         currencies = db.currencyDao().getAllCurrencies()
-        
+
         try {
             val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
-            val state = androidx.glance.appwidget.state.getAppWidgetState<androidx.datastore.preferences.core.Preferences>(context, PreferencesGlanceStateDefinition, glanceId)
+            val state =
+                androidx.glance.appwidget.state.getAppWidgetState<androidx.datastore.preferences.core.Preferences>(
+                    context,
+                    PreferencesGlanceStateDefinition,
+                    glanceId
+                )
             selectedCurrencyId = state[stringPreferencesKey("selected_currency_id")] ?: ""
             selectedTheme = state[stringPreferencesKey("widget_theme")] ?: "glassy"
         } catch (e: Exception) {
@@ -130,18 +165,28 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
     }
 
     if (isLoading) {
-        Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.Center
+        ) {
             CircularProgressIndicator()
         }
     } else {
-        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)) {
             TopAppBar(
                 title = { Text(stringResource(R.string.widget_config_title)) }
             )
 
             if (currencies.isEmpty()) {
                 Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -152,7 +197,9 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -197,24 +244,42 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
                 onClick = {
                     scope.launch {
                         try {
-                            val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
-                            updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+                            val glanceId =
+                                GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
+                            updateAppWidgetState(
+                                context,
+                                PreferencesGlanceStateDefinition,
+                                glanceId
+                            ) { prefs ->
                                 prefs.toMutablePreferences().apply {
-                                    set(stringPreferencesKey("selected_currency_id"), selectedCurrencyId)
+                                    set(
+                                        stringPreferencesKey("selected_currency_id"),
+                                        selectedCurrencyId
+                                    )
                                     set(stringPreferencesKey("widget_theme"), selectedTheme)
                                 }
                             }
                             CurrencyWidget().update(context, glanceId)
 
-                            Toast.makeText(context, R.string.widget_config_success, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                R.string.widget_config_success,
+                                Toast.LENGTH_SHORT
+                            ).show()
                             onFinished()
                         } catch (e: Exception) {
-                            Toast.makeText(context, R.string.widget_config_save_error, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                R.string.widget_config_save_error,
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }
                 },
                 enabled = currencies.isNotEmpty() && selectedCurrencyId.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(stringResource(R.string.widget_config_save))
@@ -227,13 +292,15 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
 fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -> Unit) {
     val motionScheme = MaterialTheme.motionScheme
     val title = getLocalizedTitle(item.symbol, item.title)
-    
+
     val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(
+            alpha = 0.5f
+        ),
         animationSpec = motionScheme.defaultEffectsSpec(),
         label = "backgroundColor"
     )
-    
+
     val borderColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
         animationSpec = motionScheme.defaultEffectsSpec(),
@@ -245,7 +312,7 @@ fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -
         animationSpec = motionScheme.defaultSpatialSpec(),
         label = "scale"
     )
-    
+
     Surface(
         onClick = onClick,
         modifier = Modifier
@@ -253,7 +320,10 @@ fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -
             .graphicsLayer(scaleX = scale, scaleY = scale),
         shape = RoundedCornerShape(24.dp),
         color = backgroundColor,
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, borderColor) else null
+        border = if (isSelected) androidx.compose.foundation.BorderStroke(
+            2.dp,
+            borderColor
+        ) else null
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
@@ -263,7 +333,9 @@ fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -
                 modifier = Modifier
                     .size(40.dp)
                     .background(
-                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = 0.3f
+                        ),
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -275,27 +347,27 @@ fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -
                     fontSize = 16.sp
                 )
             }
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title, 
+                    text = title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = item.symbol, 
+                    text = item.symbol,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            
+
             if (isSelected) {
                 Icon(
-                    imageVector = Icons.Default.Check, 
-                    contentDescription = null, 
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
                 )
@@ -305,9 +377,14 @@ fun CurrencySelectionItem(item: CurrencyItem, isSelected: Boolean, onClick: () -
 }
 
 @Composable
-fun ThemeSelectionSection(selectedTheme: String, appColorSeed: String, onThemeSelected: (String) -> Unit) {
-    val colorOption = AppThemeColor.entries.find { it.name == appColorSeed } ?: AppThemeColor.DEFAULT
-    
+fun ThemeSelectionSection(
+    selectedTheme: String,
+    appColorSeed: String,
+    onThemeSelected: (String) -> Unit
+) {
+    val colorOption =
+        AppThemeColor.entries.find { it.name == appColorSeed } ?: AppThemeColor.DEFAULT
+
     val themes = listOf(
         "glassy" to stringResource(R.string.widget_theme_glassy),
         "dark" to stringResource(R.string.widget_theme_dark),
@@ -328,7 +405,7 @@ fun ThemeSelectionSection(selectedTheme: String, appColorSeed: String, onThemeSe
                 RadioButton(selected = selectedTheme == id, onClick = { onThemeSelected(id) })
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = label)
-                
+
                 if (id == "app_color") {
                     Spacer(modifier = Modifier.width(8.dp))
                     Box(

@@ -97,10 +97,12 @@ fun BentoGrid(
                 row1Merged = merged
                 sharedPrefs.edit { putBoolean("row1_merged", merged) }
             }
+
             2 -> {
                 row2Merged = merged
                 sharedPrefs.edit { putBoolean("row2_merged", merged) }
             }
+
             3 -> {
                 row3Merged = merged
                 sharedPrefs.edit { putBoolean("row3_merged", merged) }
@@ -114,10 +116,12 @@ fun BentoGrid(
                 row1Colored = colored
                 sharedPrefs.edit { putBoolean("row1_colored", colored) }
             }
+
             2 -> {
                 row2Colored = colored
                 sharedPrefs.edit { putBoolean("row2_colored", colored) }
             }
+
             3 -> {
                 row3Colored = colored
                 sharedPrefs.edit { putBoolean("row3_colored", colored) }
@@ -125,13 +129,29 @@ fun BentoGrid(
         }
     }
 
-    val rowsConfig = remember(row1Merged, row2Merged, row3Merged, row1Colored, row2Colored, row3Colored) {
-        listOf(
-            HomeRowConfig(id = 1, isMerged = row1Merged, style = "hero", isColored = row1Colored),
-            HomeRowConfig(id = 2, isMerged = row2Merged, style = "secondary", isColored = row2Colored),
-            HomeRowConfig(id = 3, isMerged = row3Merged, style = "small", isColored = row3Colored)
-        )
-    }
+    val rowsConfig =
+        remember(row1Merged, row2Merged, row3Merged, row1Colored, row2Colored, row3Colored) {
+            listOf(
+                HomeRowConfig(
+                    id = 1,
+                    isMerged = row1Merged,
+                    style = "hero",
+                    isColored = row1Colored
+                ),
+                HomeRowConfig(
+                    id = 2,
+                    isMerged = row2Merged,
+                    style = "secondary",
+                    isColored = row2Colored
+                ),
+                HomeRowConfig(
+                    id = 3,
+                    isMerged = row3Merged,
+                    style = "small",
+                    isColored = row3Colored
+                )
+            )
+        }
 
     val slotIndices = remember(rowsConfig) {
         var currentSlotIndex = 0
@@ -157,8 +177,10 @@ fun BentoGrid(
         list
     }
 
-    val upColor = if (colorSchemeMode == "inverted") MaterialTheme.colorScheme.error else Color(0xFF4CAF50)
-    val downColor = if (colorSchemeMode == "inverted") Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
+    val upColor =
+        if (colorSchemeMode == "inverted") MaterialTheme.colorScheme.error else Color(0xFF4CAF50)
+    val downColor =
+        if (colorSchemeMode == "inverted") Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
 
     var draggedIndex by remember { mutableStateOf<Int?>(null) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
@@ -166,7 +188,8 @@ fun BentoGrid(
 
     val itemDisplacements = remember { mutableStateMapOf<String, Offset>() }
     var parentCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val slotCoordinates = remember { mutableStateListOf<LayoutCoordinates?>().apply { repeat(10) { add(null) } } }
+    val slotCoordinates =
+        remember { mutableStateListOf<LayoutCoordinates?>().apply { repeat(10) { add(null) } } }
 
     val isTv = isTvDevice()
 
@@ -189,11 +212,15 @@ fun BentoGrid(
         content: @Composable BoxScope.() -> Unit
     ) {
         val isDragging = draggedIndex == slotIndex
-        val targetDisplacement = if (isDragging) dragOffset else (itemDisplacements[symbol ?: ""] ?: Offset.Zero)
+        val targetDisplacement =
+            if (isDragging) dragOffset else (itemDisplacements[symbol ?: ""] ?: Offset.Zero)
 
         val animatedOffset by animateOffsetAsState(
             targetValue = targetDisplacement,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
+            animationSpec = spring(
+                stiffness = Spring.StiffnessMediumLow,
+                dampingRatio = Spring.DampingRatioLowBouncy
+            ),
             label = "CardPosition",
             finishedListener = {
                 if (!isDragging && symbol != null) {
@@ -224,7 +251,9 @@ fun BentoGrid(
                     if (isEditing) {
                         Modifier.border(
                             width = adaptiveDp(1.5f),
-                            color = if (isDragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                            color = if (isDragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(
+                                alpha = 0.4f
+                            ),
                             shape = shape
                         )
                     } else Modifier
@@ -255,7 +284,9 @@ fun BentoGrid(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Move Back",
-                                tint = if (slotIndex > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                tint = if (slotIndex > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.4f
+                                ),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -268,7 +299,9 @@ fun BentoGrid(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = "Move Forward",
-                                tint = if (slotIndex < totalSlots - 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                tint = if (slotIndex < totalSlots - 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.4f
+                                ),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -285,7 +318,9 @@ fun BentoGrid(
                             imageVector = Icons.Default.DragHandle,
                             contentDescription = "Drag",
                             tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(adaptiveDp(14f)).align(Alignment.Center)
+                            modifier = Modifier
+                                .size(adaptiveDp(14f))
+                                .align(Alignment.Center)
                         )
                     }
                 }
@@ -310,7 +345,10 @@ fun BentoGrid(
                     interactionSource = replaceFocus.interactionSource,
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondary,
-                    border = if (replaceFocus.isFocused) BorderStroke(replaceFocus.borderWidth, replaceFocus.borderColor) else null,
+                    border = if (replaceFocus.isFocused) BorderStroke(
+                        replaceFocus.borderWidth,
+                        replaceFocus.borderColor
+                    ) else null,
                     modifier = Modifier
                         .padding(adaptiveDp(12f))
                         .size(if (isTv) 30.dp else adaptiveDp(24f))
@@ -377,7 +415,8 @@ fun BentoGrid(
                                     for (i in 0 until totalSlots) {
                                         val slotCoords = slotCoordinates[i]
                                         if (slotCoords != null && slotCoords.isAttached &&
-                                            activeParentCoords.localBoundingBoxOf(slotCoords).contains(startPosition)
+                                            activeParentCoords.localBoundingBoxOf(slotCoords)
+                                                .contains(startPosition)
                                         ) {
                                             draggedIndex = i
                                             dragOffset = Offset.Zero
@@ -395,14 +434,16 @@ fun BentoGrid(
                                 if (activeDraggedIndex != null && activeParentCoords != null && activeParentCoords.isAttached) {
                                     val draggedCoords = slotCoordinates[activeDraggedIndex]
                                     if (draggedCoords != null && draggedCoords.isAttached) {
-                                        val draggedBounds = activeParentCoords.localBoundingBoxOf(draggedCoords)
+                                        val draggedBounds =
+                                            activeParentCoords.localBoundingBoxOf(draggedCoords)
                                         val draggedCenter = draggedBounds.center + dragOffset
 
                                         for (j in 0 until totalSlots) {
                                             if (j == activeDraggedIndex) continue
                                             val otherCoords = slotCoordinates[j] ?: continue
                                             if (!otherCoords.isAttached) continue
-                                            val otherBounds = activeParentCoords.localBoundingBoxOf(otherCoords)
+                                            val otherBounds =
+                                                activeParentCoords.localBoundingBoxOf(otherCoords)
                                             if (otherBounds.contains(draggedCenter)) {
                                                 val newList = finalHomeSymbols.toMutableList()
                                                 val idDragged = newList[activeDraggedIndex]
@@ -411,7 +452,8 @@ fun BentoGrid(
                                                 newList[j] = idDragged
 
                                                 // Keep the displaced card sliding cleanly into the freed slot while holding the dragged card under the pointer.
-                                                val jumpOffset = otherBounds.center - draggedBounds.center
+                                                val jumpOffset =
+                                                    otherBounds.center - draggedBounds.center
                                                 itemDisplacements[idOther] = -jumpOffset
                                                 dragOffset -= jumpOffset
 
@@ -441,153 +483,197 @@ fun BentoGrid(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
         ) {
-        if (isTv && !isEditing && rowsConfig.isNotEmpty()) {
-            val row1 = rowsConfig.first()
-            val row1Slots = slotIndices.getOrNull(0) ?: emptyList()
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(adaptiveDp(16f)),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AnimatedContent(
-                    targetState = row1.isMerged,
-                    transitionSpec = {
-                        (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(animationSpec = motionScheme.defaultSpatialSpec(), initialScale = 0.95f))
-                            .togetherWith(fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(animationSpec = motionScheme.defaultSpatialSpec(), targetScale = 0.95f))
-                    },
-                    label = "TvRow1MergeTransition",
-                    modifier = Modifier.weight(1.2f).fillMaxHeight()
-                ) { row1Merged ->
-                    if (row1Merged) {
-                        BentoSlotCard(
-                            slotIdx = row1Slots.getOrNull(0) ?: 0,
-                            rowStyle = row1.style,
-                            isMerged = true,
-                            isColored = row1.isColored,
-                            containerModifier = Modifier.fillMaxSize(),
-                            cardModifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxSize().height(IntrinsicSize.Max),
-                            horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
-                        ) {
-                            row1Slots.forEach { slotIdx ->
-                                BentoSlotCard(
-                                    slotIdx = slotIdx,
-                                    rowStyle = row1.style,
-                                    isMerged = false,
-                                    isColored = row1.isColored,
-                                    containerModifier = Modifier.weight(1f).fillMaxHeight(),
-                                    cardModifier = Modifier.fillMaxSize()
+            if (isTv && !isEditing && rowsConfig.isNotEmpty()) {
+                val row1 = rowsConfig.first()
+                val row1Slots = slotIndices.getOrNull(0) ?: emptyList()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(adaptiveDp(16f)),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AnimatedContent(
+                        targetState = row1.isMerged,
+                        transitionSpec = {
+                            (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
+                                animationSpec = motionScheme.defaultSpatialSpec(),
+                                initialScale = 0.95f
+                            ))
+                                .togetherWith(
+                                    fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(
+                                        animationSpec = motionScheme.defaultSpatialSpec(),
+                                        targetScale = 0.95f
+                                    )
                                 )
+                        },
+                        label = "TvRow1MergeTransition",
+                        modifier = Modifier
+                            .weight(1.2f)
+                            .fillMaxHeight()
+                    ) { row1Merged ->
+                        if (row1Merged) {
+                            BentoSlotCard(
+                                slotIdx = row1Slots.getOrNull(0) ?: 0,
+                                rowStyle = row1.style,
+                                isMerged = true,
+                                isColored = row1.isColored,
+                                containerModifier = Modifier.fillMaxSize(),
+                                cardModifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .height(IntrinsicSize.Max),
+                                horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
+                            ) {
+                                row1Slots.forEach { slotIdx ->
+                                    BentoSlotCard(
+                                        slotIdx = slotIdx,
+                                        rowStyle = row1.style,
+                                        isMerged = false,
+                                        isColored = row1.isColored,
+                                        containerModifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight(),
+                                        cardModifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
                         }
                     }
-                }
 
-                Column(
-                    modifier = Modifier.weight(1.8f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
-                ) {
-                    rowsConfig.drop(1).forEach { subRow ->
-                        val subSlots = slotIndices.getOrNull(subRow.id - 1) ?: emptyList()
-                        AnimatedContent(
-                            targetState = subRow.isMerged,
-                            transitionSpec = {
-                                (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(animationSpec = motionScheme.defaultSpatialSpec(), initialScale = 0.95f))
-                                    .togetherWith(fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(animationSpec = motionScheme.defaultSpatialSpec(), targetScale = 0.95f))
-                            },
-                            label = "TvSubRowMergeTransition_${subRow.id}",
-                            modifier = Modifier.fillMaxWidth().weight(1f)
-                        ) { subMerged ->
-                            if (subMerged) {
-                                BentoSlotCard(
-                                    slotIdx = subSlots.getOrNull(0) ?: 0,
-                                    rowStyle = subRow.style,
-                                    isMerged = true,
-                                    isColored = subRow.isColored,
-                                    containerModifier = Modifier.fillMaxSize(),
-                                    cardModifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Row(
-                                    modifier = Modifier.fillMaxSize().height(IntrinsicSize.Max),
-                                    horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
-                                ) {
-                                    subSlots.forEach { slotIdx ->
-                                        BentoSlotCard(
-                                            slotIdx = slotIdx,
-                                            rowStyle = subRow.style,
-                                            isMerged = false,
-                                            isColored = subRow.isColored,
-                                            containerModifier = Modifier.weight(1f).fillMaxHeight(),
-                                            cardModifier = Modifier.fillMaxSize()
+                    Column(
+                        modifier = Modifier
+                            .weight(1.8f)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
+                    ) {
+                        rowsConfig.drop(1).forEach { subRow ->
+                            val subSlots = slotIndices.getOrNull(subRow.id - 1) ?: emptyList()
+                            AnimatedContent(
+                                targetState = subRow.isMerged,
+                                transitionSpec = {
+                                    (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
+                                        animationSpec = motionScheme.defaultSpatialSpec(),
+                                        initialScale = 0.95f
+                                    ))
+                                        .togetherWith(
+                                            fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(
+                                                animationSpec = motionScheme.defaultSpatialSpec(),
+                                                targetScale = 0.95f
+                                            )
                                         )
+                                },
+                                label = "TvSubRowMergeTransition_${subRow.id}",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                            ) { subMerged ->
+                                if (subMerged) {
+                                    BentoSlotCard(
+                                        slotIdx = subSlots.getOrNull(0) ?: 0,
+                                        rowStyle = subRow.style,
+                                        isMerged = true,
+                                        isColored = subRow.isColored,
+                                        containerModifier = Modifier.fillMaxSize(),
+                                        cardModifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .height(IntrinsicSize.Max),
+                                        horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
+                                    ) {
+                                        subSlots.forEach { slotIdx ->
+                                            BentoSlotCard(
+                                                slotIdx = slotIdx,
+                                                rowStyle = subRow.style,
+                                                isMerged = false,
+                                                isColored = subRow.isColored,
+                                                containerModifier = Modifier
+                                                    .weight(1f)
+                                                    .fillMaxHeight(),
+                                                cardModifier = Modifier.fillMaxSize()
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-            }
-        } else {
-            rowsConfig.forEachIndexed { rowIndex, rowConfig ->
-                AnimatedVisibility(
-                    visible = isEditing,
-                    enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-                    exit = fadeOut(motionScheme.defaultEffectsSpec()) + shrinkVertically(motionScheme.defaultSpatialSpec())
-                ) {
-                    BentoEditRowHeader(
-                        rowConfig = rowConfig,
-                        isTv = isTv,
-                        onToggleColor = {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            onRowColorToggled(rowConfig.id, !rowConfig.isColored)
-                        },
-                        onToggleMerge = {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            onRowMergeToggled(rowConfig.id, !rowConfig.isMerged)
-                        }
-                    )
-                }
-
-                val slots = slotIndices.getOrNull(rowIndex) ?: emptyList()
-                AnimatedContent(
-                    targetState = rowConfig.isMerged,
-                    transitionSpec = {
-                        (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(animationSpec = motionScheme.defaultSpatialSpec(), initialScale = 0.95f))
-                            .togetherWith(fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(animationSpec = motionScheme.defaultSpatialSpec(), targetScale = 0.95f))
-                    },
-                    label = "RowMergeTransition"
-                ) { isMergedState ->
-                    if (isMergedState) {
-                        BentoSlotCard(
-                            slotIdx = slots.getOrNull(0) ?: 0,
-                            rowStyle = rowConfig.style,
-                            isMerged = true,
-                            isColored = rowConfig.isColored,
-                            containerModifier = Modifier.fillMaxWidth()
+            } else {
+                rowsConfig.forEachIndexed { rowIndex, rowConfig ->
+                    AnimatedVisibility(
+                        visible = isEditing,
+                        enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(
+                            motionScheme.defaultSpatialSpec()
+                        ),
+                        exit = fadeOut(motionScheme.defaultEffectsSpec()) + shrinkVertically(
+                            motionScheme.defaultSpatialSpec()
                         )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
-                        ) {
-                            slots.forEach { slotIdx ->
-                                BentoSlotCard(
-                                    slotIdx = slotIdx,
-                                    rowStyle = rowConfig.style,
-                                    isMerged = false,
-                                    isColored = rowConfig.isColored,
-                                    containerModifier = Modifier.weight(1f)
+                    ) {
+                        BentoEditRowHeader(
+                            rowConfig = rowConfig,
+                            isTv = isTv,
+                            onToggleColor = {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                onRowColorToggled(rowConfig.id, !rowConfig.isColored)
+                            },
+                            onToggleMerge = {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                onRowMergeToggled(rowConfig.id, !rowConfig.isMerged)
+                            }
+                        )
+                    }
+
+                    val slots = slotIndices.getOrNull(rowIndex) ?: emptyList()
+                    AnimatedContent(
+                        targetState = rowConfig.isMerged,
+                        transitionSpec = {
+                            (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
+                                animationSpec = motionScheme.defaultSpatialSpec(),
+                                initialScale = 0.95f
+                            ))
+                                .togetherWith(
+                                    fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(
+                                        animationSpec = motionScheme.defaultSpatialSpec(),
+                                        targetScale = 0.95f
+                                    )
                                 )
+                        },
+                        label = "RowMergeTransition"
+                    ) { isMergedState ->
+                        if (isMergedState) {
+                            BentoSlotCard(
+                                slotIdx = slots.getOrNull(0) ?: 0,
+                                rowStyle = rowConfig.style,
+                                isMerged = true,
+                                isColored = rowConfig.isColored,
+                                containerModifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
+                            ) {
+                                slots.forEach { slotIdx ->
+                                    BentoSlotCard(
+                                        slotIdx = slotIdx,
+                                        rowStyle = rowConfig.style,
+                                        isMerged = false,
+                                        isColored = rowConfig.isColored,
+                                        containerModifier = Modifier.weight(1f)
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
         }
     }
 

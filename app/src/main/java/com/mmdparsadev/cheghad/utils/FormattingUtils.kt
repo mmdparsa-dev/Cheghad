@@ -167,7 +167,12 @@ fun getAssetUnitLabel(context: Context, symbol: String?): String = getAssetUnitL
     pointLabel = context.getString(R.string.currency_point_unit)
 )
 
-fun formatPriceWithUnit(context: Context, price: Double, symbol: String?, digitType: String = "fa"): String {
+fun formatPriceWithUnit(
+    context: Context,
+    price: Double,
+    symbol: String?,
+    digitType: String = "fa"
+): String {
     val formatted = formatPrice(price, digitType, symbol)
     val unit = getAssetUnitLabel(context, symbol)
     return "$formatted $unit"
@@ -182,6 +187,7 @@ fun String.toLocalizedDigits(digitType: String): String {
                 val digit = ch - '0'
                 builder.append(if (digitType == "fa") ('\u06F0' + digit) else ('\u0660' + digit))
             }
+
             digitType == "fa" && ch == '%' -> builder.append('٪')
             else -> builder.append(ch)
         }
@@ -197,10 +203,12 @@ fun formatPrice(price: Double, digitType: String = "fa", symbol: String? = null)
             maximumFractionDigits = 0
             minimumFractionDigits = 0
         }.format(price)
+
         abs(price) >= 1.0 || price == 0.0 -> NumberFormat.getNumberInstance(Locale.US).apply {
             maximumFractionDigits = 2
             minimumFractionDigits = 0
         }.format(price)
+
         else -> String.format(Locale.US, "%.4f", price)
     }
     return formatted.toLocalizedDigits(digitType)
@@ -213,7 +221,8 @@ fun formatTargetPrice(price: Double, digitType: String = "fa"): String {
         minimumFractionDigits = 0
         maximumFractionDigits = if (price % 1.0 == 0.0) 0 else 2
     }
-    val formatted = if (price % 1.0 == 0.0) formatter.format(price.toLong()) else formatter.format(price)
+    val formatted =
+        if (price % 1.0 == 0.0) formatter.format(price.toLong()) else formatter.format(price)
     return formatted.toLocalizedDigits(digitType)
 }
 
@@ -270,7 +279,7 @@ fun formatPriceInput(input: String, digitType: String): String {
 
 private fun Char.isSignificantPriceChar(): Boolean =
     this in '0'..'9' || this in '\u06F0'..'\u06F9' || this in '\u0660'..'\u0669' ||
-        this == '.' || this == '٫' || this == '/'
+            this == '.' || this == '٫' || this == '/'
 
 fun formatPriceTextFieldValue(
     oldValue: TextFieldValue,
@@ -313,7 +322,10 @@ fun formatPriceTextFieldValue(
         }
     }
 
-    return TextFieldValue(text = formatted, selection = TextRange(newCursor.coerceIn(0, formatted.length)))
+    return TextFieldValue(
+        text = formatted,
+        selection = TextRange(newCursor.coerceIn(0, formatted.length))
+    )
 }
 
 fun formatPercent(percent: Double, digitType: String = "fa"): String {
@@ -338,10 +350,12 @@ fun formatTimeAgo(context: Context, timestamp: Long): String {
             val count = minutes.toInt()
             context.resources.getQuantityString(R.plurals.time_minutes_ago, count, count)
         }
+
         hours < 24 -> {
             val count = hours.toInt()
             context.resources.getQuantityString(R.plurals.time_hours_ago, count, count)
         }
+
         else -> {
             val count = days.toInt()
             context.resources.getQuantityString(R.plurals.time_days_ago, count, count)

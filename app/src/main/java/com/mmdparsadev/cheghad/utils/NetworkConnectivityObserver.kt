@@ -27,7 +27,7 @@ class NetworkConnectivityObserver(context: Context) {
                 val network = connectivityManager.activeNetwork ?: return false
                 val caps = connectivityManager.getNetworkCapabilities(network) ?: return false
                 return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
             }
 
             val callback = object : ConnectivityManager.NetworkCallback() {
@@ -36,9 +36,13 @@ class NetworkConnectivityObserver(context: Context) {
                     trySend(ConnectivityStatus.Available)
                 }
 
-                override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
-                    val hasNet = networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                        networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                override fun onCapabilitiesChanged(
+                    network: Network,
+                    networkCapabilities: NetworkCapabilities
+                ) {
+                    val hasNet =
+                        networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                                networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                     if (hasNet) {
                         activeNetworks.add(network)
                         trySend(ConnectivityStatus.Available)
@@ -76,8 +80,9 @@ class NetworkConnectivityObserver(context: Context) {
             }
 
             if (!hasValidatedInternet()) {
-                val fallbackActive = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
-                    ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                val fallbackActive =
+                    connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+                        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
                 trySend(if (fallbackActive) ConnectivityStatus.Available else ConnectivityStatus.Unavailable)
             } else {
                 trySend(ConnectivityStatus.Available)

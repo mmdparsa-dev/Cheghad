@@ -64,15 +64,23 @@ internal fun TechnicalHudBar(
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(300)),
-        exit = shrinkVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(200))
+        enter = expandVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(
+            animationSpec = tween(300)
+        ),
+        exit = shrinkVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeOut(
+            animationSpec = tween(200)
+        )
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp, vertical = 2.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f))
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(
+                    alpha = 0.45f
+                )
+            )
         ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Row(
@@ -136,10 +144,30 @@ internal fun TechnicalHudBar(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        HudItem(stringResource(R.string.tech_ohlc_open), latestCandle.open, digitType, isTv = isTv)
-                        HudItem(stringResource(R.string.tech_ohlc_high), latestCandle.high, digitType, isTv = isTv)
-                        HudItem(stringResource(R.string.tech_ohlc_low), latestCandle.low, digitType, isTv = isTv)
-                        HudItem(stringResource(R.string.tech_ohlc_close), latestCandle.close, digitType, isTv = isTv)
+                        HudItem(
+                            stringResource(R.string.tech_ohlc_open),
+                            latestCandle.open,
+                            digitType,
+                            isTv = isTv
+                        )
+                        HudItem(
+                            stringResource(R.string.tech_ohlc_high),
+                            latestCandle.high,
+                            digitType,
+                            isTv = isTv
+                        )
+                        HudItem(
+                            stringResource(R.string.tech_ohlc_low),
+                            latestCandle.low,
+                            digitType,
+                            isTv = isTv
+                        )
+                        HudItem(
+                            stringResource(R.string.tech_ohlc_close),
+                            latestCandle.close,
+                            digitType,
+                            isTv = isTv
+                        )
                     }
                 }
             }
@@ -174,7 +202,8 @@ fun AnimatedNumericText(
             try {
                 flashAnim.snapTo(1f)
                 flashAnim.animateTo(0f, animationSpec = tween(350, easing = FastOutSlowInEasing))
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
         previousValue = value
     }
@@ -190,14 +219,34 @@ fun AnimatedNumericText(
         transitionSpec = {
             val isIncreasing = targetState.first >= initialState.first
             if (isIncreasing) {
-                (slideInVertically(animationSpec = tween(180, easing = FastOutSlowInEasing)) { height -> height / 2 } + fadeIn(tween(140)))
+                (slideInVertically(
+                    animationSpec = tween(
+                        180,
+                        easing = FastOutSlowInEasing
+                    )
+                ) { height -> height / 2 } + fadeIn(tween(140)))
                     .togetherWith(
-                        slideOutVertically(animationSpec = tween(180, easing = FastOutSlowInEasing)) { height -> -height / 2 } + fadeOut(tween(120))
+                        slideOutVertically(
+                            animationSpec = tween(
+                                180,
+                                easing = FastOutSlowInEasing
+                            )
+                        ) { height -> -height / 2 } + fadeOut(tween(120))
                     )
             } else {
-                (slideInVertically(animationSpec = tween(180, easing = FastOutSlowInEasing)) { height -> -height / 2 } + fadeIn(tween(140)))
+                (slideInVertically(
+                    animationSpec = tween(
+                        180,
+                        easing = FastOutSlowInEasing
+                    )
+                ) { height -> -height / 2 } + fadeIn(tween(140)))
                     .togetherWith(
-                        slideOutVertically(animationSpec = tween(180, easing = FastOutSlowInEasing)) { height -> height / 2 } + fadeOut(tween(120))
+                        slideOutVertically(
+                            animationSpec = tween(
+                                180,
+                                easing = FastOutSlowInEasing
+                            )
+                        ) { height -> height / 2 } + fadeOut(tween(120))
                     )
             }.using(SizeTransform(clip = false))
         },
@@ -287,7 +336,12 @@ private fun HudItem(
             fontWeight = FontWeight.Medium,
             fontFamily = getFontFamilyForText(label)
         )
-        val formattedVal = if (abs(value) >= 1.0) String.format(Locale.US, "%,.1f", value) else String.format(Locale.US, "%.4f", value)
+        val formattedVal =
+            if (abs(value) >= 1.0) String.format(Locale.US, "%,.1f", value) else String.format(
+                Locale.US,
+                "%.4f",
+                value
+            )
         AnimatedNumericText(
             value = value,
             displayText = formattedVal.toLocalizedDigits(digitType),

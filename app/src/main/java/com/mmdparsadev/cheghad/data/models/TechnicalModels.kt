@@ -119,6 +119,7 @@ object TgjuSymbolMapper {
         return when (symbol.uppercase()) {
             "USD", "EUR", "GBP", "AED", "CAD", "AUD", "TRY", "CHF", "CNY", "IQD", "SEK", "SAR", "QAR", "OMR", "RUB",
             "GOLD", "GOLD18K", "MESGHAL", "USDT" -> true
+
             else -> false
         }
     }

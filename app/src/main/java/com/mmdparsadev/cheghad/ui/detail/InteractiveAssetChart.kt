@@ -87,7 +87,9 @@ fun InteractiveAssetChart(
     val isTv = isTvDevice()
     var isChartFocused by remember { mutableStateOf(false) }
     val tvBorderColor by animateColorAsState(
-        targetValue = if (isTv && isChartFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+        targetValue = if (isTv && isChartFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = 0.4f
+        ),
         animationSpec = tween(180),
         label = "SimpleChartBorder"
     )
@@ -96,7 +98,10 @@ fun InteractiveAssetChart(
         modifier = Modifier
             .fillMaxWidth()
             .height(if (isTv) 220.dp else 200.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
+                RoundedCornerShape(24.dp)
+            )
             .border(
                 width = if (isTv && isChartFocused) 2.5.dp else 1.dp,
                 color = tvBorderColor,
@@ -108,19 +113,23 @@ fun InteractiveAssetChart(
                 if (!isTv || points.isEmpty() || keyEvent.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (keyEvent.key) {
                     Key.DirectionLeft -> {
-                        val nextIdx = ((activeIndex ?: points.lastIndex) - 1).coerceIn(0, points.lastIndex)
+                        val nextIdx =
+                            ((activeIndex ?: points.lastIndex) - 1).coerceIn(0, points.lastIndex)
                         onActiveIndexChanged(nextIdx)
                         true
                     }
+
                     Key.DirectionRight -> {
                         val nextIdx = ((activeIndex ?: 0) + 1).coerceIn(0, points.lastIndex)
                         onActiveIndexChanged(nextIdx)
                         true
                     }
+
                     Key.DirectionCenter, Key.Enter -> {
                         onActiveIndexChanged(if (activeIndex != null) null else points.lastIndex)
                         true
                     }
+
                     else -> false
                 }
             }
@@ -161,9 +170,10 @@ fun InteractiveAssetChart(
                                 if (dragChange != null && dragChange.pressed) {
                                     val width = size.width.toFloat()
                                     if (width > 0 && points.size > 1) {
-                                        val idx = ((dragChange.position.x / width) * (points.size - 1))
-                                            .roundToInt()
-                                            .coerceIn(0, points.size - 1)
+                                        val idx =
+                                            ((dragChange.position.x / width) * (points.size - 1))
+                                                .roundToInt()
+                                                .coerceIn(0, points.size - 1)
                                         onActiveIndexChanged(idx)
                                     }
                                     dragChange.consume()
@@ -208,7 +218,10 @@ fun InteractiveAssetChart(
                             val normalizedY = (price - minPrice) / deltaY
                             val finalY = (1.0 - normalizedY) * height
                             val y = finalY * animationProgress + height * (1 - animationProgress)
-                            if (i == 0) path.moveTo(x.toFloat(), y.toFloat()) else path.lineTo(x.toFloat(), y.toFloat())
+                            if (i == 0) path.moveTo(
+                                x.toFloat(),
+                                y.toFloat()
+                            ) else path.lineTo(x.toFloat(), y.toFloat())
                         }
 
                         val fillPath = Path().apply {
@@ -220,7 +233,10 @@ fun InteractiveAssetChart(
                         drawPath(
                             path = fillPath,
                             brush = Brush.verticalGradient(
-                                colors = listOf(chartColor.copy(alpha = 0.25f * animationProgress), Color.Transparent),
+                                colors = listOf(
+                                    chartColor.copy(alpha = 0.25f * animationProgress),
+                                    Color.Transparent
+                                ),
                                 startY = 0f,
                                 endY = height
                             )
@@ -242,8 +258,16 @@ fun InteractiveAssetChart(
                             strokeWidth = 1.5.dp.toPx(),
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f)
                         )
-                        drawCircle(color = primaryGlowColor, radius = 9.dp.toPx(), center = Offset(x.toFloat(), y.toFloat()))
-                        drawCircle(color = primaryColor, radius = 4.5.dp.toPx(), center = Offset(x.toFloat(), y.toFloat()))
+                        drawCircle(
+                            color = primaryGlowColor,
+                            radius = 9.dp.toPx(),
+                            center = Offset(x.toFloat(), y.toFloat())
+                        )
+                        drawCircle(
+                            color = primaryColor,
+                            radius = 4.5.dp.toPx(),
+                            center = Offset(x.toFloat(), y.toFloat())
+                        )
                     }
                 }
             }
@@ -255,11 +279,26 @@ fun InteractiveAssetChart(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 if (labels.isNotEmpty()) {
-                    Text(labels.first(), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontWeight = FontWeight.Medium)
+                    Text(
+                        labels.first(),
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        fontWeight = FontWeight.Medium
+                    )
                     if (labels.size >= 3) {
-                        Text(labels[labels.size / 2], fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontWeight = FontWeight.Medium)
+                        Text(
+                            labels[labels.size / 2],
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            fontWeight = FontWeight.Medium
+                        )
                     }
-                    Text(labels.last(), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontWeight = FontWeight.Medium)
+                    Text(
+                        labels.last(),
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
         }

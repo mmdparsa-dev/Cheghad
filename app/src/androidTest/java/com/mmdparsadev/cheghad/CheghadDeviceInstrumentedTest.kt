@@ -55,19 +55,20 @@ class CheghadDeviceInstrumentedTest {
         return base.createConfigurationContext(config)
     }
 
-    private fun sampleCurrency(symbol: String = "USD", price: Double = 100_000.0): CurrencyItem = CurrencyItem(
-        id = symbol,
-        symbol = symbol,
-        title = "US Dollar",
-        currentPrice = price,
-        previousPrice = price * 0.99,
-        changeAmount = price * 0.01,
-        changePercentage = 1.0,
-        priceDirection = PriceDirection.Up,
-        lastUpdatedTimestamp = System.currentTimeMillis(),
-        iconUrl = "",
-        category = CurrencyType.Currency
-    )
+    private fun sampleCurrency(symbol: String = "USD", price: Double = 100_000.0): CurrencyItem =
+        CurrencyItem(
+            id = symbol,
+            symbol = symbol,
+            title = "US Dollar",
+            currentPrice = price,
+            previousPrice = price * 0.99,
+            changeAmount = price * 0.01,
+            changePercentage = 1.0,
+            priceDirection = PriceDirection.Up,
+            lastUpdatedTimestamp = System.currentTimeMillis(),
+            iconUrl = "",
+            category = CurrencyType.Currency
+        )
 
     @Test
     fun resources_enAndFa_includeAllTranslationsAndFixes() {
@@ -78,8 +79,14 @@ class CheghadDeviceInstrumentedTest {
         assertEquals("Third row", en.getString(R.string.third_row_customize))
         assertEquals("ردیف سوم", fa.getString(R.string.third_row_customize))
 
-        assertEquals("All data is sourced from tgju.com", en.getString(R.string.market_footer_source))
-        assertEquals("تمام اطلاعات از tgju.com گرفته شده", fa.getString(R.string.market_footer_source))
+        assertEquals(
+            "All data is sourced from tgju.com",
+            en.getString(R.string.market_footer_source)
+        )
+        assertEquals(
+            "تمام اطلاعات از tgju.com گرفته شده",
+            fa.getString(R.string.market_footer_source)
+        )
 
         // Verify Technical Chart resources translate cleanly across locales
         val technicalKeys = listOf(
@@ -109,7 +116,8 @@ class CheghadDeviceInstrumentedTest {
         // 2026-11-27T10:30:00Z
         val timestampMs = 1_795_775_400_000L
         val jalali = formatCandleDateTime(timestampMs, digitType = "fa", calendarType = "jalali")
-        val gregorian = formatCandleDateTime(timestampMs, digitType = "en", calendarType = "gregorian")
+        val gregorian =
+            formatCandleDateTime(timestampMs, digitType = "en", calendarType = "gregorian")
 
         assertTrue("Expected Jalali year 1405 in '$jalali'", jalali.contains("۱۴۰۵"))
         assertTrue("Expected Gregorian 2026 in '$gregorian'", gregorian.startsWith("2026/"))
@@ -153,11 +161,16 @@ class CheghadDeviceInstrumentedTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onAllNodesWithText("EMA 25", substring = true).onFirst().performScrollTo().assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("EMA 50", substring = true).onFirst().performScrollTo().assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("EMA 100", substring = true).onFirst().performScrollTo().assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("EMA 200", substring = true).onFirst().performScrollTo().assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("RSI (14)", substring = true).onFirst().performScrollTo().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("EMA 25", substring = true).onFirst().performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("EMA 50", substring = true).onFirst().performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("EMA 100", substring = true).onFirst().performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("EMA 200", substring = true).onFirst().performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("RSI (14)", substring = true).onFirst().performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -186,13 +199,16 @@ class CheghadDeviceInstrumentedTest {
 
         // Switch to Mode 1: Toman -> Asset overflow
         composeTestRule.onNodeWithText(tomanModeLabel).performScrollTo().performClick()
-        composeTestRule.onNodeWithText(tomanHint).performScrollTo().performTextReplacement("9".repeat(315))
-        composeTestRule.onAllNodesWithText("Overflow").onFirst().performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(tomanHint).performScrollTo()
+            .performTextReplacement("9".repeat(315))
+        composeTestRule.onAllNodesWithText("Overflow").onFirst().performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
     fun timeRangeReorderSection_moveDownReordersCleanlyOnDevice() {
-        var latestOrder: List<TimeRange> = listOf(TimeRange.DAY, TimeRange.WEEK, TimeRange.MONTH, TimeRange.YEAR)
+        var latestOrder: List<TimeRange> =
+            listOf(TimeRange.DAY, TimeRange.WEEK, TimeRange.MONTH, TimeRange.YEAR)
 
         composeTestRule.setContent {
             MaterialTheme {
@@ -306,7 +322,9 @@ class CheghadDeviceInstrumentedTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                Box(modifier = Modifier.width(640.dp).height(20.dp)) {
+                Box(modifier = Modifier
+                    .width(640.dp)
+                    .height(20.dp)) {
                     TechnicalCandlestickChart(
                         candles = candles,
                         currency = sampleCurrency(),

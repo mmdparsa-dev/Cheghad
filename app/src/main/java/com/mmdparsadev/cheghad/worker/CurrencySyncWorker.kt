@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.mmdparsadev.cheghad.MainActivity
@@ -23,7 +24,6 @@ import com.mmdparsadev.cheghad.data.repository.NetworkResult
 import com.mmdparsadev.cheghad.data.repository.dataStore
 import com.mmdparsadev.cheghad.utils.formatPriceWithUnit
 import com.mmdparsadev.cheghad.widget.updateAllWidgets
-import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 
 class CurrencySyncWorker(
@@ -48,6 +48,7 @@ class CurrencySyncWorker(
                     updateAllWidgets(applicationContext)
                     Result.success()
                 }
+
                 is NetworkResult.Error -> Result.retry()
             }
         } catch (_: Exception) {
@@ -89,14 +90,18 @@ class CurrencySyncWorker(
         digitType: String
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
 
         try {
             val channelId = "price_alerts_channel"
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(

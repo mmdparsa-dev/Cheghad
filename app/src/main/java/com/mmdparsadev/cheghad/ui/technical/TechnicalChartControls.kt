@@ -64,7 +64,8 @@ internal fun MultiEmaTogglesBar(
             val isActive = period in enabledEmas
             val style = emaVisualStyle(period, isDarkTheme)
             val isSubtleLine = period == EmaPeriod.EMA_50 || period == EmaPeriod.EMA_100
-            val chipAccentText = if (isSubtleLine) MaterialTheme.colorScheme.onSurface else style.color
+            val chipAccentText =
+                if (isSubtleLine) MaterialTheme.colorScheme.onSurface else style.color
             val unfocusedBorder = if (isActive) {
                 if (isSubtleLine) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f) else style.color
             } else {
@@ -98,14 +99,26 @@ internal fun MultiEmaTogglesBar(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.padding(horizontal = if (isTv) 10.dp else 8.dp)
                 ) {
-                    Canvas(modifier = Modifier.size(width = if (isTv) 16.dp else 14.dp, height = 6.dp)) {
+                    Canvas(
+                        modifier = Modifier.size(
+                            width = if (isTv) 16.dp else 14.dp,
+                            height = 6.dp
+                        )
+                    ) {
                         drawLine(
-                            color = if (isActive || emaFocus.isFocused) style.color else style.color.copy(alpha = 0.4f),
+                            color = if (isActive || emaFocus.isFocused) style.color else style.color.copy(
+                                alpha = 0.4f
+                            ),
                             start = Offset(0f, size.height / 2f),
                             end = Offset(size.width, size.height / 2f),
                             strokeWidth = style.strokeWidthDp.dp.toPx(),
                             cap = StrokeCap.Round,
-                            pathEffect = style.dashIntervals?.let { PathEffect.dashPathEffect(it, 0f) }
+                            pathEffect = style.dashIntervals?.let {
+                                PathEffect.dashPathEffect(
+                                    it,
+                                    0f
+                                )
+                            }
                         )
                     }
                     Text(
@@ -130,7 +143,9 @@ internal fun MultiEmaTogglesBar(
             val presetFocus = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.08f,
-                unfocusedBorderColor = if (matchesPreset) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                unfocusedBorderColor = if (matchesPreset) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(
+                    alpha = 0.3f
+                )
             )
             Surface(
                 onClick = { onApplyEmaPreset(presetSet) },
@@ -190,7 +205,9 @@ internal fun TechnicalTimeframeChipsRow(
                 focusedScale = 1.08f,
                 focusedBorderWidth = 2.5.dp,
                 unfocusedBorderWidth = 1.dp,
-                unfocusedBorderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                unfocusedBorderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+                    alpha = 0.4f
+                )
             )
 
             Surface(
@@ -278,8 +295,14 @@ internal fun TechnicalHeaderEmaAndRsiControls(
                     Spacer(modifier = Modifier.width(4.dp))
                 }
                 val emaBadge = when {
-                    compact && enabledEmas.isNotEmpty() -> "EMA (${enabledEmas.size})".toLocalizedDigits(digitType)
-                    !compact && enabledEmas.size > 1 -> "EMA ${enabledEmas.size}".toLocalizedDigits(digitType)
+                    compact && enabledEmas.isNotEmpty() -> "EMA (${enabledEmas.size})".toLocalizedDigits(
+                        digitType
+                    )
+
+                    !compact && enabledEmas.size > 1 -> "EMA ${enabledEmas.size}".toLocalizedDigits(
+                        digitType
+                    )
+
                     else -> "EMA"
                 }
                 Text(
@@ -311,7 +334,12 @@ internal fun TechnicalHeaderEmaAndRsiControls(
                                         end = Offset(size.width, size.height / 2f),
                                         strokeWidth = style.strokeWidthDp.dp.toPx(),
                                         cap = StrokeCap.Round,
-                                        pathEffect = style.dashIntervals?.let { PathEffect.dashPathEffect(it, 0f) }
+                                        pathEffect = style.dashIntervals?.let {
+                                            PathEffect.dashPathEffect(
+                                                it,
+                                                0f
+                                            )
+                                        }
                                     )
                                 }
                                 Text(

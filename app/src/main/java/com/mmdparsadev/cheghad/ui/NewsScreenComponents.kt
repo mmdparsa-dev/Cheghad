@@ -1,7 +1,6 @@
 package com.mmdparsadev.cheghad.ui
 
 import android.content.Intent
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -29,7 +27,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -37,9 +34,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -153,7 +147,10 @@ internal fun NewsArticleDetailBottomSheet(
                     Button(
                         onClick = { onOpenArticle(article.link) },
                         interactionSource = readBtnFocus.interactionSource,
-                        border = if (readBtnFocus.isFocused) BorderStroke(readBtnFocus.borderWidth, readBtnFocus.borderColor) else null,
+                        border = if (readBtnFocus.isFocused) BorderStroke(
+                            readBtnFocus.borderWidth,
+                            readBtnFocus.borderColor
+                        ) else null,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -175,7 +172,10 @@ internal fun NewsArticleDetailBottomSheet(
                             context.startActivity(Intent.createChooser(shareIntent, article.title))
                         },
                         interactionSource = shareBtnFocus.interactionSource,
-                        border = if (shareBtnFocus.isFocused) BorderStroke(shareBtnFocus.borderWidth, shareBtnFocus.borderColor) else null,
+                        border = if (shareBtnFocus.isFocused) BorderStroke(
+                            shareBtnFocus.borderWidth,
+                            shareBtnFocus.borderColor
+                        ) else null,
                         modifier = Modifier
                             .height(48.dp)
                             .scale(shareBtnFocus.scale),
@@ -216,7 +216,10 @@ fun NewsArticleCard(
             .zIndex(if (tvFocus.isFocused) 2f else 0f)
             .scale(tvFocus.scale),
         shape = RoundedCornerShape(28.dp),
-        border = if (tvFocus.isFocused) BorderStroke(tvFocus.borderWidth, tvFocus.borderColor) else null,
+        border = if (tvFocus.isFocused) BorderStroke(
+            tvFocus.borderWidth,
+            tvFocus.borderColor
+        ) else null,
         colors = CardDefaults.cardColors(
             containerColor = if (tvFocus.isFocused) {
                 MaterialTheme.colorScheme.surfaceContainerHighest

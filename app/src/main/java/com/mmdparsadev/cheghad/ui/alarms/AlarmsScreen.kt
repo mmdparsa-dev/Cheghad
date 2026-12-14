@@ -91,7 +91,8 @@ fun AlarmConditionSelector(
 ) {
     val context = LocalContext.current
     val conditionLabels = listOf(R.string.alarm_condition_above, R.string.alarm_condition_below)
-    val conditionIcons = listOf(Icons.AutoMirrored.Filled.TrendingUp, Icons.AutoMirrored.Filled.TrendingDown)
+    val conditionIcons =
+        listOf(Icons.AutoMirrored.Filled.TrendingUp, Icons.AutoMirrored.Filled.TrendingDown)
 
     ExpressiveConnectedButtonGroup(
         itemsCount = 2,
@@ -138,7 +139,12 @@ fun EditAlarmDialog(
     val isTv = isTvDevice()
     var targetPriceTextFieldValue by remember(alarm.id) {
         val initialText = formatTargetPrice(alarm.targetPrice, digitType)
-        mutableStateOf(TextFieldValue(text = initialText, selection = TextRange(initialText.length)))
+        mutableStateOf(
+            TextFieldValue(
+                text = initialText,
+                selection = TextRange(initialText.length)
+            )
+        )
     }
     var isAbove by remember { mutableStateOf(alarm.isAbove) }
 
@@ -170,7 +176,10 @@ fun EditAlarmDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.edit_alarm_title, getLocalizedTitle(alarm.symbol, alarm.title)),
+                        text = stringResource(
+                            R.string.edit_alarm_title,
+                            getLocalizedTitle(alarm.symbol, alarm.title)
+                        ),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -191,11 +200,18 @@ fun EditAlarmDialog(
                 OutlinedTextField(
                     value = targetPriceTextFieldValue,
                     onValueChange = { newValue ->
-                        targetPriceTextFieldValue = formatPriceTextFieldValue(targetPriceTextFieldValue, newValue, digitType)
+                        targetPriceTextFieldValue = formatPriceTextFieldValue(
+                            targetPriceTextFieldValue,
+                            newValue,
+                            digitType
+                        )
                     },
                     label = { Text(stringResource(R.string.alarm_target_price)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
                     textStyle = LocalTextStyle.current.copy(
                         fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
                         fontWeight = FontWeight.SemiBold
@@ -228,13 +244,26 @@ fun EditAlarmDialog(
                     onClick = {
                         val price = parseTargetPrice(targetPriceTextFieldValue.text)
                         if (price == null || price <= 0.0) {
-                            Toast.makeText(context, resources.getString(R.string.alarm_invalid_price), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                resources.getString(R.string.alarm_invalid_price),
+                                Toast.LENGTH_SHORT
+                            ).show()
                         } else {
-                            onSaveAlarm(alarm.copy(targetPrice = price, isAbove = isAbove, isActive = true))
+                            onSaveAlarm(
+                                alarm.copy(
+                                    targetPrice = price,
+                                    isAbove = isAbove,
+                                    isActive = true
+                                )
+                            )
                         }
                     },
                     interactionSource = saveFocus.interactionSource,
-                    border = if (saveFocus.isFocused) BorderStroke(saveFocus.borderWidth, saveFocus.borderColor) else null,
+                    border = if (saveFocus.isFocused) BorderStroke(
+                        saveFocus.borderWidth,
+                        saveFocus.borderColor
+                    ) else null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
@@ -268,7 +297,9 @@ fun AlarmsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .then(
-                    if (isTv) Modifier.widthIn(max = 1040.dp).padding(horizontal = 32.dp)
+                    if (isTv) Modifier
+                        .widthIn(max = 1040.dp)
+                        .padding(horizontal = 32.dp)
                     else Modifier.padding(horizontal = 16.dp)
                 )
         ) {
@@ -297,7 +328,9 @@ fun AlarmsScreen(
                 onClick = onOpenTechnicalChart,
                 interactionSource = techCardFocus.interactionSource,
                 shape = RoundedCornerShape(20.dp),
-                color = if (techCardFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = if (techCardFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
+                    alpha = 0.7f
+                ) else MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(techCardFocus.borderWidth, techCardFocus.borderColor),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -348,7 +381,9 @@ fun AlarmsScreen(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp).rotate(180f)
+                        modifier = Modifier
+                            .size(18.dp)
+                            .rotate(180f)
                     )
                 }
             }
@@ -525,7 +560,8 @@ fun AlarmItemCard(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val statusText = stringResource(if (alarm.isActive) R.string.alarm_active else R.string.alarm_inactive)
+                val statusText =
+                    stringResource(if (alarm.isActive) R.string.alarm_active else R.string.alarm_inactive)
                 val statusColor = if (alarm.isActive) Color(0xFF4CAF50) else Color.Gray
 
                 Surface(

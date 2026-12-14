@@ -155,7 +155,8 @@ fun TechnicalChartScreen(
         val window = activity?.window
         val insetsController = window?.let { WindowCompat.getInsetsController(it, view) }
         if (isEffectiveLandscape && insetsController != null) {
-            insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            insetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
         } else if (!isTv && insetsController != null) {
             insetsController.show(WindowInsetsCompat.Type.systemBars())
@@ -264,7 +265,12 @@ fun TechnicalChartScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .then(if (isTv) Modifier.padding(horizontal = 32.dp, vertical = 10.dp) else Modifier)
+                .then(
+                    if (isTv) Modifier.padding(
+                        horizontal = 32.dp,
+                        vertical = 10.dp
+                    ) else Modifier
+                )
                 .background(MaterialTheme.colorScheme.background)
         ) {
             TechnicalTopHeaderSection(
@@ -294,7 +300,9 @@ fun TechnicalChartScreen(
                 onToggleHeaderEma = ::toggleHeaderEma,
                 onShowEmaMenu = { showEmaMenu = it },
                 onToggleRsi = { showRsi = !showRsi },
-                onToggleDrawToolsInLandscape = { showDrawToolsInLandscape = !showDrawToolsInLandscape },
+                onToggleDrawToolsInLandscape = {
+                    showDrawToolsInLandscape = !showDrawToolsInLandscape
+                },
                 onToggleFullScreen = { isFullScreen = it },
                 onToggleLandscape = ::toggleLandscape,
                 onShowExportSheet = { showExportSheet = true },
@@ -380,7 +388,10 @@ fun TechnicalChartScreen(
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        ),
                         tonalElevation = 2.dp
                     ) {
                         Column(
@@ -407,7 +418,10 @@ fun TechnicalChartScreen(
                             FilledTonalButton(
                                 onClick = { reloadNonce++ },
                                 interactionSource = retryFocus.interactionSource,
-                                border = if (retryFocus.isFocused) BorderStroke(retryFocus.borderWidth, retryFocus.borderColor) else null,
+                                border = if (retryFocus.isFocused) BorderStroke(
+                                    retryFocus.borderWidth,
+                                    retryFocus.borderColor
+                                ) else null,
                                 modifier = Modifier.scale(retryFocus.scale)
                             ) {
                                 val retryLabel = stringResource(R.string.tech_chart_retry)
@@ -433,11 +447,22 @@ fun TechnicalChartScreen(
                 isTv = isTv
             )
 
-            val currenciesList = remember(allCurrencies) { allCurrencies.filter { it.category == CurrencyType.Currency } }
-            val goldList = remember(allCurrencies) { allCurrencies.filter { it.category == CurrencyType.GoldAndCoin } }
-            val cryptoList = remember(allCurrencies) { allCurrencies.filter { it.category == CurrencyType.Crypto } }
+            val currenciesList =
+                remember(allCurrencies) { allCurrencies.filter { it.category == CurrencyType.Currency } }
+            val goldList =
+                remember(allCurrencies) { allCurrencies.filter { it.category == CurrencyType.GoldAndCoin } }
+            val cryptoList =
+                remember(allCurrencies) { allCurrencies.filter { it.category == CurrencyType.Crypto } }
             val commoditiesList = remember(allCurrencies) {
-                allCurrencies.filter { it.symbol in listOf("BRENT", "BOURSE", "XAU", "MESGHAL", "USOON") }
+                allCurrencies.filter {
+                    it.symbol in listOf(
+                        "BRENT",
+                        "BOURSE",
+                        "XAU",
+                        "MESGHAL",
+                        "USOON"
+                    )
+                }
             }
 
             TechnicalCarouselsPanel(

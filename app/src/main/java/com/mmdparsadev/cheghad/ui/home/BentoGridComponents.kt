@@ -3,7 +3,6 @@ package com.mmdparsadev.cheghad.ui.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -97,13 +96,19 @@ internal fun BentoEditRowHeader(
                 interactionSource = colorBtnFocus.interactionSource,
                 shape = RoundedCornerShape(10.dp),
                 color = if (colorBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                border = if (colorBtnFocus.isFocused) BorderStroke(colorBtnFocus.borderWidth, colorBtnFocus.borderColor) else null,
+                border = if (colorBtnFocus.isFocused) BorderStroke(
+                    colorBtnFocus.borderWidth,
+                    colorBtnFocus.borderColor
+                ) else null,
                 modifier = Modifier
                     .height(if (isTv) 32.dp else adaptiveDp(28f))
                     .scale(colorBtnFocus.scale)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = adaptiveDp(8f), vertical = adaptiveDp(4f)),
+                    modifier = Modifier.padding(
+                        horizontal = adaptiveDp(8f),
+                        vertical = adaptiveDp(4f)
+                    ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -134,13 +139,19 @@ internal fun BentoEditRowHeader(
                 interactionSource = mergeBtnFocus.interactionSource,
                 shape = RoundedCornerShape(10.dp),
                 color = if (mergeBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                border = if (mergeBtnFocus.isFocused) BorderStroke(mergeBtnFocus.borderWidth, mergeBtnFocus.borderColor) else null,
+                border = if (mergeBtnFocus.isFocused) BorderStroke(
+                    mergeBtnFocus.borderWidth,
+                    mergeBtnFocus.borderColor
+                ) else null,
                 modifier = Modifier
                     .height(if (isTv) 32.dp else adaptiveDp(28f))
                     .scale(mergeBtnFocus.scale)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = adaptiveDp(8f), vertical = adaptiveDp(4f)),
+                    modifier = Modifier.padding(
+                        horizontal = adaptiveDp(8f),
+                        vertical = adaptiveDp(4f)
+                    ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -218,7 +229,10 @@ internal fun ReplaceHomeSlotDialog(
                                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                 }
                             ),
-                            border = if (itemFocus.isFocused) BorderStroke(itemFocus.borderWidth, itemFocus.borderColor) else null,
+                            border = if (itemFocus.isFocused) BorderStroke(
+                                itemFocus.borderWidth,
+                                itemFocus.borderColor
+                            ) else null,
                             shape = RoundedCornerShape(adaptiveDp(12f)),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -272,7 +286,10 @@ internal fun ReplaceHomeSlotDialog(
             TextButton(
                 onClick = onDismiss,
                 interactionSource = dismissFocus.interactionSource,
-                border = if (dismissFocus.isFocused) BorderStroke(dismissFocus.borderWidth, dismissFocus.borderColor) else null,
+                border = if (dismissFocus.isFocused) BorderStroke(
+                    dismissFocus.borderWidth,
+                    dismissFocus.borderColor
+                ) else null,
                 modifier = Modifier.scale(dismissFocus.scale)
             ) {
                 Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.error)

@@ -39,11 +39,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
-import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.ui.components.AutoResizingText
 import com.mmdparsadev.cheghad.ui.components.adaptiveDp
@@ -116,9 +114,21 @@ private fun rememberBentoCardColors(
         else -> MaterialTheme.colorScheme.outlineVariant
     }
 
-    val bgColor by animateColorAsState(targetBg, motionScheme.defaultEffectsSpec(), label = "CardBg")
-    val contentColor by animateColorAsState(targetContent, motionScheme.defaultEffectsSpec(), label = "CardContent")
-    val borderColor by animateColorAsState(targetBorder, motionScheme.defaultEffectsSpec(), label = "CardBorder")
+    val bgColor by animateColorAsState(
+        targetBg,
+        motionScheme.defaultEffectsSpec(),
+        label = "CardBg"
+    )
+    val contentColor by animateColorAsState(
+        targetContent,
+        motionScheme.defaultEffectsSpec(),
+        label = "CardContent"
+    )
+    val borderColor by animateColorAsState(
+        targetBorder,
+        motionScheme.defaultEffectsSpec(),
+        label = "CardBorder"
+    )
     val iconBgColor by animateColorAsState(
         targetValue = if (coloredCardsMode) trendColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
         animationSpec = motionScheme.defaultEffectsSpec(),
@@ -183,7 +193,11 @@ fun RenderCard(
                 }
                 .clip(RoundedCornerShape(adaptiveDp(32f)))
                 .background(colors.bgColor)
-                .border(heroFocus.borderWidth, heroFocus.borderColor, RoundedCornerShape(adaptiveDp(32f)))
+                .border(
+                    heroFocus.borderWidth,
+                    heroFocus.borderColor,
+                    RoundedCornerShape(adaptiveDp(32f))
+                )
                 .clickable(
                     interactionSource = heroFocus.interactionSource,
                     indication = ripple(bounded = true)
@@ -225,13 +239,33 @@ fun RenderCard(
                                 "BTC" -> Icons.Default.CurrencyBitcoin
                                 else -> Icons.Default.AttachMoney
                             }
-                            Icon(iconVector, contentDescription = null, tint = colors.iconColor, modifier = Modifier.size(adaptiveDp(28f)))
+                            Icon(
+                                iconVector,
+                                contentDescription = null,
+                                tint = colors.iconColor,
+                                modifier = Modifier.size(adaptiveDp(28f))
+                            )
                         }
                         Spacer(modifier = Modifier.width(adaptiveDp(12f)))
                         Column {
-                            val localizedTitle = getLocalizedTitle(item?.symbol ?: "USD", item?.title ?: "دلار آمریکا")
-                            Text(localizedTitle, fontSize = adaptiveSp(22f), fontWeight = FontWeight.ExtraBold, color = colors.contentColor, fontFamily = getFontFamilyForText(localizedTitle))
-                            Text(item?.symbol ?: "USD", fontSize = adaptiveSp(14f), fontWeight = FontWeight.Medium, color = colors.contentColor.copy(alpha = 0.7f), fontFamily = getFontFamilyForText(item?.symbol ?: "USD"))
+                            val localizedTitle = getLocalizedTitle(
+                                item?.symbol ?: "USD",
+                                item?.title ?: "دلار آمریکا"
+                            )
+                            Text(
+                                localizedTitle,
+                                fontSize = adaptiveSp(22f),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = colors.contentColor,
+                                fontFamily = getFontFamilyForText(localizedTitle)
+                            )
+                            Text(
+                                item?.symbol ?: "USD",
+                                fontSize = adaptiveSp(14f),
+                                fontWeight = FontWeight.Medium,
+                                color = colors.contentColor.copy(alpha = 0.7f),
+                                fontFamily = getFontFamilyForText(item?.symbol ?: "USD")
+                            )
                         }
                     }
                     Box(
@@ -240,15 +274,26 @@ fun RenderCard(
                             .background(colors.trendColor.copy(alpha = 0.18f))
                             .padding(horizontal = adaptiveDp(12f), vertical = adaptiveDp(6f))
                     ) {
-                        val percentStr = if (item != null) formatPercent(changeVal, digitType) else "------"
+                        val percentStr =
+                            if (item != null) formatPercent(changeVal, digitType) else "------"
                         AnimatedContent(
                             targetState = percentStr,
                             transitionSpec = {
-                                fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(fadeOut(motionScheme.defaultEffectsSpec()))
+                                fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                                    fadeOut(
+                                        motionScheme.defaultEffectsSpec()
+                                    )
+                                )
                             },
                             label = "PercentAnim"
                         ) { pStr ->
-                            AutoResizingText(pStr, fontSize = adaptiveSp(13f), fontWeight = FontWeight.Bold, color = colors.trendColor, fontFamily = getFontFamilyForText(pStr))
+                            AutoResizingText(
+                                pStr,
+                                fontSize = adaptiveSp(13f),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.trendColor,
+                                fontFamily = getFontFamilyForText(pStr)
+                            )
                         }
                     }
                 }
@@ -260,20 +305,43 @@ fun RenderCard(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    val formattedPrice = if (item != null) formatPrice(item.currentPrice, digitType, item.symbol) else "------"
+                    val formattedPrice = if (item != null) formatPrice(
+                        item.currentPrice,
+                        digitType,
+                        item.symbol
+                    ) else "------"
                     val unitStr = getAssetUnitLabel(context, item?.symbol)
                     AnimatedContent(
                         targetState = formattedPrice,
                         transitionSpec = {
-                            fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(fadeOut(motionScheme.defaultEffectsSpec()))
+                            fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                                fadeOut(
+                                    motionScheme.defaultEffectsSpec()
+                                )
+                            )
                         },
                         label = "PriceAnim",
-                        modifier = Modifier.alignByBaseline().weight(1f, fill = false)
+                        modifier = Modifier
+                            .alignByBaseline()
+                            .weight(1f, fill = false)
                     ) { price ->
-                        AutoResizingText(price, fontSize = adaptiveSp(46f), fontWeight = FontWeight.Bold, color = colors.contentColor, fontFamily = getFontFamilyForText(price))
+                        AutoResizingText(
+                            price,
+                            fontSize = adaptiveSp(46f),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.contentColor,
+                            fontFamily = getFontFamilyForText(price)
+                        )
                     }
                     Spacer(modifier = Modifier.width(adaptiveDp(6f)))
-                    Text(unitStr, fontSize = adaptiveSp(17f), fontWeight = FontWeight.Medium, color = colors.contentColor.copy(alpha = 0.7f), modifier = Modifier.alignByBaseline(), fontFamily = getFontFamilyForText(unitStr))
+                    Text(
+                        unitStr,
+                        fontSize = adaptiveSp(17f),
+                        fontWeight = FontWeight.Medium,
+                        color = colors.contentColor.copy(alpha = 0.7f),
+                        modifier = Modifier.alignByBaseline(),
+                        fontFamily = getFontFamilyForText(unitStr)
+                    )
                 }
 
                 if (isTv) Spacer(modifier = Modifier.height(adaptiveDp(8f)))
@@ -325,7 +393,11 @@ fun RenderCard(
                     }
                 },
             icon = iconStr,
-            value = if (item != null) formatPrice(item.currentPrice, digitType, item.symbol) else "------",
+            value = if (item != null) formatPrice(
+                item.currentPrice,
+                digitType,
+                item.symbol
+            ) else "------",
             trend = if (item != null) formatPercent(item.changePercentage, digitType) else "------",
             trendColor = when {
                 isZeroChange -> if (isDark) Color.LightGray else Color.Gray
@@ -382,7 +454,11 @@ fun RenderCard(
                 "XAU" -> if (isEngCard) "Gold Ounce / Global Price" else "انس طلا / قیمت جهانی"
                 else -> "${getLocalizedTitle(item?.symbol ?: "", item?.title ?: "")} / $unitLabel"
             },
-            value = if (item != null) formatPrice(item.currentPrice, digitType, item.symbol) else "------",
+            value = if (item != null) formatPrice(
+                item.currentPrice,
+                digitType,
+                item.symbol
+            ) else "------",
             trend = if (item != null) (if (isZeroChange) "—" else if (changeVal >= 0) "↑" else "↓") else "------",
             trendColor = colors.trendColor,
             backgroundColor = colors.bgColor,
@@ -424,8 +500,17 @@ fun SecondaryCard(
             modifier = if (isTv) Modifier.fillMaxHeight() else Modifier,
             verticalArrangement = if (isTv) Arrangement.SpaceBetween else Arrangement.Top
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(title, fontSize = adaptiveSp(14f), fontWeight = FontWeight.Bold, color = contentColor, fontFamily = getFontFamilyForText(title))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    title,
+                    fontSize = adaptiveSp(14f),
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor,
+                    fontFamily = getFontFamilyForText(title)
+                )
                 AnimatedContent(
                     targetState = trend,
                     transitionSpec = {
@@ -433,7 +518,14 @@ fun SecondaryCard(
                     },
                     label = "TrendAnim"
                 ) { trnd ->
-                    AutoResizingText(trnd, fontSize = adaptiveSp(14f), fontWeight = FontWeight.Black, color = trendColor, fontFamily = getFontFamilyForText(trnd), modifier = Modifier.weight(1f, fill = false))
+                    AutoResizingText(
+                        trnd,
+                        fontSize = adaptiveSp(14f),
+                        fontWeight = FontWeight.Black,
+                        color = trendColor,
+                        fontFamily = getFontFamilyForText(trnd),
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
                 }
             }
 
@@ -447,10 +539,22 @@ fun SecondaryCard(
                     },
                     label = "ValueAnim"
                 ) { valStr ->
-                    AutoResizingText(valStr, fontSize = adaptiveSp(18f), fontWeight = FontWeight.Bold, color = contentColor, fontFamily = getFontFamilyForText(valStr))
+                    AutoResizingText(
+                        valStr,
+                        fontSize = adaptiveSp(18f),
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
+                        fontFamily = getFontFamilyForText(valStr)
+                    )
                 }
                 Spacer(modifier = Modifier.height(adaptiveDp(2f)))
-                Text(subtitle, fontSize = adaptiveSp(11f), fontWeight = FontWeight.Medium, color = contentColor.copy(alpha = 0.7f), fontFamily = getFontFamilyForText(subtitle))
+                Text(
+                    subtitle,
+                    fontSize = adaptiveSp(11f),
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor.copy(alpha = 0.7f),
+                    fontFamily = getFontFamilyForText(subtitle)
+                )
             }
 
             if (isTv) Spacer(modifier = Modifier.height(adaptiveDp(6f)))
@@ -487,14 +591,43 @@ fun SmallCard(
             modifier = if (isTv) Modifier.fillMaxHeight() else Modifier,
             verticalArrangement = if (isTv) Arrangement.SpaceBetween else Arrangement.Top
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(adaptiveDp(28f)).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                    AutoResizingText(icon, fontSize = adaptiveSp(12f), fontWeight = FontWeight.Bold, color = contentColor, fontFamily = getFontFamilyForText(icon))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(adaptiveDp(28f))
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AutoResizingText(
+                        icon,
+                        fontSize = adaptiveSp(12f),
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
+                        fontFamily = getFontFamilyForText(icon)
+                    )
                 }
-                AutoResizingText(trend, fontSize = adaptiveSp(12f), fontWeight = FontWeight.Bold, color = trendColor, fontFamily = getFontFamilyForText(trend), modifier = Modifier.weight(1f, fill = false))
+                AutoResizingText(
+                    trend,
+                    fontSize = adaptiveSp(12f),
+                    fontWeight = FontWeight.Bold,
+                    color = trendColor,
+                    fontFamily = getFontFamilyForText(trend),
+                    modifier = Modifier.weight(1f, fill = false)
+                )
             }
             if (!isTv) Spacer(modifier = Modifier.height(adaptiveDp(10f)))
-            AutoResizingText(value, fontSize = adaptiveSp(15f), fontWeight = FontWeight.Bold, color = contentColor, fontFamily = getFontFamilyForText(value))
+            AutoResizingText(
+                value,
+                fontSize = adaptiveSp(15f),
+                fontWeight = FontWeight.Bold,
+                color = contentColor,
+                fontFamily = getFontFamilyForText(value)
+            )
 
             if (isTv) Spacer(modifier = Modifier.height(adaptiveDp(6f)))
         }

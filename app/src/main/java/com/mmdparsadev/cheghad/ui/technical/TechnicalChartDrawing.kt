@@ -83,7 +83,8 @@ fun screenToChartPoint(
     val price = minPrice + (ratio * priceRange)
 
     val candleWidth = chartWidth / visibleCandles.size
-    val idx = (screenX / candleWidth).toInt().coerceIn(0, (visibleCandles.size - 1).coerceAtLeast(0))
+    val idx =
+        (screenX / candleWidth).toInt().coerceIn(0, (visibleCandles.size - 1).coerceAtLeast(0))
     return ChartPoint(visibleCandles[idx].time, price)
 }
 
@@ -120,6 +121,7 @@ fun DrawScope.drawChartDrawings(
                     drawCircle(color = color, radius = 3.5.dp.toPx(), center = Offset(x2, y2))
                 }
             }
+
             is ChartDrawing.HorizontalLine -> {
                 val y = priceToY(drawing.price)
                 if (y in 0f..mainHeight) {
@@ -137,7 +139,8 @@ fun DrawScope.drawChartDrawings(
                         chartWidth + 3.dp.toPx(),
                         y + 4.dp.toPx(),
                         Paint().apply {
-                            this.color = (drawing.color.toInt() and 0x00FFFFFF) or (labelAlphaInt shl 24)
+                            this.color =
+                                (drawing.color.toInt() and 0x00FFFFFF) or (labelAlphaInt shl 24)
                             textSize = 8.5.sp.toPx()
                             isAntiAlias = true
                             typeface = Typeface.DEFAULT_BOLD
@@ -145,6 +148,7 @@ fun DrawScope.drawChartDrawings(
                     )
                 }
             }
+
             is ChartDrawing.Ray -> {
                 val x1 = timeToX(drawing.start.time)
                 val x2 = timeToX(drawing.end.time)
@@ -164,19 +168,26 @@ fun DrawScope.drawChartDrawings(
                     drawLine(
                         color = color,
                         start = Offset(x2, y2),
-                        end = Offset(x2 - arrowLen * kotlin.math.cos(angle - arrowAngle), y2 - arrowLen * kotlin.math.sin(angle - arrowAngle)),
+                        end = Offset(
+                            x2 - arrowLen * kotlin.math.cos(angle - arrowAngle),
+                            y2 - arrowLen * kotlin.math.sin(angle - arrowAngle)
+                        ),
                         strokeWidth = strokePx,
                         cap = StrokeCap.Round
                     )
                     drawLine(
                         color = color,
                         start = Offset(x2, y2),
-                        end = Offset(x2 - arrowLen * kotlin.math.cos(angle + arrowAngle), y2 - arrowLen * kotlin.math.sin(angle + arrowAngle)),
+                        end = Offset(
+                            x2 - arrowLen * kotlin.math.cos(angle + arrowAngle),
+                            y2 - arrowLen * kotlin.math.sin(angle + arrowAngle)
+                        ),
                         strokeWidth = strokePx,
                         cap = StrokeCap.Round
                     )
                 }
             }
+
             is ChartDrawing.Rectangle -> {
                 val x1 = timeToX(drawing.start.time)
                 val x2 = timeToX(drawing.end.time)
@@ -203,6 +214,7 @@ fun DrawScope.drawChartDrawings(
                     )
                 }
             }
+
             is ChartDrawing.Fibonacci -> {
                 val x1 = timeToX(drawing.start.time)
                 val x2 = timeToX(drawing.end.time)
@@ -236,7 +248,9 @@ fun DrawScope.drawChartDrawings(
                         val y = priceToY(levelPrice)
                         val isGolden = ratio == 0.618 || ratio == 0.500
                         drawLine(
-                            color = if (isGolden) Color(0xFFFFD54F).copy(alpha = drawingsAlpha) else color.copy(alpha = 0.75f * drawingsAlpha),
+                            color = if (isGolden) Color(0xFFFFD54F).copy(alpha = drawingsAlpha) else color.copy(
+                                alpha = 0.75f * drawingsAlpha
+                            ),
                             start = Offset(minX, y),
                             end = Offset(maxX, y),
                             strokeWidth = if (isGolden) 1.6.dp.toPx() else 1.dp.toPx(),
@@ -248,7 +262,11 @@ fun DrawScope.drawChartDrawings(
                             minX + 8.dp.toPx(),
                             y - 4.dp.toPx(),
                             Paint().apply {
-                                val rawColor = if (isGolden) android.graphics.Color.rgb(255, 213, 79) else drawing.color.toInt()
+                                val rawColor = if (isGolden) android.graphics.Color.rgb(
+                                    255,
+                                    213,
+                                    79
+                                ) else drawing.color.toInt()
                                 this.color = (rawColor and 0x00FFFFFF) or (fibAlphaInt shl 24)
                                 textSize = 8.5.sp.toPx()
                                 isAntiAlias = true
@@ -258,6 +276,7 @@ fun DrawScope.drawChartDrawings(
                     }
                 }
             }
+
             is ChartDrawing.Brush -> {
                 if (drawing.points.size >= 2) {
                     val brushPath = Path()
@@ -283,6 +302,7 @@ fun DrawScope.drawChartDrawings(
                     }
                 }
             }
+
             is ChartDrawing.Text -> {
                 val rawX = timeToX(drawing.position.time)
                 if (rawX != null) {
@@ -303,7 +323,8 @@ fun DrawScope.drawChartDrawings(
                     val boxW = textW + padH * 2f
                     val boxH = textH + padV * 2f
                     val boxLeft = rawX.coerceIn(0f, (chartWidth - boxW).coerceAtLeast(0f))
-                    val boxTop = (rawY - boxH + padV).coerceIn(0f, (mainHeight - boxH).coerceAtLeast(0f))
+                    val boxTop =
+                        (rawY - boxH + padV).coerceIn(0f, (mainHeight - boxH).coerceAtLeast(0f))
 
                     drawRoundRect(
                         color = Color(0xDD1E293B).copy(alpha = 0.86f * drawingsAlpha),
@@ -340,7 +361,8 @@ internal class EmaVisualStyle(
 )
 
 internal fun emaVisualStyle(period: EmaPeriod, isDark: Boolean): EmaVisualStyle {
-    val subtleCharcoal = if (isDark) Color.White.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.45f)
+    val subtleCharcoal =
+        if (isDark) Color.White.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.45f)
     return when (period) {
         EmaPeriod.EMA_25 -> EmaVisualStyle(Color(0xFFFF9800), 1.8f, null)
         EmaPeriod.EMA_50 -> EmaVisualStyle(subtleCharcoal, 1.3f, floatArrayOf(8f, 6f))
@@ -357,7 +379,8 @@ fun formatCandleDateTime(
     val formatted = if (calendarType == "jalali") {
         try {
             val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
-            val cal = android.icu.util.Calendar.getInstance(uLocale).apply { timeInMillis = timestamp }
+            val cal =
+                android.icu.util.Calendar.getInstance(uLocale).apply { timeInMillis = timestamp }
             String.format(
                 Locale.US,
                 "%04d/%02d/%02d %02d:%02d",
@@ -385,7 +408,8 @@ fun formatTimeAxisLabel(
     val formatted = if (calendarType == "jalali") {
         try {
             val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
-            val cal = android.icu.util.Calendar.getInstance(uLocale).apply { timeInMillis = timestamp }
+            val cal =
+                android.icu.util.Calendar.getInstance(uLocale).apply { timeInMillis = timestamp }
             val y = cal.get(android.icu.util.Calendar.YEAR)
             val m = cal.get(android.icu.util.Calendar.MONTH) + 1
             val d = cal.get(android.icu.util.Calendar.DAY_OF_MONTH)
@@ -393,8 +417,23 @@ fun formatTimeAxisLabel(
             val mm = cal.get(android.icu.util.Calendar.MINUTE)
             when {
                 timeSpanMs < 36 * 3600 * 1000L -> String.format(Locale.US, "%02d:%02d", hh, mm)
-                timeSpanMs < 14 * 86400 * 1000L -> String.format(Locale.US, "%02d/%02d %02d:%02d", m, d, hh, mm)
-                timeSpanMs < 120 * 86400 * 1000L -> String.format(Locale.US, "%04d/%02d/%02d", y, m, d)
+                timeSpanMs < 14 * 86400 * 1000L -> String.format(
+                    Locale.US,
+                    "%02d/%02d %02d:%02d",
+                    m,
+                    d,
+                    hh,
+                    mm
+                )
+
+                timeSpanMs < 120 * 86400 * 1000L -> String.format(
+                    Locale.US,
+                    "%04d/%02d/%02d",
+                    y,
+                    m,
+                    d
+                )
+
                 else -> String.format(Locale.US, "%04d/%02d", y, m)
             }
         } catch (_: Throwable) {
@@ -418,7 +457,9 @@ private fun formatGregorianAxisDate(timestamp: Long, timeSpanMs: Long): String {
 
 internal fun formatPriceShort(price: Double, digitType: String): String {
     val formatted = when {
-        abs(price) >= 1000.0 -> java.text.NumberFormat.getNumberInstance(Locale.US).format(price.roundToInt())
+        abs(price) >= 1000.0 -> java.text.NumberFormat.getNumberInstance(Locale.US)
+            .format(price.roundToInt())
+
         abs(price) >= 1.0 -> String.format(Locale.US, "%,.2f", price)
         else -> String.format(Locale.US, "%.4f", price)
     }

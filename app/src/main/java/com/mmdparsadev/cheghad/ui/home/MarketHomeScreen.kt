@@ -3,7 +3,6 @@ package com.mmdparsadev.cheghad.ui.home
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -115,6 +113,7 @@ fun MarketHomeScreen(
                 val orderMap = marketCustomOrder.withIndex().associate { it.value to it.index }
                 filteredItems.sortedBy { orderMap[it.id] ?: Int.MAX_VALUE }
             }
+
             else -> filteredItems
         }
     }
@@ -131,7 +130,8 @@ fun MarketHomeScreen(
                 if (pointerYInViewport < threshold && pointerYInViewport > 0) {
                     scrollAmount = -maxScrollSpeed * ((threshold - pointerYInViewport) / threshold)
                 } else if (pointerYInViewport > listViewportHeight - threshold) {
-                    scrollAmount = maxScrollSpeed * ((pointerYInViewport - (listViewportHeight - threshold)) / threshold)
+                    scrollAmount =
+                        maxScrollSpeed * ((pointerYInViewport - (listViewportHeight - threshold)) / threshold)
                 }
                 if (scrollAmount != 0f) {
                     homeScrollState.dispatchRawDelta(scrollAmount)
@@ -146,14 +146,18 @@ fun MarketHomeScreen(
     ExpressivePullToRefreshBox(
         isRefreshing = uiState.isLoading,
         onRefresh = onRefresh,
-        modifier = Modifier.fillMaxSize().padding(innerPadding)
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
     ) {
         LazyColumn(
             state = homeScrollState,
-            modifier = Modifier.fillMaxSize().onGloballyPositioned {
-                listViewportHeight = it.size.height.toFloat()
-                listTopOnScreen = it.localToWindow(Offset.Zero).y
-            }
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned {
+                    listViewportHeight = it.size.height.toFloat()
+                    listTopOnScreen = it.localToWindow(Offset.Zero).y
+                }
         ) {
             item { Spacer(modifier = Modifier.height(adaptiveDp(16f))) }
             item {
@@ -206,7 +210,9 @@ fun MarketHomeScreen(
 
             item(key = "cat_header_$selectedCat") {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPad),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = horizontalPad),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -247,7 +253,9 @@ fun MarketHomeScreen(
 
             if (isTv && !(isEditingCustomSort && bottomListSortOrder == "custom")) {
                 val tvRows = sortedItems.chunked(2)
-                itemsIndexed(tvRows, key = { _, row -> row.joinToString("_") { it.id } }) { rowIdx, pair ->
+                itemsIndexed(
+                    tvRows,
+                    key = { _, row -> row.joinToString("_") { it.id } }) { rowIdx, pair ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -308,15 +316,22 @@ fun MarketHomeScreen(
                             onMoveUp = { moveSortedItem(index, index - 1) },
                             onMoveDown = { moveSortedItem(index, index + 1) },
                             modifier = Modifier
-                                .pointerInput(item.id, isEditingCustomSort, bottomListSortOrder, isTv) {
+                                .pointerInput(
+                                    item.id,
+                                    isEditingCustomSort,
+                                    bottomListSortOrder,
+                                    isTv
+                                ) {
                                     if (!isTv && isEditingCustomSort && bottomListSortOrder == "custom") {
                                         detectDragGesturesAfterLongPress(
                                             onDragStart = { offset ->
                                                 HapticUtils.vibrate(context, HapticType.MEDIUM)
                                                 draggedItemId = item.id
-                                                initialIndex = currentSortedItemsState.value.indexOfFirst { it.id == item.id }
+                                                initialIndex =
+                                                    currentSortedItemsState.value.indexOfFirst { it.id == item.id }
                                                 totalDragY = 0f
-                                                pointerYInViewport = offset.y + (itemTopInWindow - listTopOnScreen)
+                                                pointerYInViewport =
+                                                    offset.y + (itemTopInWindow - listTopOnScreen)
                                             },
                                             onDrag = { change, dragAmount ->
                                                 change.consume()
@@ -325,17 +340,28 @@ fun MarketHomeScreen(
 
                                                 if (itemHeightPx > 0) {
                                                     val latestList = currentSortedItemsState.value
-                                                    val nowIdx = latestList.indexOfFirst { it.id == item.id }
+                                                    val nowIdx =
+                                                        latestList.indexOfFirst { it.id == item.id }
                                                     val startIdx = initialIndex ?: nowIdx
-                                                    val targetIdx = (startIdx + (totalDragY / itemHeightPx).roundToInt())
-                                                        .coerceIn(0, latestList.lastIndex)
+                                                    val targetIdx =
+                                                        (startIdx + (totalDragY / itemHeightPx).roundToInt())
+                                                            .coerceIn(0, latestList.lastIndex)
 
                                                     if (targetIdx != nowIdx) {
-                                                        HapticUtils.vibrate(context, HapticType.LIGHT)
-                                                        val newList = currentMarketOrderState.value.toMutableList()
-                                                        filteredItems.forEach { if (it.id !in newList) newList.add(it.id) }
+                                                        HapticUtils.vibrate(
+                                                            context,
+                                                            HapticType.LIGHT
+                                                        )
+                                                        val newList =
+                                                            currentMarketOrderState.value.toMutableList()
+                                                        filteredItems.forEach {
+                                                            if (it.id !in newList) newList.add(
+                                                                it.id
+                                                            )
+                                                        }
                                                         val idx1 = newList.indexOf(item.id)
-                                                        val idx2 = newList.indexOf(latestList[targetIdx].id)
+                                                        val idx2 =
+                                                            newList.indexOf(latestList[targetIdx].id)
                                                         if (idx1 != -1 && idx2 != -1) {
                                                             val tmp = newList[idx1]
                                                             newList[idx1] = newList[idx2]
@@ -365,7 +391,8 @@ fun MarketHomeScreen(
                                 .onGloballyPositioned { coords ->
                                     itemTopInWindow = coords.localToWindow(Offset.Zero).y
                                     if (itemHeightPx == 0f || !isDragging) {
-                                        itemHeightPx = coords.size.height.toFloat() + with(density) { 8.dp.toPx() }
+                                        itemHeightPx =
+                                            coords.size.height.toFloat() + with(density) { 8.dp.toPx() }
                                     }
                                 }
                         )

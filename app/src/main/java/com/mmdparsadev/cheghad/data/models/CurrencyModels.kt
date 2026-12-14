@@ -10,8 +10,10 @@ import kotlinx.serialization.Serializable
 enum class CurrencyType {
     @SerialName("currency")
     Currency,
+
     @SerialName("gold_and_coin")
     GoldAndCoin,
+
     @SerialName("crypto")
     Crypto
 }
@@ -20,8 +22,10 @@ enum class CurrencyType {
 enum class PriceDirection {
     @SerialName("up")
     Up,
+
     @SerialName("down")
     Down,
+
     @SerialName("unchanged")
     Unchanged
 }

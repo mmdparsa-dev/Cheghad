@@ -8,7 +8,6 @@ import com.mmdparsadev.cheghad.data.models.PriceDirection
 import com.mmdparsadev.cheghad.data.models.TgjuSymbolMapper
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -97,11 +96,30 @@ object ApiClient {
         AssetSpec("15", "RUB", "Russian Ruble", CurrencyType.Currency, UnitMode.IRR_TO_TOMAN),
         AssetSpec("16", "BTC", "Bitcoin", CurrencyType.Crypto, UnitMode.USD_TO_TOMAN),
         AssetSpec("17", "ETH", "Ethereum", CurrencyType.Crypto, UnitMode.USD_TO_TOMAN),
-        AssetSpec("24", USOON_SYMBOL, "Ondo US Oil", CurrencyType.Crypto, UnitMode.USD_TO_TOMAN, USOON_ICON_URL),
-        AssetSpec("18", "GOLD", "Gold Coin (Emami)", CurrencyType.GoldAndCoin, UnitMode.IRR_TO_TOMAN),
+        AssetSpec(
+            "24",
+            USOON_SYMBOL,
+            "Ondo US Oil",
+            CurrencyType.Crypto,
+            UnitMode.USD_TO_TOMAN,
+            USOON_ICON_URL
+        ),
+        AssetSpec(
+            "18",
+            "GOLD",
+            "Gold Coin (Emami)",
+            CurrencyType.GoldAndCoin,
+            UnitMode.IRR_TO_TOMAN
+        ),
         AssetSpec("19", "XAU", "Gold Ounce", CurrencyType.GoldAndCoin, UnitMode.NATIVE),
         AssetSpec("20", "MESGHAL", "Gold Mesghal", CurrencyType.GoldAndCoin, UnitMode.IRR_TO_TOMAN),
-        AssetSpec("21", "GOLD18K", "18k Gold (Gram)", CurrencyType.GoldAndCoin, UnitMode.IRR_TO_TOMAN),
+        AssetSpec(
+            "21",
+            "GOLD18K",
+            "18k Gold (Gram)",
+            CurrencyType.GoldAndCoin,
+            UnitMode.IRR_TO_TOMAN
+        ),
         AssetSpec("22", "BRENT", "Brent Oil", CurrencyType.GoldAndCoin, UnitMode.NATIVE),
         AssetSpec("23", "BOURSE", "Bourse Index", CurrencyType.Currency, UnitMode.NATIVE)
     )
@@ -124,8 +142,16 @@ object ApiClient {
 
         when {
             path.endsWith("/api/currencies") -> handleCurrenciesRequest(request)
-            path.endsWith("/api/currencies/history_series") -> handleHistoryRequest(request, includeTimestamps = true)
-            path.endsWith("/api/currencies/history") -> handleHistoryRequest(request, includeTimestamps = false)
+            path.endsWith("/api/currencies/history_series") -> handleHistoryRequest(
+                request,
+                includeTimestamps = true
+            )
+
+            path.endsWith("/api/currencies/history") -> handleHistoryRequest(
+                request,
+                includeTimestamps = false
+            )
+
             else -> chain.proceed(request)
         }
     }
@@ -148,7 +174,11 @@ object ApiClient {
 
         val liveUsdToman = ajaxResult?.prices?.get(USD_SLUG)?.div(10.0)
         if (ajaxResult == null || ajaxResult.prices.isEmpty() || liveUsdToman == null || liveUsdToman <= 0.0) {
-            return errorResponse(request, 503, "Service Unavailable - Live TGJU USD rate unreachable")
+            return errorResponse(
+                request,
+                503,
+                "Service Unavailable - Live TGJU USD rate unreachable"
+            )
         }
 
         val completedAtMs = System.currentTimeMillis()
@@ -208,7 +238,12 @@ object ApiClient {
                 else -> listOf("15", "5")
             }
             for (res in fallbackRes) {
-                val candidate = fetchTv2History(tgjuSlug, res, (toTs - maxOf(windowSeconds, 3L * 86400L)).coerceAtLeast(0L), toTs)
+                val candidate = fetchTv2History(
+                    tgjuSlug,
+                    res,
+                    (toTs - maxOf(windowSeconds, 3L * 86400L)).coerceAtLeast(0L),
+                    toTs
+                )
                     ?: continue
                 val candidateWindow = sliceHistoryPairs(
                     timestamps = candidate.timestamps,
@@ -232,13 +267,23 @@ object ApiClient {
             return errorResponse(request, 503, "Empty TGJU history window for $symbol ($range)")
         }
 
-        val converted = convertHistoryCloses(symbol, windowedPairs.map { it.second }) { getLiveUsdTomanRate() }
-            ?: return errorResponse(request, 503, "Live TGJU USD rate unavailable for $symbol conversion")
+        val converted =
+            convertHistoryCloses(symbol, windowedPairs.map { it.second }) { getLiveUsdTomanRate() }
+                ?: return errorResponse(
+                    request,
+                    503,
+                    "Live TGJU USD rate unavailable for $symbol conversion"
+                )
 
         val roundedPrices = converted.map { roundValue(it) }
         val jsonBody = if (includeTimestamps) {
             val timestampsMs = windowedPairs.map { it.first * 1000L }
-            JsonConfig.encodeToString(HistorySeriesResponse(prices = roundedPrices, timestamps = timestampsMs))
+            JsonConfig.encodeToString(
+                HistorySeriesResponse(
+                    prices = roundedPrices,
+                    timestamps = timestampsMs
+                )
+            )
         } else {
             JsonConfig.encodeToString(JsonArray(roundedPrices.map { JsonPrimitive(it) }))
         }
@@ -258,14 +303,18 @@ object ApiClient {
                 UnitMode.USD_TO_TOMAN -> if (rawPrice > 0.0 && liveUsdToman > 0.0) rawPrice * liveUsdToman else 0.0
                 UnitMode.NATIVE -> rawPrice
             }
-            val safeCurrent = if (current.isNaN() || current.isInfinite() || current <= 0.0) 0.0 else current
+            val safeCurrent =
+                if (current.isNaN() || current.isInfinite() || current <= 0.0) 0.0 else current
             val pct = percentages[spec.tgjuSlug] ?: 0.0
             val denom = 1.0 + (pct / 100.0)
-            val rawPrevious = if (safeCurrent > 0.0 && denom > 0.0) safeCurrent / denom else safeCurrent
-            val safePrevious = if (rawPrevious.isNaN() || rawPrevious.isInfinite()) safeCurrent else rawPrevious
+            val rawPrevious =
+                if (safeCurrent > 0.0 && denom > 0.0) safeCurrent / denom else safeCurrent
+            val safePrevious =
+                if (rawPrevious.isNaN() || rawPrevious.isInfinite()) safeCurrent else rawPrevious
 
             val changeAmount = safeCurrent - safePrevious
-            val changePercentage = if (safePrevious != 0.0) (changeAmount / safePrevious) * 100.0 else 0.0
+            val changePercentage =
+                if (safePrevious != 0.0) (changeAmount / safePrevious) * 100.0 else 0.0
             val direction = when {
                 changePercentage > 0.05 -> PriceDirection.Up
                 changePercentage < -0.05 -> PriceDirection.Down
@@ -341,7 +390,8 @@ object ApiClient {
         fromTs: Long,
         toTs: Long,
         windowSeconds: Long
-    ): List<Double> = sliceHistoryPairs(timestamps, closes, fromTs, toTs, windowSeconds).map { it.second }
+    ): List<Double> =
+        sliceHistoryPairs(timestamps, closes, fromTs, toTs, windowSeconds).map { it.second }
 
     internal fun convertHistoryCloses(
         symbol: String,
@@ -355,6 +405,7 @@ object ApiClient {
                 if (usdRate <= 0.0) return null
                 closes.map { it * usdRate }
             }
+
             else -> closes
         }
     }
@@ -433,7 +484,8 @@ object ApiClient {
         toTs: Long
     ): TgjuTv2CloseResponse? {
         return try {
-            val url = "$TGJU_TV2_HISTORY_URL?symbol=$slug&resolution=$resolution&from=$fromTs&to=$toTs"
+            val url =
+                "$TGJU_TV2_HISTORY_URL?symbol=$slug&resolution=$resolution&from=$fromTs&to=$toTs"
             val request = Request.Builder()
                 .url(url)
                 .header("Referer", "https://www.tgju.org/")

@@ -139,11 +139,33 @@ internal fun TechnicalExportModalSheet(
                     .then(if (isTv) Modifier.widthIn(max = 600.dp) else Modifier),
                 transitionSpec = {
                     if (targetState != null) {
-                        (slideInHorizontally(animationSpec = tween(300, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(300)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(250, easing = FastOutSlowInEasing)) { -it / 2 } + fadeOut(tween(200)))
+                        (slideInHorizontally(
+                            animationSpec = tween(
+                                300,
+                                easing = FastOutSlowInEasing
+                            )
+                        ) { it / 2 } + fadeIn(tween(300)))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    animationSpec = tween(
+                                        250,
+                                        easing = FastOutSlowInEasing
+                                    )
+                                ) { -it / 2 } + fadeOut(tween(200)))
                     } else {
-                        (slideInHorizontally(animationSpec = tween(300, easing = FastOutSlowInEasing)) { -it / 2 } + fadeIn(tween(300)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(250, easing = FastOutSlowInEasing)) { it / 2 } + fadeOut(tween(200)))
+                        (slideInHorizontally(
+                            animationSpec = tween(
+                                300,
+                                easing = FastOutSlowInEasing
+                            )
+                        ) { -it / 2 } + fadeIn(tween(300)))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    animationSpec = tween(
+                                        250,
+                                        easing = FastOutSlowInEasing
+                                    )
+                                ) { it / 2 } + fadeOut(tween(200)))
                     }
                 },
                 label = "exportAnim"
@@ -163,11 +185,17 @@ internal fun TechnicalExportModalSheet(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontFamily = getFontFamilyForText(exportTitle)
                             )
-                            val exportTf = (selectedTimeframe ?: activeExportTimeframe).localizedTitle(isEnglish)
+                            val exportTf =
+                                (selectedTimeframe ?: activeExportTimeframe).localizedTitle(
+                                    isEnglish
+                                )
                             Text(
                                 text = stringResource(
                                     R.string.tech_export_sheet_subtitle,
-                                    getLocalizedTitle(currentCurrency.symbol, currentCurrency.title),
+                                    getLocalizedTitle(
+                                        currentCurrency.symbol,
+                                        currentCurrency.title
+                                    ),
                                     currentCurrency.symbol,
                                     exportTf
                                 ),
@@ -203,13 +231,16 @@ internal fun TechnicalExportModalSheet(
                             Spacer(modifier = Modifier.height(20.dp))
                         }
                     }
+
                     ExportFormat.PNG -> {
                         ExportFormatActionsColumn(
                             title = stringResource(R.string.tech_export_png_sheet_title),
                             subtitle = stringResource(R.string.tech_export_choose_how),
                             shareSubtitle = stringResource(R.string.tech_export_share_png_desc),
                             saveSubtitle = stringResource(R.string.tech_export_save_png_desc),
-                            shareContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                            shareContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                                alpha = 0.4f
+                            ),
                             shareBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
                             shareIconBgColor = MaterialTheme.colorScheme.primary,
                             shareIconTint = MaterialTheme.colorScheme.onPrimary,
@@ -219,25 +250,38 @@ internal fun TechnicalExportModalSheet(
                                 val currencySnap = currentCurrency
                                 val tfSnap = activeExportTimeframe
                                 runExportAction { bmp ->
-                                    TechnicalExportHelper.sharePng(context, bmp, currencySnap, tfSnap)
+                                    TechnicalExportHelper.sharePng(
+                                        context,
+                                        bmp,
+                                        currencySnap,
+                                        tfSnap
+                                    )
                                 }
                             },
                             onSave = {
                                 val currencySnap = currentCurrency
                                 val tfSnap = activeExportTimeframe
                                 runExportAction { bmp ->
-                                    TechnicalExportHelper.savePngToDevice(context, bmp, currencySnap, tfSnap)
+                                    TechnicalExportHelper.savePngToDevice(
+                                        context,
+                                        bmp,
+                                        currencySnap,
+                                        tfSnap
+                                    )
                                 }
                             }
                         )
                     }
+
                     ExportFormat.PDF -> {
                         ExportFormatActionsColumn(
                             title = stringResource(R.string.tech_export_pdf_title),
                             subtitle = stringResource(R.string.tech_export_choose_how_pdf),
                             shareSubtitle = stringResource(R.string.tech_export_share_pdf_desc),
                             saveSubtitle = stringResource(R.string.tech_export_save_pdf_desc),
-                            shareContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
+                            shareContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(
+                                alpha = 0.4f
+                            ),
                             shareBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
                             shareIconBgColor = MaterialTheme.colorScheme.secondary,
                             shareIconTint = MaterialTheme.colorScheme.onSecondary,
@@ -251,7 +295,13 @@ internal fun TechnicalExportModalSheet(
                                 val digitSnap = digitType
                                 runExportAction { bmp ->
                                     TechnicalExportHelper.sharePdf(
-                                        context, bmp, currencySnap, tfSnap, candlesSnap, emasSnap, digitSnap
+                                        context,
+                                        bmp,
+                                        currencySnap,
+                                        tfSnap,
+                                        candlesSnap,
+                                        emasSnap,
+                                        digitSnap
                                     )
                                 }
                             },
@@ -263,7 +313,13 @@ internal fun TechnicalExportModalSheet(
                                 val digitSnap = digitType
                                 runExportAction { bmp ->
                                     TechnicalExportHelper.savePdfToDevice(
-                                        context, bmp, currencySnap, tfSnap, candlesSnap, emasSnap, digitSnap
+                                        context,
+                                        bmp,
+                                        currencySnap,
+                                        tfSnap,
+                                        candlesSnap,
+                                        emasSnap,
+                                        digitSnap
                                     )
                                 }
                             }
@@ -389,7 +445,11 @@ private fun ExportOptionCard(
                     .background(iconBgColor),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = if (showTrailingChevron) null else title, tint = iconTint)
+                Icon(
+                    icon,
+                    contentDescription = if (showTrailingChevron) null else title,
+                    tint = iconTint
+                )
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {

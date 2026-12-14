@@ -13,7 +13,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,7 +92,9 @@ internal fun TechnicalTopHeaderSection(
     val hasAnyEma = enabledEmas.isNotEmpty()
 
     val animatedEmaBg by animateColorAsState(
-        targetValue = if (hasAnyEma) emaHeaderColor.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        targetValue = if (hasAnyEma) emaHeaderColor.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant.copy(
+            alpha = 0.5f
+        ),
         animationSpec = tween(300, easing = FastOutSlowInEasing),
         label = "emaBg"
     )
@@ -103,7 +104,9 @@ internal fun TechnicalTopHeaderSection(
         label = "emaBorder"
     )
     val animatedRsiBg by animateColorAsState(
-        targetValue = if (showRsi) rsiColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        targetValue = if (showRsi) rsiColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(
+            alpha = 0.5f
+        ),
         animationSpec = tween(300, easing = FastOutSlowInEasing),
         label = "rsiBg"
     )
@@ -251,7 +254,10 @@ internal fun TechnicalTopHeaderSection(
             targetState = isFullScreen,
             transitionSpec = {
                 (fadeIn(animationSpec = tween(300)) + slideInVertically(animationSpec = tween(300)) { -it / 2 })
-                    .togetherWith(fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200)) { -it / 2 })
+                    .togetherWith(
+                        fadeOut(animationSpec = tween(200)) + slideOutVertically(
+                            animationSpec = tween(200)
+                        ) { -it / 2 })
             },
             label = "headerAnim"
         ) { full ->
@@ -264,7 +270,10 @@ internal fun TechnicalTopHeaderSection(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = if (isTv) 12.dp else 8.dp, vertical = if (isTv) 6.dp else 4.dp),
+                            .padding(
+                                horizontal = if (isTv) 12.dp else 8.dp,
+                                vertical = if (isTv) 6.dp else 4.dp
+                            ),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -283,7 +292,8 @@ internal fun TechnicalTopHeaderSection(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            val localizedTitle = getLocalizedTitle(currentCurrency.symbol, currentCurrency.title)
+                            val localizedTitle =
+                                getLocalizedTitle(currentCurrency.symbol, currentCurrency.title)
                             Text(
                                 text = localizedTitle,
                                 fontWeight = FontWeight.Bold,
@@ -343,7 +353,9 @@ internal fun TechnicalTopHeaderSection(
                                 ) {
                                     Icon(
                                         imageVector = if (isLandscape) Icons.Default.StayCurrentPortrait else Icons.Default.StayCurrentLandscape,
-                                        contentDescription = if (isLandscape) stringResource(R.string.tech_portrait_mode) else stringResource(R.string.tech_landscape_view),
+                                        contentDescription = if (isLandscape) stringResource(R.string.tech_portrait_mode) else stringResource(
+                                            R.string.tech_landscape_view
+                                        ),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -374,7 +386,10 @@ internal fun TechnicalTopHeaderSection(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = if (isTv) 12.dp else 8.dp, vertical = if (isTv) 8.dp else 6.dp),
+                            .padding(
+                                horizontal = if (isTv) 12.dp else 8.dp,
+                                vertical = if (isTv) 8.dp else 6.dp
+                            ),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -397,7 +412,8 @@ internal fun TechnicalTopHeaderSection(
                             }
                             Spacer(modifier = Modifier.width(if (isTv) 6.dp else 0.dp))
                             Column {
-                                val localizedTitle = getLocalizedTitle(currentCurrency.symbol, currentCurrency.title)
+                                val localizedTitle =
+                                    getLocalizedTitle(currentCurrency.symbol, currentCurrency.title)
                                 Text(
                                     text = localizedTitle,
                                     fontSize = if (isTv) 17.sp else 15.sp,
@@ -420,7 +436,8 @@ internal fun TechnicalTopHeaderSection(
                                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    val tfLabel = selectedTimeframe?.localizedTitle(isEnglish) ?: stringResource(R.string.tech_custom_zoom)
+                                    val tfLabel = selectedTimeframe?.localizedTitle(isEnglish)
+                                        ?: stringResource(R.string.tech_custom_zoom)
                                     Text(
                                         text = tfLabel,
                                         fontSize = if (isTv) 12.sp else 11.sp,
@@ -517,8 +534,18 @@ internal fun TechnicalTopHeaderSection(
     if (!isEffectiveLandscape) {
         AnimatedVisibility(
             visible = !hideSecondaryPanels,
-            enter = expandVertically(animationSpec = tween(260, easing = FastOutSlowInEasing)) + fadeIn(tween(220)),
-            exit = shrinkVertically(animationSpec = tween(220, easing = FastOutSlowInEasing)) + fadeOut(tween(160))
+            enter = expandVertically(
+                animationSpec = tween(
+                    260,
+                    easing = FastOutSlowInEasing
+                )
+            ) + fadeIn(tween(220)),
+            exit = shrinkVertically(
+                animationSpec = tween(
+                    220,
+                    easing = FastOutSlowInEasing
+                )
+            ) + fadeOut(tween(160))
         ) {
             MultiEmaTogglesBar(
                 enabledEmas = enabledEmas,

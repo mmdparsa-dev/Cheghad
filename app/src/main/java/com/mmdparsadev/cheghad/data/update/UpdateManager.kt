@@ -65,7 +65,8 @@ object UpdateManager {
         isLenient = true
     }
 
-    fun encodeRelease(release: GitHubRelease): String = json.encodeToString(GitHubRelease.serializer(), release)
+    fun encodeRelease(release: GitHubRelease): String =
+        json.encodeToString(GitHubRelease.serializer(), release)
 
     fun decodeRelease(jsonString: String): GitHubRelease? =
         runCatching { json.decodeFromString<GitHubRelease>(jsonString) }.getOrNull()
@@ -75,7 +76,10 @@ object UpdateManager {
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
-    suspend fun checkForUpdate(currentVersionName: String, downloadBeta: Boolean = false): Result<GitHubRelease?> = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(
+        currentVersionName: String,
+        downloadBeta: Boolean = false
+    ): Result<GitHubRelease?> = withContext(Dispatchers.IO) {
         if (!BuildConfig.ENABLE_SELF_UPDATE) {
             return@withContext Result.success(null)
         }
@@ -99,15 +103,20 @@ object UpdateManager {
             } else {
                 releases.filter { release ->
                     !release.prerelease &&
-                        !(release.name?.contains("beta", ignoreCase = true) ?: false) &&
-                        !(release.name?.contains("alpha", ignoreCase = true) ?: false) &&
-                        !release.tagName.contains("beta", ignoreCase = true) &&
-                        !release.tagName.contains("alpha", ignoreCase = true)
+                            !(release.name?.contains("beta", ignoreCase = true) ?: false) &&
+                            !(release.name?.contains("alpha", ignoreCase = true) ?: false) &&
+                            !release.tagName.contains("beta", ignoreCase = true) &&
+                            !release.tagName.contains("alpha", ignoreCase = true)
                 }
             }
 
-            val latestRelease = candidates.maxWithOrNull { a, b -> compareVersions(a.tagName, b.tagName) }
-            if (latestRelease != null && isVersionNewer(currentVersionName, latestRelease.tagName)) {
+            val latestRelease =
+                candidates.maxWithOrNull { a, b -> compareVersions(a.tagName, b.tagName) }
+            if (latestRelease != null && isVersionNewer(
+                    currentVersionName,
+                    latestRelease.tagName
+                )
+            ) {
                 latestRelease
             } else {
                 null
@@ -173,7 +182,8 @@ object UpdateManager {
                 val body = response.body
                 val contentLength = body.contentLength()
 
-                val downloadDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.cacheDir
+                val downloadDir =
+                    context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.cacheDir
                 if (!downloadDir.exists()) downloadDir.mkdirs()
 
                 val apkFile = File(downloadDir, "cheghad_update.apk")
@@ -188,7 +198,10 @@ object UpdateManager {
                             outputStream.write(buffer, 0, bytesRead)
                             totalBytesRead += bytesRead
                             if (contentLength > 0) {
-                                onProgress(((totalBytesRead * 100) / contentLength).toInt().coerceIn(0, 100))
+                                onProgress(
+                                    ((totalBytesRead * 100) / contentLength).toInt()
+                                        .coerceIn(0, 100)
+                                )
                             }
                         }
                         outputStream.flush()

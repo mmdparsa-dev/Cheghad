@@ -105,7 +105,11 @@ class CurrencyRepository(
                     return@withContext cleanSeries
                 }
             } catch (e: Exception) {
-                android.util.Log.e("CurrencyRepository", "fetchHistorySeries failed for $symbol $range", e)
+                android.util.Log.e(
+                    "CurrencyRepository",
+                    "fetchHistorySeries failed for $symbol $range",
+                    e
+                )
             }
 
             if (currentPrice != null && currentPrice > 0.0) {

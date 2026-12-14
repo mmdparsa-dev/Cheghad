@@ -45,7 +45,8 @@ class UpdateWorker(
             if (release != null) {
                 UpdateManager.setPendingUpdate(release)
 
-                val prefs = appContext.getSharedPreferences("cheghad_update_prefs", Context.MODE_PRIVATE)
+                val prefs =
+                    appContext.getSharedPreferences("cheghad_update_prefs", Context.MODE_PRIVATE)
                 val lastNotifiedTag = prefs.getString("last_notified_tag", "")
 
                 if (!MainActivity.isAppInForeground && lastNotifiedTag != release.tagName) {
@@ -86,13 +87,17 @@ class UpdateWorker(
         fun sendUpdateNotification(context: Context, release: GitHubRelease) {
             if (!BuildConfig.ENABLE_SELF_UPDATE) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
             ) {
                 return
             }
 
             try {
-                val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val notificationManager =
+                    context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     val channel = NotificationChannel(
@@ -119,11 +124,17 @@ class UpdateWorker(
                 )
 
                 val body = release.body ?: context.getString(R.string.update_no_changelog)
-                val fullText = context.getString(R.string.update_ready_to_install, release.tagName, body)
+                val fullText =
+                    context.getString(R.string.update_ready_to_install, release.tagName, body)
 
                 val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                    .setContentTitle(context.getString(R.string.update_new_version_available, release.tagName))
+                    .setContentTitle(
+                        context.getString(
+                            R.string.update_new_version_available,
+                            release.tagName
+                        )
+                    )
                     .setContentText(fullText)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(fullText))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)

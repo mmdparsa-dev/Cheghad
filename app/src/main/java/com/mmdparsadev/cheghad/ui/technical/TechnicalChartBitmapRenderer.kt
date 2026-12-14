@@ -27,7 +27,12 @@ fun renderChartToBitmap(
     val bitmap = createBitmap(width, height)
     val canvas = android.graphics.Canvas(bitmap)
 
-    val bgColor = if (isDark) android.graphics.Color.rgb(18, 24, 38) else android.graphics.Color.rgb(248, 250, 252)
+    val bgColor =
+        if (isDark) android.graphics.Color.rgb(18, 24, 38) else android.graphics.Color.rgb(
+            248,
+            250,
+            252
+        )
     canvas.drawColor(bgColor)
 
     if (candles.isEmpty()) return bitmap
@@ -60,7 +65,9 @@ fun renderChartToBitmap(
             }
         }
     }
-    if (maxPrice == minPrice) { maxPrice += 1.0; minPrice -= 1.0 }
+    if (maxPrice == minPrice) {
+        maxPrice += 1.0; minPrice -= 1.0
+    }
     val pPad = (maxPrice - minPrice) * 0.05
     minPrice -= pPad
     maxPrice += pPad
@@ -72,12 +79,21 @@ fun renderChartToBitmap(
     }
 
     val gridPaint = Paint().apply {
-        color = if (isDark) android.graphics.Color.rgb(40, 50, 70) else android.graphics.Color.rgb(226, 232, 240)
+        color = if (isDark) android.graphics.Color.rgb(40, 50, 70) else android.graphics.Color.rgb(
+            226,
+            232,
+            240
+        )
         strokeWidth = 1.5f
     }
 
     val textPaint = Paint().apply {
-        color = if (isDark) android.graphics.Color.rgb(160, 174, 192) else android.graphics.Color.rgb(100, 116, 139)
+        color =
+            if (isDark) android.graphics.Color.rgb(160, 174, 192) else android.graphics.Color.rgb(
+                100,
+                116,
+                139
+            )
         textSize = 18f
         isAntiAlias = true
     }
@@ -86,7 +102,12 @@ fun renderChartToBitmap(
         val y = paddingTop + (mainHeight / 4) * i
         canvas.drawLine(paddingLeft, y, paddingLeft + chartWidth, y, gridPaint)
         val pAtY = maxPrice - ((priceRange / 4) * i)
-        canvas.drawText(formatPriceShort(pAtY, digitType), paddingLeft + chartWidth + 10f, y + 6f, textPaint)
+        canvas.drawText(
+            formatPriceShort(pAtY, digitType),
+            paddingLeft + chartWidth + 10f,
+            y + 6f,
+            textPaint
+        )
     }
 
     val candleW = chartWidth / visibleCandles.size
@@ -131,7 +152,11 @@ fun renderChartToBitmap(
             if (ema != null && ema > 0.0) {
                 val x = paddingLeft + (i * candleW) + (candleW / 2f)
                 val y = toY(ema)
-                if (!started) { emaPath.moveTo(x, y); started = true } else { emaPath.lineTo(x, y) }
+                if (!started) {
+                    emaPath.moveTo(x, y); started = true
+                } else {
+                    emaPath.lineTo(x, y)
+                }
             }
         }
         if (started) canvas.drawPath(emaPath, emaPaint)
@@ -169,7 +194,11 @@ fun renderChartToBitmap(
             if (r != null) {
                 val x = paddingLeft + (i * candleW) + (candleW / 2f)
                 val y = rToY(r)
-                if (!rStarted) { rsiPath.moveTo(x, y); rStarted = true } else { rsiPath.lineTo(x, y) }
+                if (!rStarted) {
+                    rsiPath.moveTo(x, y); rStarted = true
+                } else {
+                    rsiPath.lineTo(x, y)
+                }
             }
         }
         if (rStarted) canvas.drawPath(rsiPath, rsiPaint)
@@ -197,6 +226,7 @@ fun renderChartToBitmap(
                     canvas.drawCircle(x1, y1, 5f, dPaint)
                     canvas.drawCircle(x2, y2, 5f, dPaint)
                 }
+
                 is ChartDrawing.HorizontalLine -> {
                     val y = toY(d.price)
                     dPaint.style = Paint.Style.STROKE
@@ -205,8 +235,14 @@ fun renderChartToBitmap(
                     dPaint.pathEffect = null
                     dPaint.style = Paint.Style.FILL
                     dPaint.textSize = 16f
-                    canvas.drawText(formatPriceShort(d.price, digitType), paddingLeft + chartWidth + 10f, y + 5f, dPaint)
+                    canvas.drawText(
+                        formatPriceShort(d.price, digitType),
+                        paddingLeft + chartWidth + 10f,
+                        y + 5f,
+                        dPaint
+                    )
                 }
+
                 is ChartDrawing.Ray -> {
                     val x1 = bmpTimeToX(d.start.time)
                     val x2 = bmpTimeToX(d.end.time)
@@ -218,9 +254,22 @@ fun renderChartToBitmap(
                     val angle = kotlin.math.atan2(y2 - y1, x2 - x1)
                     val arrowLen = 20f
                     val arrowAngle = 0.45f
-                    canvas.drawLine(x2, y2, x2 - arrowLen * kotlin.math.cos(angle - arrowAngle), y2 - arrowLen * kotlin.math.sin(angle - arrowAngle), dPaint)
-                    canvas.drawLine(x2, y2, x2 - arrowLen * kotlin.math.cos(angle + arrowAngle), y2 - arrowLen * kotlin.math.sin(angle + arrowAngle), dPaint)
+                    canvas.drawLine(
+                        x2,
+                        y2,
+                        x2 - arrowLen * kotlin.math.cos(angle - arrowAngle),
+                        y2 - arrowLen * kotlin.math.sin(angle - arrowAngle),
+                        dPaint
+                    )
+                    canvas.drawLine(
+                        x2,
+                        y2,
+                        x2 - arrowLen * kotlin.math.cos(angle + arrowAngle),
+                        y2 - arrowLen * kotlin.math.sin(angle + arrowAngle),
+                        dPaint
+                    )
                 }
+
                 is ChartDrawing.Rectangle -> {
                     val x1 = bmpTimeToX(d.start.time)
                     val x2 = bmpTimeToX(d.end.time)
@@ -241,6 +290,7 @@ fun renderChartToBitmap(
                     dPaint.style = Paint.Style.STROKE
                     canvas.drawRect(left, top, right, bottom, dPaint)
                 }
+
                 is ChartDrawing.Fibonacci -> {
                     val x1 = bmpTimeToX(d.start.time)
                     val x2 = bmpTimeToX(d.end.time)
@@ -271,12 +321,19 @@ fun renderChartToBitmap(
                     for ((ratio, label) in fibLevels) {
                         val lPrice = p0 + diff * ratio
                         val y = toY(lPrice)
-                        dPaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(8f, 6f), 0f)
+                        dPaint.pathEffect =
+                            android.graphics.DashPathEffect(floatArrayOf(8f, 6f), 0f)
                         canvas.drawLine(minX, y, maxX, y, dPaint)
                         dPaint.pathEffect = null
-                        canvas.drawText("$label (${formatPriceShort(lPrice, digitType)})", minX + 10f, y - 6f, dPaint)
+                        canvas.drawText(
+                            "$label (${formatPriceShort(lPrice, digitType)})",
+                            minX + 10f,
+                            y - 6f,
+                            dPaint
+                        )
                     }
                 }
+
                 is ChartDrawing.Brush -> {
                     if (d.points.size >= 2) {
                         val path = android.graphics.Path()
@@ -284,13 +341,18 @@ fun renderChartToBitmap(
                         for (pt in d.points) {
                             val x = bmpTimeToX(pt.time)
                             val y = toY(pt.price)
-                            if (!started) { path.moveTo(x, y); started = true } else { path.lineTo(x, y) }
+                            if (!started) {
+                                path.moveTo(x, y); started = true
+                            } else {
+                                path.lineTo(x, y)
+                            }
                         }
                         dPaint.style = Paint.Style.STROKE
                         dPaint.strokeCap = Paint.Cap.ROUND
                         canvas.drawPath(path, dPaint)
                     }
                 }
+
                 is ChartDrawing.Text -> {
                     val rawX = bmpTimeToX(d.position.time)
                     val rawY = toY(d.position.price)
@@ -306,8 +368,14 @@ fun renderChartToBitmap(
                     val padV = 8f
                     val boxW = textW + padH * 2f
                     val boxH = textH + padV * 2f
-                    val boxLeft = rawX.coerceIn(paddingLeft, (paddingLeft + chartWidth - boxW).coerceAtLeast(paddingLeft))
-                    val boxTop = (rawY - boxH + padV).coerceIn(paddingTop, (paddingTop + mainHeight - boxH).coerceAtLeast(paddingTop))
+                    val boxLeft = rawX.coerceIn(
+                        paddingLeft,
+                        (paddingLeft + chartWidth - boxW).coerceAtLeast(paddingLeft)
+                    )
+                    val boxTop = (rawY - boxH + padV).coerceIn(
+                        paddingTop,
+                        (paddingTop + mainHeight - boxH).coerceAtLeast(paddingTop)
+                    )
 
                     val bgPaint = Paint().apply {
                         color = android.graphics.Color.argb(220, 30, 41, 59)
@@ -316,7 +384,12 @@ fun renderChartToBitmap(
                     canvas.drawRect(boxLeft, boxTop, boxLeft + boxW, boxTop + boxH, bgPaint)
                     val fm = dPaint.fontMetrics
                     lines.forEachIndexed { lineIdx, lineText ->
-                        canvas.drawText(lineText, boxLeft + padH, boxTop + padV - fm.ascent + (lineIdx * lineHeight), dPaint)
+                        canvas.drawText(
+                            lineText,
+                            boxLeft + padH,
+                            boxTop + padV - fm.ascent + (lineIdx * lineHeight),
+                            dPaint
+                        )
                     }
                 }
             }

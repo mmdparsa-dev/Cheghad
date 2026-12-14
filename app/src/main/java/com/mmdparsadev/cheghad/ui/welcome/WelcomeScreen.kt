@@ -85,7 +85,9 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
             Card(
                 modifier = Modifier
                     .then(
-                        if (isTv) Modifier.widthIn(max = 580.dp).fillMaxWidth(0.75f)
+                        if (isTv) Modifier
+                            .widthIn(max = 580.dp)
+                            .fillMaxWidth(0.75f)
                         else Modifier.fillMaxWidth(0.92f)
                     )
                     .heightIn(max = cardMaxHeight)
@@ -223,12 +225,18 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(adaptiveDp(12f)))
 
-                    val themeOptions = listOf("system" to "سیستم", "light" to "روشن", "dark" to "تاریک")
-                    val themeIcons = listOf(Icons.Default.SettingsSuggest, Icons.Default.LightMode, Icons.Default.DarkMode)
+                    val themeOptions =
+                        listOf("system" to "سیستم", "light" to "روشن", "dark" to "تاریک")
+                    val themeIcons = listOf(
+                        Icons.Default.SettingsSuggest,
+                        Icons.Default.LightMode,
+                        Icons.Default.DarkMode
+                    )
 
                     ExpressiveConnectedButtonGroup(
                         itemsCount = themeOptions.size,
-                        selectedIndex = themeOptions.indexOfFirst { it.first == selectedTheme }.coerceAtLeast(0),
+                        selectedIndex = themeOptions.indexOfFirst { it.first == selectedTheme }
+                            .coerceAtLeast(0),
                         onSelect = { selectedTheme = themeOptions[it].first }
                     ) { index, isSelected ->
                         Row(
@@ -267,7 +275,10 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                             onComplete(selectedLang, selectedTheme)
                         },
                         interactionSource = continueFocus.interactionSource,
-                        border = if (continueFocus.isFocused) BorderStroke(continueFocus.borderWidth, continueFocus.borderColor) else null,
+                        border = if (continueFocus.isFocused) BorderStroke(
+                            continueFocus.borderWidth,
+                            continueFocus.borderColor
+                        ) else null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(adaptiveDp(52f))
@@ -318,7 +329,9 @@ private fun LanguageOptionCard(
         focusedScale = 1.03f,
         focusedBorderWidth = 2.5.dp,
         unfocusedBorderWidth = if (selected) adaptiveDp(2f) else adaptiveDp(1f),
-        unfocusedBorderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        unfocusedBorderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = 0.5f
+        )
     )
     Card(
         onClick = onSelect,

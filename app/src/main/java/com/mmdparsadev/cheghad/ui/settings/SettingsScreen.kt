@@ -36,10 +36,8 @@ import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,12 +50,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
@@ -120,7 +116,9 @@ fun SettingsScreen(
             isTargetBullish = isTargetBullish,
             initialHex = customHexInput,
             onConfirm = { finalHex ->
-                if (isTargetBullish) onCandleBullishColorSelected(finalHex) else onCandleBearishColorSelected(finalHex)
+                if (isTargetBullish) onCandleBullishColorSelected(finalHex) else onCandleBearishColorSelected(
+                    finalHex
+                )
                 showCustomColorDialog = false
             },
             onDismiss = { showCustomColorDialog = false }
@@ -147,7 +145,9 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (isTv) Modifier.widthIn(max = 880.dp).padding(horizontal = 32.dp)
+                    if (isTv) Modifier
+                        .widthIn(max = 880.dp)
+                        .padding(horizontal = 32.dp)
                     else Modifier.padding(horizontal = adaptiveDp(16f))
                 )
         ) {
@@ -210,7 +210,11 @@ fun SettingsScreen(
             SegmentedSettingsCard(
                 title = stringResource(R.string.digits_system_title),
                 icon = Icons.Default.FormatListNumbered,
-                options = listOf("fa" to R.string.digits_fa, "en" to R.string.digits_en, "ar" to R.string.digits_ar),
+                options = listOf(
+                    "fa" to R.string.digits_fa,
+                    "en" to R.string.digits_en,
+                    "ar" to R.string.digits_ar
+                ),
                 selectedOption = digitType,
                 onOptionSelected = onDigitTypeSelected
             )
@@ -220,7 +224,10 @@ fun SettingsScreen(
             SegmentedSettingsCard(
                 title = stringResource(R.string.calendar_title),
                 icon = Icons.Default.DateRange,
-                options = listOf("jalali" to R.string.calendar_jalali, "gregorian" to R.string.calendar_gregorian),
+                options = listOf(
+                    "jalali" to R.string.calendar_jalali,
+                    "gregorian" to R.string.calendar_gregorian
+                ),
                 selectedOption = calendarType,
                 onOptionSelected = onCalendarSelected
             )
@@ -230,7 +237,10 @@ fun SettingsScreen(
             SegmentedSettingsCard(
                 title = stringResource(R.string.trend_color_title),
                 icon = Icons.Default.Palette,
-                options = listOf("standard" to R.string.trend_color_standard, "inverted" to R.string.trend_color_inverted),
+                options = listOf(
+                    "standard" to R.string.trend_color_standard,
+                    "inverted" to R.string.trend_color_inverted
+                ),
                 selectedOption = colorSchemeMode,
                 onOptionSelected = onColorSchemeSelected
             )
@@ -240,7 +250,10 @@ fun SettingsScreen(
             SegmentedSettingsCard(
                 title = stringResource(R.string.settings_asset_click_title),
                 icon = Icons.Default.TouchApp,
-                options = listOf("simple" to R.string.settings_asset_click_simple, "technical" to R.string.settings_asset_click_technical),
+                options = listOf(
+                    "simple" to R.string.settings_asset_click_simple,
+                    "technical" to R.string.settings_asset_click_technical
+                ),
                 selectedOption = assetClickAction,
                 onOptionSelected = onAssetClickActionSelected
             )
@@ -278,7 +291,9 @@ fun SettingsScreen(
                             focusedScale = 1.12f,
                             focusedBorderWidth = 3.dp,
                             unfocusedBorderWidth = if (isSelected) adaptiveDp(3f) else adaptiveDp(1f),
-                            unfocusedBorderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                            unfocusedBorderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = 0.3f
+                            )
                         )
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -306,7 +321,12 @@ fun SettingsScreen(
                                                 )
                                             )
                                         } else {
-                                            Brush.linearGradient(listOf(colorOption.seedColor, colorOption.seedColor))
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    colorOption.seedColor,
+                                                    colorOption.seedColor
+                                                )
+                                            )
                                         }
                                     )
                                     .border(
@@ -330,7 +350,9 @@ fun SettingsScreen(
                                 text = stringResource(colorOption.stringRes),
                                 fontSize = adaptiveSp(10f),
                                 fontWeight = if (isSelected || swatchFocus.isFocused) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected || swatchFocus.isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                color = if (isSelected || swatchFocus.isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(
+                                    alpha = 0.7f
+                                )
                             )
                         }
                     }
@@ -344,8 +366,13 @@ fun SettingsScreen(
                 icon = Icons.Default.BrightnessMedium
             ) {
                 val themeOptions = listOf("system", "light", "dark")
-                val themeLabels = listOf(R.string.system_default, R.string.light_mode, R.string.dark_mode)
-                val themeIcons = listOf(Icons.Default.SettingsSuggest, Icons.Default.LightMode, Icons.Default.DarkMode)
+                val themeLabels =
+                    listOf(R.string.system_default, R.string.light_mode, R.string.dark_mode)
+                val themeIcons = listOf(
+                    Icons.Default.SettingsSuggest,
+                    Icons.Default.LightMode,
+                    Icons.Default.DarkMode
+                )
 
                 ExpressiveConnectedButtonGroup(
                     itemsCount = themeOptions.size,
@@ -390,7 +417,8 @@ fun SettingsScreen(
 
                         ExpressiveConnectedButtonGroup(
                             itemsCount = allCurrencies.size,
-                            selectedIndex = allCurrencies.indexOfFirst { it.id == lockscreenWidgetCurrencyId }.coerceAtLeast(0),
+                            selectedIndex = allCurrencies.indexOfFirst { it.id == lockscreenWidgetCurrencyId }
+                                .coerceAtLeast(0),
                             onSelect = { onLockscreenWidgetCurrencySelected(allCurrencies[it].id) },
                             scrollable = true,
                             height = adaptiveDp(40f),
@@ -416,7 +444,8 @@ fun SettingsScreen(
                             modifier = Modifier.padding(bottom = adaptiveDp(8f))
                         )
 
-                        val widgetThemeOptions = listOf("glassy", "dark", "light", "trend", "app_color")
+                        val widgetThemeOptions =
+                            listOf("glassy", "dark", "light", "trend", "app_color")
                         val widgetThemeLabels = listOf(
                             R.string.widget_theme_glassy,
                             R.string.widget_theme_dark,
@@ -426,7 +455,8 @@ fun SettingsScreen(
                         )
                         ExpressiveConnectedButtonGroup(
                             itemsCount = widgetThemeOptions.size,
-                            selectedIndex = widgetThemeOptions.indexOf(lockscreenWidgetTheme).coerceAtLeast(0),
+                            selectedIndex = widgetThemeOptions.indexOf(lockscreenWidgetTheme)
+                                .coerceAtLeast(0),
                             onSelect = { onLockscreenWidgetThemeSelected(widgetThemeOptions[it]) }
                         ) { index, isSelected ->
                             Text(

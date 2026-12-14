@@ -99,7 +99,10 @@ fun NewsAgenciesBottomSheet(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(0.dp)
                     ) {
-                        Text(stringResource(R.string.settings_news_enable_all), fontSize = adaptiveSp(11f))
+                        Text(
+                            stringResource(R.string.settings_news_enable_all),
+                            fontSize = adaptiveSp(11f)
+                        )
                     }
                     FilledTonalButton(
                         onClick = {
@@ -113,15 +116,30 @@ fun NewsAgenciesBottomSheet(
                             contentColor = MaterialTheme.colorScheme.error
                         )
                     ) {
-                        Text(stringResource(R.string.settings_news_disable_all), fontSize = adaptiveSp(11f))
+                        Text(
+                            stringResource(R.string.settings_news_disable_all),
+                            fontSize = adaptiveSp(11f)
+                        )
                     }
                 }
 
                 agencies.forEachIndexed { index, agency ->
                     val isChecked = !disabledNewsAgencies.contains(agency.id)
                     val shape = when (index) {
-                        0 -> RoundedCornerShape(topStart = adaptiveDp(18f), topEnd = adaptiveDp(18f), bottomStart = adaptiveDp(4f), bottomEnd = adaptiveDp(4f))
-                        agencies.lastIndex -> RoundedCornerShape(topStart = adaptiveDp(4f), topEnd = adaptiveDp(4f), bottomStart = adaptiveDp(18f), bottomEnd = adaptiveDp(18f))
+                        0 -> RoundedCornerShape(
+                            topStart = adaptiveDp(18f),
+                            topEnd = adaptiveDp(18f),
+                            bottomStart = adaptiveDp(4f),
+                            bottomEnd = adaptiveDp(4f)
+                        )
+
+                        agencies.lastIndex -> RoundedCornerShape(
+                            topStart = adaptiveDp(4f),
+                            topEnd = adaptiveDp(4f),
+                            bottomStart = adaptiveDp(18f),
+                            bottomEnd = adaptiveDp(18f)
+                        )
+
                         else -> RoundedCornerShape(adaptiveDp(4f))
                     }
                     SettingsSwitchRow(
@@ -130,7 +148,8 @@ fun NewsAgenciesBottomSheet(
                         badgeColor = agency.brandColor,
                         shape = shape,
                         onCheckedChange = { checked ->
-                            val newSet = if (checked) disabledNewsAgencies - agency.id else disabledNewsAgencies + agency.id
+                            val newSet =
+                                if (checked) disabledNewsAgencies - agency.id else disabledNewsAgencies + agency.id
                             onDisabledNewsAgenciesChanged(newSet)
                         }
                     )

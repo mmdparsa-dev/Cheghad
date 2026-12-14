@@ -130,12 +130,17 @@ internal fun CheghadMainHost(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(modifier = Modifier.weight(1f)) {
-                                BottomNavigationBar(currentScreen = currentScreen, onScreenSelected = onScreenSelected)
+                                BottomNavigationBar(
+                                    currentScreen = currentScreen,
+                                    onScreenSelected = onScreenSelected
+                                )
                             }
                             val tvRefreshFocus = rememberTvFocusState(
                                 isTv = true,
                                 focusedScale = 1.06f,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = 0.5f
+                                )
                             )
                             Surface(
                                 onClick = onRefreshData,
@@ -143,14 +148,20 @@ internal fun CheghadMainHost(
                                 shape = RoundedCornerShape(24.dp),
                                 color = if (tvRefreshFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 tonalElevation = 4.dp,
-                                border = BorderStroke(tvRefreshFocus.borderWidth, tvRefreshFocus.borderColor),
+                                border = BorderStroke(
+                                    tvRefreshFocus.borderWidth,
+                                    tvRefreshFocus.borderColor
+                                ),
                                 modifier = Modifier
                                     .padding(horizontal = 16.dp)
                                     .height(44.dp)
                                     .scale(tvRefreshFocus.scale)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                    modifier = Modifier.padding(
+                                        horizontal = 14.dp,
+                                        vertical = 8.dp
+                                    ),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
@@ -190,7 +201,12 @@ internal fun CheghadMainHost(
             navigationSuiteItems = {
                 CheghadDestination.entries.forEach { destination ->
                     item(
-                        icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
+                        icon = {
+                            Icon(
+                                destination.icon,
+                                contentDescription = stringResource(destination.labelRes)
+                            )
+                        },
                         label = {
                             val labelText = stringResource(destination.labelRes)
                             Text(
@@ -207,7 +223,9 @@ internal fun CheghadMainHost(
                     )
                 }
             },
-            layoutType = if (currentScreen == "technical_chart") NavigationSuiteType.None else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo()),
+            layoutType = if (currentScreen == "technical_chart") NavigationSuiteType.None else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
+                currentWindowAdaptiveInfo()
+            ),
             containerColor = MaterialTheme.colorScheme.background,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
                 navigationBarContainerColor = MaterialTheme.colorScheme.surface,
@@ -247,7 +265,11 @@ internal fun CheghadMainHost(
             onSaveAlarm = { price, isAbove ->
                 onSaveNewAlarm(item, price, isAbove)
                 onDismissItemDetail()
-                Toast.makeText(context, resources.getString(R.string.alarm_created_success), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    resources.getString(R.string.alarm_created_success),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         )
     }
@@ -260,7 +282,11 @@ internal fun CheghadMainHost(
             onSaveAlarm = { updatedAlarm ->
                 onUpdateAlarm(updatedAlarm)
                 onDismissAlarmEdit()
-                Toast.makeText(context, resources.getString(R.string.toast_settings_saved), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    resources.getString(R.string.toast_settings_saved),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         )
     }
@@ -334,17 +360,40 @@ internal fun CheghadAppContent(
     AnimatedContent(
         targetState = currentScreen,
         transitionSpec = {
-            val screenOrder = listOf("home", "calculator", "news", "portfolio", "settings", "technical_chart")
+            val screenOrder =
+                listOf("home", "calculator", "news", "portfolio", "settings", "technical_chart")
             val initialIndex = screenOrder.indexOf(initialState)
             val targetIndex = screenOrder.indexOf(targetState)
             val emphasizedEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
 
             if (targetIndex > initialIndex) {
-                (slideInHorizontally(tween(300, easing = emphasizedEasing)) { (it * 0.1f).toInt() } + fadeIn(tween(300)))
-                    .togetherWith(slideOutHorizontally(tween(300, easing = emphasizedEasing)) { -(it * 0.1f).toInt() } + fadeOut(tween(150)))
+                (slideInHorizontally(
+                    tween(
+                        300,
+                        easing = emphasizedEasing
+                    )
+                ) { (it * 0.1f).toInt() } + fadeIn(tween(300)))
+                    .togetherWith(
+                        slideOutHorizontally(
+                            tween(
+                                300,
+                                easing = emphasizedEasing
+                            )
+                        ) { -(it * 0.1f).toInt() } + fadeOut(tween(150)))
             } else {
-                (slideInHorizontally(tween(300, easing = emphasizedEasing)) { -(it * 0.1f).toInt() } + fadeIn(tween(300)))
-                    .togetherWith(slideOutHorizontally(tween(300, easing = emphasizedEasing)) { (it * 0.1f).toInt() } + fadeOut(tween(150)))
+                (slideInHorizontally(
+                    tween(
+                        300,
+                        easing = emphasizedEasing
+                    )
+                ) { -(it * 0.1f).toInt() } + fadeIn(tween(300)))
+                    .togetherWith(
+                        slideOutHorizontally(
+                            tween(
+                                300,
+                                easing = emphasizedEasing
+                            )
+                        ) { (it * 0.1f).toInt() } + fadeOut(tween(150)))
             }
         },
         label = "ScreenTransition"
@@ -373,6 +422,7 @@ internal fun CheghadAppContent(
                 onAssetClick = onAssetClick,
                 onAssetHide = onAssetHide
             )
+
             "news" -> NewsScreen(
                 innerPadding = innerPadding,
                 digitType = userSettings.digitType,
@@ -386,11 +436,13 @@ internal fun CheghadAppContent(
                 onToggleBookmark = onToggleNewsBookmark,
                 onOpenAgenciesSettings = onOpenAgenciesSettings
             )
+
             "calculator" -> CurrencyCalculatorScreen(
                 items = uiState.items,
                 digitType = userSettings.digitType,
                 innerPadding = innerPadding
             )
+
             "settings" -> SettingsScreen(
                 innerPadding = innerPadding,
                 onLanguageSelected = onLanguageSelected,
@@ -428,12 +480,20 @@ internal fun CheghadAppContent(
                 onAssetClickActionSelected = onAssetClickActionSelected,
                 allCurrencies = uiState.items
             )
+
             "technical_chart" -> {
                 val fallback = uiState.items.firstOrNull() ?: CurrencyItem(
-                    id = "1", symbol = "USD", title = "US Dollar", currentPrice = 0.0,
-                    previousPrice = 0.0, changeAmount = 0.0, changePercentage = 0.0,
-                    priceDirection = PriceDirection.Unchanged, lastUpdatedTimestamp = System.currentTimeMillis(),
-                    iconUrl = "", category = CurrencyType.Currency
+                    id = "1",
+                    symbol = "USD",
+                    title = "US Dollar",
+                    currentPrice = 0.0,
+                    previousPrice = 0.0,
+                    changeAmount = 0.0,
+                    changePercentage = 0.0,
+                    priceDirection = PriceDirection.Unchanged,
+                    lastUpdatedTimestamp = System.currentTimeMillis(),
+                    iconUrl = "",
+                    category = CurrencyType.Currency
                 )
                 val resolvedTechnicalAsset = selectedTechnicalAsset
                     ?: selectedTechnicalSymbol?.let { sym -> uiState.items.find { it.symbol == sym } }
@@ -443,11 +503,18 @@ internal fun CheghadAppContent(
                     allCurrencies = uiState.items,
                     digitType = userSettings.digitType,
                     calendarType = userSettings.calendarType,
-                    bullishColor = parseHexColor(userSettings.candleBullishColor, Color(0xFF00C853)),
-                    bearishColor = parseHexColor(userSettings.candleBearishColor, Color(0xFFFF3D00)),
+                    bullishColor = parseHexColor(
+                        userSettings.candleBullishColor,
+                        Color(0xFF00C853)
+                    ),
+                    bearishColor = parseHexColor(
+                        userSettings.candleBearishColor,
+                        Color(0xFFFF3D00)
+                    ),
                     onBack = onBackFromTechnical
                 )
             }
+
             else -> AlarmsScreen(
                 alarms = uiState.alarms,
                 innerPadding = innerPadding,
@@ -482,12 +549,16 @@ internal fun showTriggeredAlarmNotification(
     )
 
     val canNotify = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
 
     if (canNotify) {
         try {
             val channelId = "price_alerts_channel"
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(

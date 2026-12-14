@@ -70,7 +70,10 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
     Column(
         modifier = Modifier
             .align(Alignment.TopStart)
-            .padding(horizontal = if (isTvMode) 14.dp else 10.dp, vertical = if (isTvMode) 10.dp else 6.dp),
+            .padding(
+                horizontal = if (isTvMode) 14.dp else 10.dp,
+                vertical = if (isTvMode) 10.dp else 6.dp
+            ),
         verticalArrangement = Arrangement.spacedBy(if (isTvMode) 6.dp else 4.dp)
     ) {
         val activeCandle = hoveredIndex?.let { candles.getOrNull(it) } ?: candles.lastOrNull()
@@ -96,7 +99,10 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
                 Surface(
                     shape = RoundedCornerShape(if (isTvMode) 10.dp else 8.dp),
                     color = style.color.copy(alpha = if (isSubtleLine) 0.08f else 0.14f),
-                    border = BorderStroke(1.dp, style.color.copy(alpha = if (isSubtleLine) 0.35f else 0.45f))
+                    border = BorderStroke(
+                        1.dp,
+                        style.color.copy(alpha = if (isSubtleLine) 0.35f else 0.45f)
+                    )
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -118,7 +124,12 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
                                 end = Offset(size.width, size.height / 2f),
                                 strokeWidth = style.strokeWidthDp.dp.toPx(),
                                 cap = StrokeCap.Round,
-                                pathEffect = style.dashIntervals?.let { PathEffect.dashPathEffect(it, 0f) }
+                                pathEffect = style.dashIntervals?.let {
+                                    PathEffect.dashPathEffect(
+                                        it,
+                                        0f
+                                    )
+                                }
                             )
                         }
                         Text(
@@ -144,7 +155,8 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
                     border = BorderStroke(1.dp, rColor.copy(alpha = 0.4f))
                 ) {
                     Text(
-                        text = "RSI (14): " + String.format(Locale.US, "%.1f", rVal).toLocalizedDigits(digitType),
+                        text = "RSI (14): " + String.format(Locale.US, "%.1f", rVal)
+                            .toLocalizedDigits(digitType),
                         fontSize = if (isTvMode) 12.sp else 9.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = rColor,
@@ -171,9 +183,9 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
                     val lLabel = stringResource(R.string.tech_ohlc_low_short)
                     val cLabel = stringResource(R.string.tech_ohlc_close_short)
                     val ohlcSummary = "$oLabel: ${formatPriceShort(inspected.open, digitType)}  " +
-                        "$hLabel: ${formatPriceShort(inspected.high, digitType)}  " +
-                        "$lLabel: ${formatPriceShort(inspected.low, digitType)}  " +
-                        "$cLabel: ${formatPriceShort(inspected.close, digitType)}"
+                            "$hLabel: ${formatPriceShort(inspected.high, digitType)}  " +
+                            "$lLabel: ${formatPriceShort(inspected.low, digitType)}  " +
+                            "$cLabel: ${formatPriceShort(inspected.close, digitType)}"
                     Column(
                         modifier = Modifier.padding(
                             horizontal = if (isTvMode) 12.dp else 8.dp,
@@ -181,7 +193,12 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
                         )
                     ) {
                         Text(
-                            text = "$dateTimeText  •  ${formatPriceShort(inspected.close, digitType)}",
+                            text = "$dateTimeText  •  ${
+                                formatPriceShort(
+                                    inspected.close,
+                                    digitType
+                                )
+                            }",
                             fontSize = if (isTvMode) 13.sp else 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = crosshairColor

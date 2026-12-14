@@ -13,7 +13,8 @@ object HapticUtils {
     fun vibrate(context: Context, type: HapticType) {
         try {
             val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                val manager =
+                    context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
                 manager?.defaultVibrator
             } else {
                 @Suppress("DEPRECATION")
@@ -29,24 +30,38 @@ object HapticUtils {
                         60,
                         if (hasAmplitude) 50 else VibrationEffect.DEFAULT_AMPLITUDE
                     )
+
                     HapticType.MEDIUM -> VibrationEffect.createOneShot(
                         70,
                         if (hasAmplitude) 100 else VibrationEffect.DEFAULT_AMPLITUDE
                     )
+
                     HapticType.HEAVY -> VibrationEffect.createOneShot(
                         80,
                         if (hasAmplitude) 200 else VibrationEffect.DEFAULT_AMPLITUDE
                     )
+
                     HapticType.SUCCESS -> VibrationEffect.createWaveform(
                         longArrayOf(0, 60, 50, 60),
                         if (hasAmplitude) intArrayOf(0, 100, 0, 200)
-                        else intArrayOf(0, VibrationEffect.DEFAULT_AMPLITUDE, 0, VibrationEffect.DEFAULT_AMPLITUDE),
+                        else intArrayOf(
+                            0,
+                            VibrationEffect.DEFAULT_AMPLITUDE,
+                            0,
+                            VibrationEffect.DEFAULT_AMPLITUDE
+                        ),
                         -1
                     )
+
                     HapticType.ERROR -> VibrationEffect.createWaveform(
                         longArrayOf(0, 60, 50, 60),
                         if (hasAmplitude) intArrayOf(0, 255, 0, 255)
-                        else intArrayOf(0, VibrationEffect.DEFAULT_AMPLITUDE, 0, VibrationEffect.DEFAULT_AMPLITUDE),
+                        else intArrayOf(
+                            0,
+                            VibrationEffect.DEFAULT_AMPLITUDE,
+                            0,
+                            VibrationEffect.DEFAULT_AMPLITUDE
+                        ),
                         -1
                     )
                 }

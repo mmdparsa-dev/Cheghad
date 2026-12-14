@@ -77,11 +77,15 @@ class TechnicalRepository {
             }
 
             for (res in resolutionsToTry) {
-                val url = "https://dashboard-api.tgju.org/v1/tv2/history?symbol=$tgjuSymbol&resolution=$res&from=$fromTimestamp&to=$toTimestamp"
+                val url =
+                    "https://dashboard-api.tgju.org/v1/tv2/history?symbol=$tgjuSymbol&resolution=$res&from=$fromTimestamp&to=$toTimestamp"
                 val request = Request.Builder()
                     .url(url)
                     .header("Referer", "https://www.tgju.org/")
-                    .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+                    .header(
+                        "User-Agent",
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                    )
                     .header("Accept", "application/json, text/plain, */*")
                     .build()
 
@@ -134,6 +138,7 @@ class TechnicalRepository {
                 if (usdRate <= 0.0) return emptyList()
                 usdRate
             }
+
             else -> 1.0
         }
 
@@ -283,6 +288,7 @@ class TechnicalRepository {
                             EmaTouchStatus.TOUCHED_FROM_BELOW
                         }
                     }
+
                     distPct > 0 -> {
                         if (item.changePercentage < -0.3 && distPct <= 5.0) {
                             EmaTouchStatus.TOUCHED_FROM_ABOVE
@@ -290,6 +296,7 @@ class TechnicalRepository {
                             EmaTouchStatus.ABOVE_EMA
                         }
                     }
+
                     else -> {
                         if (item.changePercentage > 0.3 && distPct >= -5.0) {
                             EmaTouchStatus.TOUCHED_FROM_BELOW

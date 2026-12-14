@@ -34,7 +34,7 @@ android {
         includeInApk = false
         includeInBundle = false
     }
-    
+
     signingConfigs {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_PATH")
@@ -46,7 +46,7 @@ android {
                 ?: keystoreProperties.getProperty("storePassword")
             keyAlias = System.getenv("KEY_ALIAS")
                 ?: keystoreProperties.getProperty("keyAlias")
-                ?: "upload"
+                        ?: "upload"
             keyPassword = System.getenv("KEY_PASSWORD")
                 ?: keystoreProperties.getProperty("keyPassword")
         }

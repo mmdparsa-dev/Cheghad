@@ -59,7 +59,12 @@ class ApiClientParsingTest {
             "crypto-bitcoin" to 5.0
         )
 
-        val items = ApiClient.buildCurrencyItems(prices, percentages, liveUsdToman = 100_000.0, timestampMs = 123456L)
+        val items = ApiClient.buildCurrencyItems(
+            prices,
+            percentages,
+            liveUsdToman = 100_000.0,
+            timestampMs = 123456L
+        )
         val bySymbol = items.associateBy { it.symbol }
 
         val usd = bySymbol.getValue("USD")
@@ -90,11 +95,23 @@ class ApiClientParsingTest {
         val closes = listOf(10.0, 20.0, 30.0, 40.0, 50.0)
 
         // Direct window match
-        val direct = ApiClient.sliceHistoryCloses(timestamps, closes, fromTs = 3000L, toTs = 5000L, windowSeconds = 2000L)
+        val direct = ApiClient.sliceHistoryCloses(
+            timestamps,
+            closes,
+            fromTs = 3000L,
+            toTs = 5000L,
+            windowSeconds = 2000L
+        )
         assertEquals(listOf(30.0, 40.0, 50.0), direct)
 
         // Weekend gap (now >> latest candle): anchors backward from last candle 5000 by windowSeconds=2000 -> [3000, 5000]
-        val weekend = ApiClient.sliceHistoryCloses(timestamps, closes, fromTs = 90000L, toTs = 93600L, windowSeconds = 2000L)
+        val weekend = ApiClient.sliceHistoryCloses(
+            timestamps,
+            closes,
+            fromTs = 90000L,
+            toTs = 93600L,
+            windowSeconds = 2000L
+        )
         assertEquals(listOf(30.0, 40.0, 50.0), weekend)
     }
 
@@ -105,10 +122,34 @@ class ApiClientParsingTest {
         val timestamps = (0..totalDays).map { dayOffset -> now - (totalDays - dayOffset) * 86400L }
         val closes = (0..totalDays).map { 1000.0 + it }
 
-        val daySlice = ApiClient.sliceHistoryCloses(timestamps, closes, fromTs = now - 86400L, toTs = now, windowSeconds = 86400L)
-        val weekSlice = ApiClient.sliceHistoryCloses(timestamps, closes, fromTs = now - 7L * 86400L, toTs = now, windowSeconds = 7L * 86400L)
-        val monthSlice = ApiClient.sliceHistoryCloses(timestamps, closes, fromTs = now - 30L * 86400L, toTs = now, windowSeconds = 30L * 86400L)
-        val yearSlice = ApiClient.sliceHistoryCloses(timestamps, closes, fromTs = now - 365L * 86400L, toTs = now, windowSeconds = 365L * 86400L)
+        val daySlice = ApiClient.sliceHistoryCloses(
+            timestamps,
+            closes,
+            fromTs = now - 86400L,
+            toTs = now,
+            windowSeconds = 86400L
+        )
+        val weekSlice = ApiClient.sliceHistoryCloses(
+            timestamps,
+            closes,
+            fromTs = now - 7L * 86400L,
+            toTs = now,
+            windowSeconds = 7L * 86400L
+        )
+        val monthSlice = ApiClient.sliceHistoryCloses(
+            timestamps,
+            closes,
+            fromTs = now - 30L * 86400L,
+            toTs = now,
+            windowSeconds = 30L * 86400L
+        )
+        val yearSlice = ApiClient.sliceHistoryCloses(
+            timestamps,
+            closes,
+            fromTs = now - 365L * 86400L,
+            toTs = now,
+            windowSeconds = 365L * 86400L
+        )
 
         assertTrue(daySlice.size < weekSlice.size)
         assertTrue(weekSlice.size < monthSlice.size)
@@ -124,8 +165,12 @@ class ApiClientParsingTest {
         val raw = listOf(100.0, 200.0)
 
         assertEquals(listOf(10.0, 20.0), ApiClient.convertHistoryCloses("USD", raw) { 100_000.0 })
-        assertEquals(listOf(10_000_000.0, 20_000_000.0), ApiClient.convertHistoryCloses("BTC", raw) { 100_000.0 })
-        assertEquals(listOf(10_000_000.0, 20_000_000.0), ApiClient.convertHistoryCloses("USOON", raw) { 100_000.0 })
+        assertEquals(
+            listOf(10_000_000.0, 20_000_000.0),
+            ApiClient.convertHistoryCloses("BTC", raw) { 100_000.0 })
+        assertEquals(
+            listOf(10_000_000.0, 20_000_000.0),
+            ApiClient.convertHistoryCloses("USOON", raw) { 100_000.0 })
         assertEquals(listOf(100.0, 200.0), ApiClient.convertHistoryCloses("XAU", raw) { null })
         assertNull(ApiClient.convertHistoryCloses("BTC", raw) { null })
     }

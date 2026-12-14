@@ -202,9 +202,14 @@ fun TechnicalCandlestickChart(
         val newHover = (currentHover + delta).coerceIn(0, totalCandles - 1)
         hoveredIndex = newHover
         if (newHover < startIndex) {
-            panOffset = ((totalCandles - effectiveVisibleCount - newHover) * 10f).coerceIn(0f, maxPan * 10f)
+            panOffset =
+                ((totalCandles - effectiveVisibleCount - newHover) * 10f).coerceIn(0f, maxPan * 10f)
         } else if (newHover >= endIndex) {
-            panOffset = ((totalCandles - effectiveVisibleCount - (newHover - effectiveVisibleCount + 1)) * 10f).coerceIn(0f, maxPan * 10f)
+            panOffset =
+                ((totalCandles - effectiveVisibleCount - (newHover - effectiveVisibleCount + 1)) * 10f).coerceIn(
+                    0f,
+                    maxPan * 10f
+                )
         }
         onHoverCandleChanged(candles.getOrNull(newHover))
     }
@@ -224,7 +229,9 @@ fun TechnicalCandlestickChart(
     }
 
     val tvBorderColor by animateColorAsState(
-        targetValue = if (isTvMode && isChartFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        targetValue = if (isTvMode && isChartFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = 0.35f
+        ),
         animationSpec = tween(220, easing = FastOutSlowInEasing),
         label = "tvChartBorder"
     )
@@ -251,7 +258,8 @@ fun TechnicalCandlestickChart(
                         hoveredIndex = null
                         onHoverCandleChanged(null)
                     } else {
-                        val defaultIdx = (startIndex + visibleCandles.size - 1).coerceIn(0, totalCandles - 1)
+                        val defaultIdx =
+                            (startIndex + visibleCandles.size - 1).coerceIn(0, totalCandles - 1)
                         hoveredIndex = defaultIdx
                         onHoverCandleChanged(candles.getOrNull(defaultIdx))
                     }

@@ -65,19 +65,96 @@ val defaultPlatformStyle = PlatformTextStyle(includeFontPadding = false)
 
 val Typography: Typography
     get() = Typography(
-        displayLarge = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 57.sp, platformStyle = defaultPlatformStyle),
-        displayMedium = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 45.sp, platformStyle = defaultPlatformStyle),
-        displaySmall = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 36.sp, platformStyle = defaultPlatformStyle),
-        headlineLarge = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 32.sp, platformStyle = defaultPlatformStyle),
-        headlineMedium = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 28.sp, platformStyle = defaultPlatformStyle),
-        headlineSmall = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 24.sp, platformStyle = defaultPlatformStyle),
-        titleLarge = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Medium, fontSize = 22.sp, platformStyle = defaultPlatformStyle),
-        titleMedium = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Medium, fontSize = 16.sp, platformStyle = defaultPlatformStyle),
-        titleSmall = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp, platformStyle = defaultPlatformStyle),
-        bodyLarge = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.5.sp, platformStyle = defaultPlatformStyle),
-        bodyMedium = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, platformStyle = defaultPlatformStyle),
-        bodySmall = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, platformStyle = defaultPlatformStyle),
-        labelLarge = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp, platformStyle = defaultPlatformStyle),
-        labelMedium = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, platformStyle = defaultPlatformStyle),
-        labelSmall = TextStyle(fontFamily = VazirFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, platformStyle = defaultPlatformStyle)
+        displayLarge = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 57.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        displayMedium = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 45.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        displaySmall = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 36.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 32.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 28.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 24.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        titleLarge = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 22.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        titleMedium = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 16.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        titleSmall = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            letterSpacing = 0.5.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        bodySmall = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        labelLarge = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        labelMedium = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            platformStyle = defaultPlatformStyle
+        ),
+        labelSmall = TextStyle(
+            fontFamily = VazirFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            platformStyle = defaultPlatformStyle
+        )
     )

@@ -34,7 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,7 +47,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,8 +76,12 @@ internal fun TechnicalCarouselsPanel(
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(300)),
-        exit = shrinkVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(200))
+        enter = expandVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(
+            animationSpec = tween(300)
+        ),
+        exit = shrinkVertically(animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeOut(
+            animationSpec = tween(200)
+        )
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -126,6 +128,7 @@ internal fun TechnicalCarouselsPanel(
                                     if (index == 4) Color(0xFFFFB300).copy(alpha = 0.25f)
                                     else MaterialTheme.colorScheme.primaryContainer
                                 }
+
                                 else -> MaterialTheme.colorScheme.surfaceContainerLow
                             },
                             border = BorderStroke(
@@ -136,6 +139,7 @@ internal fun TechnicalCarouselsPanel(
                                         if (index == 4) Color(0xFFFFB300)
                                         else MaterialTheme.colorScheme.primary
                                     }
+
                                     else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                                 }
                             ),
@@ -169,21 +173,65 @@ internal fun TechnicalCarouselsPanel(
                     targetState = selectedCarouselTab,
                     transitionSpec = {
                         val isForward = targetState > initialState
-                        (slideInHorizontally(animationSpec = tween(320, easing = FastOutSlowInEasing)) { width -> if (isForward) width / 2 else -width / 2 } +
-                            fadeIn(animationSpec = tween(320)))
+                        (slideInHorizontally(
+                            animationSpec = tween(
+                                320,
+                                easing = FastOutSlowInEasing
+                            )
+                        ) { width -> if (isForward) width / 2 else -width / 2 } +
+                                fadeIn(animationSpec = tween(320)))
                             .togetherWith(
-                                slideOutHorizontally(animationSpec = tween(260, easing = FastOutSlowInEasing)) { width -> if (isForward) -width / 2 else width / 2 } +
-                                    fadeOut(animationSpec = tween(200))
+                                slideOutHorizontally(
+                                    animationSpec = tween(
+                                        260,
+                                        easing = FastOutSlowInEasing
+                                    )
+                                ) { width -> if (isForward) -width / 2 else width / 2 } +
+                                        fadeOut(animationSpec = tween(200))
                             )
                     },
                     label = "carouselSwitchAnim"
                 ) { tabIndex ->
                     when (tabIndex) {
-                        0 -> CarouselSection(currenciesList, selectedSymbol, digitType, isTv, onSelectCurrency)
-                        1 -> CarouselSection(goldList, selectedSymbol, digitType, isTv, onSelectCurrency)
-                        2 -> CarouselSection(cryptoList, selectedSymbol, digitType, isTv, onSelectCurrency)
-                        3 -> CarouselSection(commoditiesList, selectedSymbol, digitType, isTv, onSelectCurrency)
-                        4 -> EmaTouchCarouselSection(emaAnalyses, selectedSymbol, digitType, isTv, onSelectCurrency)
+                        0 -> CarouselSection(
+                            currenciesList,
+                            selectedSymbol,
+                            digitType,
+                            isTv,
+                            onSelectCurrency
+                        )
+
+                        1 -> CarouselSection(
+                            goldList,
+                            selectedSymbol,
+                            digitType,
+                            isTv,
+                            onSelectCurrency
+                        )
+
+                        2 -> CarouselSection(
+                            cryptoList,
+                            selectedSymbol,
+                            digitType,
+                            isTv,
+                            onSelectCurrency
+                        )
+
+                        3 -> CarouselSection(
+                            commoditiesList,
+                            selectedSymbol,
+                            digitType,
+                            isTv,
+                            onSelectCurrency
+                        )
+
+                        4 -> EmaTouchCarouselSection(
+                            emaAnalyses,
+                            selectedSymbol,
+                            digitType,
+                            isTv,
+                            onSelectCurrency
+                        )
                     }
                 }
             }
@@ -324,6 +372,7 @@ private fun EmaTouchCarouselSection(
                         Color(0xFFFF1744)
                     )
                 }
+
                 EmaTouchStatus.TOUCHED_FROM_BELOW -> {
                     Tuple5(
                         Color(0x384CAF50),
@@ -333,6 +382,7 @@ private fun EmaTouchCarouselSection(
                         Color(0xFF00C853)
                     )
                 }
+
                 EmaTouchStatus.ABOVE_EMA -> {
                     Tuple5(
                         MaterialTheme.colorScheme.surfaceContainerLow,
@@ -342,6 +392,7 @@ private fun EmaTouchCarouselSection(
                         Color(0xFF4CAF50)
                     )
                 }
+
                 EmaTouchStatus.BELOW_EMA, EmaTouchStatus.NONE -> {
                     Tuple5(
                         MaterialTheme.colorScheme.surfaceContainerLow,
@@ -407,7 +458,8 @@ private fun EmaTouchCarouselSection(
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    val itemUnitSuffix = " ${getAssetUnitLabel(context, analysis.currencyItem.symbol)}"
+                    val itemUnitSuffix =
+                        " ${getAssetUnitLabel(context, analysis.currencyItem.symbol)}"
                     AnimatedPriceText(
                         price = analysis.currentPrice,
                         symbol = analysis.currencyItem.symbol,

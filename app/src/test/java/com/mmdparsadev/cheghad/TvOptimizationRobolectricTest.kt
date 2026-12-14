@@ -62,19 +62,20 @@ class TvOptimizationRobolectricTest {
         appContext = ApplicationProvider.getApplicationContext()
     }
 
-    private fun sampleCurrency(symbol: String = "USD", price: Double = 100_000.0): CurrencyItem = CurrencyItem(
-        id = symbol,
-        symbol = symbol,
-        title = "US Dollar",
-        currentPrice = price,
-        previousPrice = price * 0.99,
-        changeAmount = price * 0.01,
-        changePercentage = 1.0,
-        priceDirection = PriceDirection.Up,
-        lastUpdatedTimestamp = System.currentTimeMillis(),
-        iconUrl = "",
-        category = CurrencyType.Currency
-    )
+    private fun sampleCurrency(symbol: String = "USD", price: Double = 100_000.0): CurrencyItem =
+        CurrencyItem(
+            id = symbol,
+            symbol = symbol,
+            title = "US Dollar",
+            currentPrice = price,
+            previousPrice = price * 0.99,
+            changeAmount = price * 0.01,
+            changePercentage = 1.0,
+            priceDirection = PriceDirection.Up,
+            lastUpdatedTimestamp = System.currentTimeMillis(),
+            iconUrl = "",
+            category = CurrencyType.Currency
+        )
 
     @Test
     fun isTvDevice_returnsTrueWhenTelevisionUiModeActive() {
@@ -178,7 +179,8 @@ class TvOptimizationRobolectricTest {
 
         assertNotNull(hovered)
         composeTestRule.onAllNodesWithText("EMA 25", substring = true).onFirst().assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("EMA 200", substring = true).onFirst().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("EMA 200", substring = true).onFirst()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -307,8 +309,10 @@ class TvOptimizationRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithContentDescription("Edit Alarm").assertIsDisplayed().performClick()
-        composeTestRule.onNodeWithContentDescription("Delete Alarm").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithContentDescription("Edit Alarm").assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithContentDescription("Delete Alarm").assertIsDisplayed()
+            .performClick()
         composeTestRule.waitForIdle()
 
         assertEquals(42L, editedAlarm?.id)

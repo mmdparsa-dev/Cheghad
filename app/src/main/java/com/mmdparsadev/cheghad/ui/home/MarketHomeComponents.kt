@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -171,65 +170,73 @@ internal fun SortOrderMenu(
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = if (isSortActive) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = rotationAngle }
+                        tint = if (isSortActive) MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                            alpha = 0.7f
+                        ) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .graphicsLayer { rotationZ = rotationAngle }
                     )
                 }
             }
 
-        MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(20.dp))) {
-            DropdownMenu(
-                expanded = isSortMenuExpanded,
-                onDismissRequest = { isSortMenuExpanded = false },
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .width(180.dp)
-            ) {
-                listOf(
-                    "default" to R.string.sort_default,
-                    "profitable" to R.string.sort_profitable,
-                    "loss-making" to R.string.sort_loss_making,
-                    "custom" to R.string.sort_custom
-                ).forEach { (mode, stringRes) ->
-                    val isSelected = bottomListSortOrder == mode
-                    val itemText = stringResource(stringRes)
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = itemText,
-                                fontSize = 13.sp,
-                                fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                fontFamily = getFontFamilyForText(itemText)
-                            )
-                        },
-                        onClick = {
-                            onSortOrderSelected(mode)
-                            isSortMenuExpanded = false
-                        },
-                        leadingIcon = {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = "Selected",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
+            MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(20.dp))) {
+                DropdownMenu(
+                    expanded = isSortMenuExpanded,
+                    onDismissRequest = { isSortMenuExpanded = false },
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .width(180.dp)
+                ) {
+                    listOf(
+                        "default" to R.string.sort_default,
+                        "profitable" to R.string.sort_profitable,
+                        "loss-making" to R.string.sort_loss_making,
+                        "custom" to R.string.sort_custom
+                    ).forEach { (mode, stringRes) ->
+                        val isSelected = bottomListSortOrder == mode
+                        val itemText = stringResource(stringRes)
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = itemText,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    fontFamily = getFontFamilyForText(itemText)
                                 )
-                            } else {
-                                Spacer(modifier = Modifier.size(18.dp))
-                            }
-                        },
-                        modifier = Modifier
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .then(
-                                if (isSelected) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
-                                else Modifier
-                            )
-                    )
+                            },
+                            onClick = {
+                                onSortOrderSelected(mode)
+                                isSortMenuExpanded = false
+                            },
+                            leadingIcon = {
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = "Selected",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.size(18.dp))
+                                }
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .then(
+                                    if (isSelected) Modifier.background(
+                                        MaterialTheme.colorScheme.primaryContainer.copy(
+                                            alpha = 0.45f
+                                        )
+                                    )
+                                    else Modifier
+                                )
+                        )
+                    }
                 }
             }
-        }
         }
     }
 }
@@ -255,9 +262,35 @@ fun MarketTopAppBar(
                 val month = cal.get(android.icu.util.Calendar.MONTH) + 1
                 val day = cal.get(android.icu.util.Calendar.DAY_OF_MONTH)
                 val monthNames = if (isEng) {
-                    listOf("Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand")
+                    listOf(
+                        "Farvardin",
+                        "Ordibehesht",
+                        "Khordad",
+                        "Tir",
+                        "Mordad",
+                        "Shahrivar",
+                        "Mehr",
+                        "Aban",
+                        "Azar",
+                        "Dey",
+                        "Bahman",
+                        "Esfand"
+                    )
                 } else {
-                    listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
+                    listOf(
+                        "فروردین",
+                        "اردیبهشت",
+                        "خرداد",
+                        "تیر",
+                        "مرداد",
+                        "شهریور",
+                        "مهر",
+                        "آبان",
+                        "آذر",
+                        "دی",
+                        "بهمن",
+                        "اسفند"
+                    )
                 }
                 "$day ${monthNames[month - 1]} $year"
             } catch (_: Exception) {
@@ -329,7 +362,11 @@ fun MarketTopAppBar(
                 .background(editBgColor)
                 .then(
                     if (editFocus.isFocused) {
-                        Modifier.border(editFocus.borderWidth, editFocus.borderColor, RoundedCornerShape(editCornerRadius))
+                        Modifier.border(
+                            editFocus.borderWidth,
+                            editFocus.borderColor,
+                            RoundedCornerShape(editCornerRadius)
+                        )
                     } else Modifier
                 )
                 .clickable(
@@ -343,7 +380,11 @@ fun MarketTopAppBar(
                 targetState = isEditingHome,
                 transitionSpec = {
                     (scaleIn(motionScheme.defaultSpatialSpec()) + fadeIn(motionScheme.fastEffectsSpec()))
-                        .togetherWith(scaleOut(motionScheme.fastEffectsSpec()) + fadeOut(motionScheme.fastEffectsSpec()))
+                        .togetherWith(
+                            scaleOut(motionScheme.fastEffectsSpec()) + fadeOut(
+                                motionScheme.fastEffectsSpec()
+                            )
+                        )
                 },
                 label = "EditAnim"
             ) { editing ->
@@ -457,7 +498,9 @@ fun AssetListItem(
                     imageVector = Icons.Default.Reorder,
                     contentDescription = "Reorder",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = adaptiveDp(12f)).size(adaptiveDp(20f))
+                    modifier = Modifier
+                        .padding(end = adaptiveDp(12f))
+                        .size(adaptiveDp(20f))
                 )
             }
             Box(
@@ -467,12 +510,26 @@ fun AssetListItem(
                     .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Text(item.symbol.take(3), fontSize = adaptiveSp(10f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                Text(
+                    item.symbol.take(3),
+                    fontSize = adaptiveSp(10f),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
             }
             Spacer(modifier = Modifier.width(adaptiveDp(12f)))
             Column {
-                Text(getLocalizedTitle(item.symbol, item.title), fontSize = adaptiveSp(14f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                Text(item.symbol, fontSize = adaptiveSp(12f), color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
+                Text(
+                    getLocalizedTitle(item.symbol, item.title),
+                    fontSize = adaptiveSp(14f),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    item.symbol,
+                    fontSize = adaptiveSp(12f),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -486,8 +543,12 @@ fun AssetListItem(
                 val isZeroChange = abs(item.changePercentage) < 0.001
                 val isDark = MaterialTheme.colorScheme.background.red < 0.5f
                 val isNegative = item.changePercentage < 0
-                val upColor = if (colorSchemeMode == "inverted") MaterialTheme.colorScheme.error else Color(0xFF4CAF50)
-                val downColor = if (colorSchemeMode == "inverted") Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
+                val upColor =
+                    if (colorSchemeMode == "inverted") MaterialTheme.colorScheme.error else Color(
+                        0xFF4CAF50
+                    )
+                val downColor =
+                    if (colorSchemeMode == "inverted") Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
                 val color = when {
                     isZeroChange -> if (isDark) Color.LightGray else Color.Gray
                     isNegative -> downColor
@@ -511,7 +572,9 @@ fun AssetListItem(
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowUp,
                         contentDescription = "Move Up",
-                        tint = if (canMoveUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        tint = if (canMoveUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.4f
+                        ),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -524,7 +587,9 @@ fun AssetListItem(
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
                         contentDescription = "Move Down",
-                        tint = if (canMoveDown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        tint = if (canMoveDown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.4f
+                        ),
                         modifier = Modifier.size(20.dp)
                     )
                 }

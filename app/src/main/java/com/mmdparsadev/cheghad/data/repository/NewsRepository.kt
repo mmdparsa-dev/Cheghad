@@ -30,26 +30,166 @@ class NewsRepository {
 
     companion object {
         val AGENCIES = listOf(
-            NewsAgency("fars", "خبرگزاری فارس", "Fars News", "https://www.farsnews.ir/rss/economy", "https://www.farsnews.ir", 0xFF16A085),
-            NewsAgency("irna", "خبرگزاری ایرنا", "IRNA", "https://www.irna.ir/rss/tp/20", "https://www.irna.ir", 0xFF2A5298),
-            NewsAgency("yjc", "باشگاه خبرنگاران جوان", "YJC", "https://www.yjc.ir/fa/rss/3", "https://www.yjc.ir", 0xFFE67E22),
-            NewsAgency("isna", "خبرگزاری ایسنا", "ISNA", "https://www.isna.ir/rss/tp/14", "https://www.isna.ir", 0xFF0072BC),
-            NewsAgency("tasnim", "خبرگزاری تسنیم", "Tasnim", "https://www.tasnimnews.ir/fa/rss/feed/0/7/0/", "https://www.tasnimnews.ir", 0xFF0088CC),
-            NewsAgency("bbc", "بی‌بی‌سی فارسی", "BBC Persian", "https://feeds.bbci.co.uk/persian/rss.xml", "https://www.bbc.com/persian", 0xFFBB1919),
-            NewsAgency("mehr", "خبرگزاری مهر", "Mehr News", "https://www.mehrnews.com/rss/tp/25", "https://www.mehrnews.com", 0xFFC0392B),
-            NewsAgency("ilna", "خبرگزاری ایلنا", "ILNA", "https://www.ilna.ir/fa/rss/3", "https://www.ilna.ir", 0xFF8E44AD),
-            NewsAgency("moj", "خبرگزاری موج", "Moj News", "https://www.mojnews.com/fa/rss/allnews", "https://www.mojnews.com", 0xFF2980B9),
-            NewsAgency("tabnak", "تابناک", "Tabnak", "https://www.tabnak.ir/fa/rss/allnews", "https://www.tabnak.ir", 0xFFD35400),
-            NewsAgency("khabaronline", "خبرآنلاین", "Khabar Online", "https://www.khabaronline.ir/rss/tp/11", "https://www.khabaronline.ir", 0xFF27AE60),
-            NewsAgency("borna", "خبرگزاری برنا", "Borna News", "https://www.borna.news/fa/rss/allnews", "https://www.borna.news", 0xFFF39C12),
-            NewsAgency("ana", "خبرگزاری آنا", "ANA News", "https://ana.ir/fa/rss/allnews", "https://ana.ir", 0xFF16A085),
-            NewsAgency("alef", "سایت خبری الف", "Alef", "https://www.alef.ir/rss/allnews", "https://www.alef.ir", 0xFF34495E),
-            NewsAgency("irib", "خبرگزاری صداوسیما", "IRIB News", "https://www.iribnews.ir/fa/rss/allnews", "https://www.iribnews.ir", 0xFF005A9C),
-            NewsAgency("sputnik", "اسپوتنیک فارسی", "Sputnik", "https://spnfa.ir/export/rss2/archive/index.xml", "https://spnfa.ir", 0xFFE74C3C),
-            NewsAgency("independent", "ایندیپندنت فارسی", "Independent Persian", "https://www.independentpersian.com/rss.xml", "https://www.independentpersian.com", 0xFF2C3E50),
-            NewsAgency("voa", "صدای آمریکا", "VOA Persian", "https://ir.voanews.com/api/z\$g_pve-v_", "https://ir.voanews.com", 0xFF1A5276),
-            NewsAgency("donya", "دنیای اقتصاد", "Donya-e-Eqtesad", "https://donya-e-eqtesad.com/rss/all", "https://donya-e-eqtesad.com", 0xFF00A859),
-            NewsAgency("tgju", "شبکه طلا و ارز", "TGJU", "https://www.tgju.org/news/rss", "https://www.tgju.org", 0xFFD4AF37)
+            NewsAgency(
+                "fars",
+                "خبرگزاری فارس",
+                "Fars News",
+                "https://www.farsnews.ir/rss/economy",
+                "https://www.farsnews.ir",
+                0xFF16A085
+            ),
+            NewsAgency(
+                "irna",
+                "خبرگزاری ایرنا",
+                "IRNA",
+                "https://www.irna.ir/rss/tp/20",
+                "https://www.irna.ir",
+                0xFF2A5298
+            ),
+            NewsAgency(
+                "yjc",
+                "باشگاه خبرنگاران جوان",
+                "YJC",
+                "https://www.yjc.ir/fa/rss/3",
+                "https://www.yjc.ir",
+                0xFFE67E22
+            ),
+            NewsAgency(
+                "isna",
+                "خبرگزاری ایسنا",
+                "ISNA",
+                "https://www.isna.ir/rss/tp/14",
+                "https://www.isna.ir",
+                0xFF0072BC
+            ),
+            NewsAgency(
+                "tasnim",
+                "خبرگزاری تسنیم",
+                "Tasnim",
+                "https://www.tasnimnews.ir/fa/rss/feed/0/7/0/",
+                "https://www.tasnimnews.ir",
+                0xFF0088CC
+            ),
+            NewsAgency(
+                "bbc",
+                "بی‌بی‌سی فارسی",
+                "BBC Persian",
+                "https://feeds.bbci.co.uk/persian/rss.xml",
+                "https://www.bbc.com/persian",
+                0xFFBB1919
+            ),
+            NewsAgency(
+                "mehr",
+                "خبرگزاری مهر",
+                "Mehr News",
+                "https://www.mehrnews.com/rss/tp/25",
+                "https://www.mehrnews.com",
+                0xFFC0392B
+            ),
+            NewsAgency(
+                "ilna",
+                "خبرگزاری ایلنا",
+                "ILNA",
+                "https://www.ilna.ir/fa/rss/3",
+                "https://www.ilna.ir",
+                0xFF8E44AD
+            ),
+            NewsAgency(
+                "moj",
+                "خبرگزاری موج",
+                "Moj News",
+                "https://www.mojnews.com/fa/rss/allnews",
+                "https://www.mojnews.com",
+                0xFF2980B9
+            ),
+            NewsAgency(
+                "tabnak",
+                "تابناک",
+                "Tabnak",
+                "https://www.tabnak.ir/fa/rss/allnews",
+                "https://www.tabnak.ir",
+                0xFFD35400
+            ),
+            NewsAgency(
+                "khabaronline",
+                "خبرآنلاین",
+                "Khabar Online",
+                "https://www.khabaronline.ir/rss/tp/11",
+                "https://www.khabaronline.ir",
+                0xFF27AE60
+            ),
+            NewsAgency(
+                "borna",
+                "خبرگزاری برنا",
+                "Borna News",
+                "https://www.borna.news/fa/rss/allnews",
+                "https://www.borna.news",
+                0xFFF39C12
+            ),
+            NewsAgency(
+                "ana",
+                "خبرگزاری آنا",
+                "ANA News",
+                "https://ana.ir/fa/rss/allnews",
+                "https://ana.ir",
+                0xFF16A085
+            ),
+            NewsAgency(
+                "alef",
+                "سایت خبری الف",
+                "Alef",
+                "https://www.alef.ir/rss/allnews",
+                "https://www.alef.ir",
+                0xFF34495E
+            ),
+            NewsAgency(
+                "irib",
+                "خبرگزاری صداوسیما",
+                "IRIB News",
+                "https://www.iribnews.ir/fa/rss/allnews",
+                "https://www.iribnews.ir",
+                0xFF005A9C
+            ),
+            NewsAgency(
+                "sputnik",
+                "اسپوتنیک فارسی",
+                "Sputnik",
+                "https://spnfa.ir/export/rss2/archive/index.xml",
+                "https://spnfa.ir",
+                0xFFE74C3C
+            ),
+            NewsAgency(
+                "independent",
+                "ایندیپندنت فارسی",
+                "Independent Persian",
+                "https://www.independentpersian.com/rss.xml",
+                "https://www.independentpersian.com",
+                0xFF2C3E50
+            ),
+            NewsAgency(
+                "voa",
+                "صدای آمریکا",
+                "VOA Persian",
+                "https://ir.voanews.com/api/z\$g_pve-v_",
+                "https://ir.voanews.com",
+                0xFF1A5276
+            ),
+            NewsAgency(
+                "donya",
+                "دنیای اقتصاد",
+                "Donya-e-Eqtesad",
+                "https://donya-e-eqtesad.com/rss/all",
+                "https://donya-e-eqtesad.com",
+                0xFF00A859
+            ),
+            NewsAgency(
+                "tgju",
+                "شبکه طلا و ارز",
+                "TGJU",
+                "https://www.tgju.org/news/rss",
+                "https://www.tgju.org",
+                0xFFD4AF37
+            )
         )
     }
 
@@ -68,7 +208,10 @@ class NewsRepository {
                     try {
                         val request = Request.Builder()
                             .url(agency.rssUrl)
-                            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+                            .header(
+                                "User-Agent",
+                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                            )
                             .header("Accept", "application/rss+xml, application/xml, text/xml, */*")
                             .build()
 
@@ -133,7 +276,11 @@ class NewsRepository {
                 val name = parser.name ?: ""
                 when (eventType) {
                     XmlPullParser.START_TAG -> {
-                        if (name.equals("item", ignoreCase = true) || name.equals("entry", ignoreCase = true)) {
+                        if (name.equals("item", ignoreCase = true) || name.equals(
+                                "entry",
+                                ignoreCase = true
+                            )
+                        ) {
                             insideItem = true
                             currentTitle = ""
                             currentLink = ""
@@ -145,8 +292,10 @@ class NewsRepository {
                                 "title" -> currentTitle = readElementText(parser)
                                 "link" -> {
                                     val href = parser.getAttributeValue(null, "href")
-                                    currentLink = if (!href.isNullOrEmpty()) href else readElementText(parser)
+                                    currentLink =
+                                        if (!href.isNullOrEmpty()) href else readElementText(parser)
                                 }
+
                                 "description", "summary", "content" -> {
                                     val rawDesc = readElementText(parser)
                                     if (currentDesc.isEmpty()) currentDesc = rawDesc
@@ -154,7 +303,10 @@ class NewsRepository {
                                         currentImgUrl = imgRegex.find(rawDesc)?.groupValues?.get(1)
                                     }
                                 }
-                                "pubdate", "published", "updated" -> currentPubDate = readElementText(parser)
+
+                                "pubdate", "published", "updated" -> currentPubDate =
+                                    readElementText(parser)
+
                                 "enclosure", "media:content", "media:thumbnail" -> {
                                     val url = parser.getAttributeValue(null, "url")
                                     if (!url.isNullOrEmpty()) currentImgUrl = url
@@ -162,8 +314,13 @@ class NewsRepository {
                             }
                         }
                     }
+
                     XmlPullParser.END_TAG -> {
-                        if ((name.equals("item", ignoreCase = true) || name.equals("entry", ignoreCase = true)) && insideItem) {
+                        if ((name.equals("item", ignoreCase = true) || name.equals(
+                                "entry",
+                                ignoreCase = true
+                            )) && insideItem
+                        ) {
                             insideItem = false
                             val cleanTitle = cleanHtml(currentTitle)
                             val cleanDesc = cleanHtml(currentDesc)
@@ -229,10 +386,22 @@ class NewsRepository {
     private fun categorizeNews(title: String, desc: String): NewsCategory {
         val text = "$title $desc".lowercase(Locale.ROOT)
         return when {
-            text.contains("طلا") || text.contains("سکه") || text.contains("دلار") || text.contains("ارز") || text.contains("یورو") -> NewsCategory.CurrencyGold
-            text.contains("بورس") || text.contains("سهام") || text.contains("شاخص") || text.contains("فرابورس") -> NewsCategory.Bourse
-            text.contains("بیت کوین") || text.contains("کریپتو") || text.contains("اتریوم") || text.contains("بلاکچین") -> NewsCategory.Crypto
-            text.contains("تحریم") || text.contains("آمریکا") || text.contains("سازمان ملل") || text.contains("مذاکرات") || text.contains("بین‌الملل") -> NewsCategory.World
+            text.contains("طلا") || text.contains("سکه") || text.contains("دلار") || text.contains("ارز") || text.contains(
+                "یورو"
+            ) -> NewsCategory.CurrencyGold
+
+            text.contains("بورس") || text.contains("سهام") || text.contains("شاخص") || text.contains(
+                "فرابورس"
+            ) -> NewsCategory.Bourse
+
+            text.contains("بیت کوین") || text.contains("کریپتو") || text.contains("اتریوم") || text.contains(
+                "بلاکچین"
+            ) -> NewsCategory.Crypto
+
+            text.contains("تحریم") || text.contains("آمریکا") || text.contains("سازمان ملل") || text.contains(
+                "مذاکرات"
+            ) || text.contains("بین‌الملل") -> NewsCategory.World
+
             else -> NewsCategory.Economic
         }
     }

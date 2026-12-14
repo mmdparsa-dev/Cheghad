@@ -9,9 +9,12 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -27,11 +30,10 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.currentState
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.state.PreferencesGlanceStateDefinition
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -42,20 +44,17 @@ import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.CurrencyType
+import com.mmdparsadev.cheghad.data.repository.dataStore
+import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
-import androidx.compose.ui.graphics.toArgb
-import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
-import com.mmdparsadev.cheghad.data.repository.dataStore
 import kotlinx.coroutines.flow.first
-import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
 import kotlin.math.abs
 import kotlin.math.min
-
-import androidx.glance.appwidget.updateAll
+import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
 
 suspend fun updateAllWidgets(context: Context) {
     try {
@@ -175,7 +174,8 @@ class CurrencyWidget : GlanceAppWidget() {
         val digitType = appSettings[dsStringPreferencesKey("digit_type")] ?: "fa"
         val isEnglish = resolveWidgetLanguage(context, digitType)
         val appColorSeedName = appSettings[dsStringPreferencesKey("color_seed")] ?: "DEFAULT"
-        val appColorSeed = AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
+        val appColorSeed =
+            AppThemeColor.entries.find { it.name == appColorSeedName } ?: AppThemeColor.DEFAULT
 
         provideContent {
             val prefs = currentState<Preferences>()
@@ -207,7 +207,16 @@ fun WidgetLayout(
     val heightPx = (size.height.value * density).toInt().coerceAtLeast(150)
 
     val bitmap = remember(item, isEnglish, digitType, widthPx, heightPx, theme, appColorSeed) {
-        renderWidgetBitmap(context, item, isEnglish, widthPx, heightPx, theme, appColorSeed, digitType)
+        renderWidgetBitmap(
+            context,
+            item,
+            isEnglish,
+            widthPx,
+            heightPx,
+            theme,
+            appColorSeed,
+            digitType
+        )
     }
 
     Image(
@@ -255,14 +264,18 @@ fun renderWidgetBitmap(
             isNegative -> "#FFD32F2F".toColorInt()
             else -> "#FF388E3C".toColorInt()
         }
+
         "app_color" -> {
             appColorSeed.seedColor.toArgb()
         }
+
         else -> "#E61E1E24".toColorInt()
     }
 
-    val contentColor = if (theme == "light") android.graphics.Color.BLACK else android.graphics.Color.WHITE
-    val secondaryContentColor = if (theme == "light") "#99000000".toColorInt() else "#B3FFFFFF".toColorInt()
+    val contentColor =
+        if (theme == "light") android.graphics.Color.BLACK else android.graphics.Color.WHITE
+    val secondaryContentColor =
+        if (theme == "light") "#99000000".toColorInt() else "#B3FFFFFF".toColorInt()
 
     val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = bgColor

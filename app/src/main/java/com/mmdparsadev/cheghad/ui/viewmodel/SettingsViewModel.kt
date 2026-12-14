@@ -1,5 +1,6 @@
 package com.mmdparsadev.cheghad.ui.viewmodel
 
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -7,7 +8,6 @@ import com.mmdparsadev.cheghad.data.repository.SettingsRepository
 import com.mmdparsadev.cheghad.data.repository.UserSettings
 import com.mmdparsadev.cheghad.widget.MinimalBadgeWidget
 import com.mmdparsadev.cheghad.widget.PriceDeltaWidget
-import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -18,7 +18,19 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     val settings: StateFlow<UserSettings> = repository.settingsFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = UserSettings("system", "DEFAULT", "jalali", "fa", "standard", "USD", "glassy", candleBullishColor = "#00C853", candleBearishColor = "#FF3D00", assetClickAction = "simple", isLoaded = false)
+        initialValue = UserSettings(
+            "system",
+            "DEFAULT",
+            "jalali",
+            "fa",
+            "standard",
+            "USD",
+            "glassy",
+            candleBullishColor = "#00C853",
+            candleBearishColor = "#FF3D00",
+            assetClickAction = "simple",
+            isLoaded = false
+        )
     )
 
     fun setAssetClickAction(action: String) {
@@ -105,6 +117,7 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     }
 
     companion object {
-        fun provideFactory(repository: SettingsRepository): ViewModelProvider.Factory = Factory(repository)
+        fun provideFactory(repository: SettingsRepository): ViewModelProvider.Factory =
+            Factory(repository)
     }
 }

@@ -56,7 +56,8 @@ internal fun Modifier.chartGestures(
 ): Modifier {
     // Single gesture detector prevents transform & drag from stealing each other's events:
     // pinch zooms, zoomed 1-finger pans, and unzoomed (or held) 1-finger scrubs the crosshair.
-    return this.then(when (activeTool) {
+    return this.then(
+        when (activeTool) {
         DrawingToolType.NONE -> {
             Modifier.pointerInput(totalCandles) {
                 awaitEachGesture {
@@ -70,7 +71,8 @@ internal fun Modifier.chartGestures(
                     fun updateHoverAt(screenX: Float) {
                         val vis = getLatestVisibleCandles()
                         if (vis.isNotEmpty() && screenX in 0f..chartW) {
-                            val idx = (screenX / (chartW / vis.size)).toInt().coerceIn(0, vis.size - 1)
+                            val idx = (screenX / (chartW / vis.size)).toInt()
+                                .coerceIn(0, vis.size - 1)
                             val absIdx = getLatestStartIndex() + idx
                             setHoveredIndex(absIdx)
                             onHoverCandleChanged(getLatestCandles().getOrNull(absIdx))
@@ -106,10 +108,17 @@ internal fun Modifier.chartGestures(
                                 }
                             }
                             if (pan.x != 0f) {
-                                val currentCount = getVisibleCount().coerceIn(minZoomCandles, maxZoomCandles)
+                                val currentCount =
+                                    getVisibleCount().coerceIn(minZoomCandles, maxZoomCandles)
                                 val updatedMax = max(0, totalCandles - currentCount) * 10f
-                                val candleStep = (pan.x / chartW) * currentCount.coerceAtLeast(1) * 10f
-                                setPanOffset((getPanOffset() + candleStep).coerceIn(0f, updatedMax))
+                                val candleStep =
+                                    (pan.x / chartW) * currentCount.coerceAtLeast(1) * 10f
+                                setPanOffset(
+                                    (getPanOffset() + candleStep).coerceIn(
+                                        0f,
+                                        updatedMax
+                                    )
+                                )
                             }
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                             continue
@@ -122,7 +131,8 @@ internal fun Modifier.chartGestures(
 
                         if (!pastSlop) {
                             val dist = hypot(totalDragX, totalDragY)
-                            val heldLong = (System.currentTimeMillis() - downTime) >= viewConfiguration.longPressTimeoutMillis
+                            val heldLong =
+                                (System.currentTimeMillis() - downTime) >= viewConfiguration.longPressTimeoutMillis
                             if (heldLong && dist <= viewConfiguration.touchSlop) {
                                 pastSlop = true
                                 isCrosshairMode = true
@@ -141,8 +151,14 @@ internal fun Modifier.chartGestures(
                                 updateHoverAt(change.position.x)
                             } else if (delta.x != 0f) {
                                 val updatedMax = getLatestMaxPan() * 10f
-                                val candleStep = (delta.x / chartW) * getVisibleCount().coerceAtLeast(1) * 10f
-                                setPanOffset((getPanOffset() + candleStep).coerceIn(0f, updatedMax))
+                                val candleStep =
+                                    (delta.x / chartW) * getVisibleCount().coerceAtLeast(1) * 10f
+                                setPanOffset(
+                                    (getPanOffset() + candleStep).coerceIn(
+                                        0f,
+                                        updatedMax
+                                    )
+                                )
                             }
                             if (change.positionChanged()) change.consume()
                         } else if (down.pressed && (System.currentTimeMillis() - downTime) >= viewConfiguration.longPressTimeoutMillis) {
@@ -154,12 +170,21 @@ internal fun Modifier.chartGestures(
                 }
             }
         }
+
         DrawingToolType.HORIZONTAL_LINE, DrawingToolType.TEXT -> {
-            Modifier.pointerInput(activeTool, activeColorLong, visibleCandles, startIndex, calcMinPrice, calcMaxPrice) {
+            Modifier.pointerInput(
+                activeTool,
+                activeColorLong,
+                visibleCandles,
+                startIndex,
+                calcMinPrice,
+                calcMaxPrice
+            ) {
                 detectTapGestures { offset ->
                     val w = (size.width.toFloat() - priceAxisWidthDp.toPx()).coerceAtLeast(1f)
                     val totalH = (size.height.toFloat() - timeAxisHeightDp.toPx()).coerceAtLeast(1f)
-                    val mainH = if (rsiAnimProgress > 0.01f) totalH * (1f - 0.24f * rsiAnimProgress) else totalH
+                    val mainH =
+                        if (rsiAnimProgress > 0.01f) totalH * (1f - 0.24f * rsiAnimProgress) else totalH
                     val pt = screenToChartPoint(
                         screenX = offset.x.coerceIn(0f, w),
                         screenY = offset.y.coerceIn(0f, mainH),
@@ -184,13 +209,23 @@ internal fun Modifier.chartGestures(
                 }
             }
         }
+
         else -> {
-            Modifier.pointerInput(activeTool, activeColorLong, visibleCandles, startIndex, calcMinPrice, calcMaxPrice) {
+            Modifier.pointerInput(
+                activeTool,
+                activeColorLong,
+                visibleCandles,
+                startIndex,
+                calcMinPrice,
+                calcMaxPrice
+            ) {
                 detectDragGestures(
                     onDragStart = { offset ->
                         val w = (size.width.toFloat() - priceAxisWidthDp.toPx()).coerceAtLeast(1f)
-                        val totalH = (size.height.toFloat() - timeAxisHeightDp.toPx()).coerceAtLeast(1f)
-                        val mainH = if (rsiAnimProgress > 0.01f) totalH * (1f - 0.24f * rsiAnimProgress) else totalH
+                        val totalH =
+                            (size.height.toFloat() - timeAxisHeightDp.toPx()).coerceAtLeast(1f)
+                        val mainH =
+                            if (rsiAnimProgress > 0.01f) totalH * (1f - 0.24f * rsiAnimProgress) else totalH
                         val pt = screenToChartPoint(
                             screenX = offset.x.coerceIn(0f, w),
                             screenY = offset.y.coerceIn(0f, mainH),
@@ -203,18 +238,48 @@ internal fun Modifier.chartGestures(
                         val id = UUID.randomUUID().toString()
                         setDraftDrawing(
                             when (activeTool) {
-                                DrawingToolType.TREND_LINE -> ChartDrawing.TrendLine(id, pt, pt, activeColorLong)
-                                DrawingToolType.RAY -> ChartDrawing.Ray(id, pt, pt, activeColorLong)
-                                DrawingToolType.RECTANGLE -> ChartDrawing.Rectangle(id, pt, pt, activeColorLong)
-                                DrawingToolType.FIBONACCI -> ChartDrawing.Fibonacci(id, pt, pt, activeColorLong)
-                                DrawingToolType.BRUSH -> ChartDrawing.Brush(id, listOf(pt), activeColorLong)
+                                DrawingToolType.TREND_LINE -> ChartDrawing.TrendLine(
+                                    id,
+                                    pt,
+                                    pt,
+                                    activeColorLong
+                                )
+
+                                DrawingToolType.RAY -> ChartDrawing.Ray(
+                                    id,
+                                    pt,
+                                    pt,
+                                    activeColorLong
+                                )
+
+                                DrawingToolType.RECTANGLE -> ChartDrawing.Rectangle(
+                                    id,
+                                    pt,
+                                    pt,
+                                    activeColorLong
+                                )
+
+                                DrawingToolType.FIBONACCI -> ChartDrawing.Fibonacci(
+                                    id,
+                                    pt,
+                                    pt,
+                                    activeColorLong
+                                )
+
+                                DrawingToolType.BRUSH -> ChartDrawing.Brush(
+                                    id,
+                                    listOf(pt),
+                                    activeColorLong
+                                )
                             }
                         )
                     },
                     onDrag = { change, _ ->
                         val w = (size.width.toFloat() - priceAxisWidthDp.toPx()).coerceAtLeast(1f)
-                        val totalH = (size.height.toFloat() - timeAxisHeightDp.toPx()).coerceAtLeast(1f)
-                        val mainH = if (rsiAnimProgress > 0.01f) totalH * (1f - 0.24f * rsiAnimProgress) else totalH
+                        val totalH =
+                            (size.height.toFloat() - timeAxisHeightDp.toPx()).coerceAtLeast(1f)
+                        val mainH =
+                            if (rsiAnimProgress > 0.01f) totalH * (1f - 0.24f * rsiAnimProgress) else totalH
                         val pt = screenToChartPoint(
                             screenX = change.position.x.coerceIn(0f, w),
                             screenY = change.position.y.coerceIn(0f, mainH),
@@ -256,12 +321,30 @@ internal fun Modifier.chartKeyNavigation(
 ): Modifier = this.onKeyEvent { keyEvent ->
     if (keyEvent.type != KeyEventType.KeyDown) return@onKeyEvent false
     when (keyEvent.key) {
-        Key.DirectionLeft -> { onStepCandle(-1); true }
-        Key.DirectionRight -> { onStepCandle(1); true }
-        Key.Plus, Key.Equals, Key.PageUp, Key.ZoomIn, Key.MediaFastForward -> { onAdjustZoom(-5); true }
-        Key.Minus, Key.PageDown, Key.ZoomOut, Key.MediaRewind -> { onAdjustZoom(5); true }
-        Key.R, Key.NumPad0 -> { onResetZoom(); true }
-        Key.DirectionCenter, Key.Enter -> { onToggleHoverCenter(); true }
+        Key.DirectionLeft -> {
+            onStepCandle(-1); true
+        }
+
+        Key.DirectionRight -> {
+            onStepCandle(1); true
+        }
+
+        Key.Plus, Key.Equals, Key.PageUp, Key.ZoomIn, Key.MediaFastForward -> {
+            onAdjustZoom(-5); true
+        }
+
+        Key.Minus, Key.PageDown, Key.ZoomOut, Key.MediaRewind -> {
+            onAdjustZoom(5); true
+        }
+
+        Key.R, Key.NumPad0 -> {
+            onResetZoom(); true
+        }
+
+        Key.DirectionCenter, Key.Enter -> {
+            onToggleHoverCenter(); true
+        }
+
         else -> false
     }
 }

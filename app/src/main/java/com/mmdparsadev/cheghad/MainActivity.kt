@@ -1,10 +1,8 @@
 package com.mmdparsadev.cheghad
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -17,11 +15,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -32,13 +26,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
@@ -160,9 +151,18 @@ class MainActivity : AppCompatActivity() {
                 LocalAdaptiveDpScale provides dpScale,
                 LocalAdaptiveSpScale provides spScale
             ) {
-                val selectedAppColor = AppThemeColor.entries.find { it.name == userSettings.colorSeed } ?: AppThemeColor.DEFAULT
+                val selectedAppColor =
+                    AppThemeColor.entries.find { it.name == userSettings.colorSeed }
+                        ?: AppThemeColor.DEFAULT
 
-                var isFirstLaunch by rememberSaveable { mutableStateOf(sharedPrefs.getBoolean("first_launch", true)) }
+                var isFirstLaunch by rememberSaveable {
+                    mutableStateOf(
+                        sharedPrefs.getBoolean(
+                            "first_launch",
+                            true
+                        )
+                    )
+                }
                 var currentScreen by rememberSaveable { mutableStateOf("home") }
 
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -175,7 +175,8 @@ class MainActivity : AppCompatActivity() {
                 var isEditingCustomSort by remember { mutableStateOf(false) }
                 var marketCustomOrder by remember {
                     mutableStateOf(
-                        sharedPrefs.getString("market_custom_order", "")?.split(",")?.filter { it.isNotEmpty() } ?: emptyList()
+                        sharedPrefs.getString("market_custom_order", "")?.split(",")
+                            ?.filter { it.isNotEmpty() } ?: emptyList()
                     )
                 }
                 var bottomListSortOrder by remember { mutableStateOf("default") }
@@ -197,22 +198,36 @@ class MainActivity : AppCompatActivity() {
 
                 LaunchedEffect(Unit) {
                     viewModel.triggeredAlarmFlow.collect { (alarm, currentPrice) ->
-                        showTriggeredAlarmNotification(context, latestResources, alarm, currentPrice)
+                        showTriggeredAlarmNotification(
+                            context,
+                            latestResources,
+                            alarm,
+                            currentPrice
+                        )
                     }
                 }
 
                 var homeItemSymbols by remember {
                     mutableStateOf(
-                        (sharedPrefs.getString("home_items", "USD,EUR,GOLD,BTC,ETH") ?: "USD,EUR,GOLD,BTC,ETH").split(",")
+                        (sharedPrefs.getString("home_items", "USD,EUR,GOLD,BTC,ETH")
+                            ?: "USD,EUR,GOLD,BTC,ETH").split(",")
                     )
                 }
 
                 var timeRangeOrder by remember {
                     mutableStateOf(
-                        (sharedPrefs.getString("time_range_order", "DAY,WEEK,MONTH,YEAR") ?: "DAY,WEEK,MONTH,YEAR")
+                        (sharedPrefs.getString("time_range_order", "DAY,WEEK,MONTH,YEAR")
+                            ?: "DAY,WEEK,MONTH,YEAR")
                             .split(",")
                             .mapNotNull { id -> TimeRange.entries.find { it.id == id } }
-                            .ifEmpty { listOf(TimeRange.DAY, TimeRange.WEEK, TimeRange.MONTH, TimeRange.YEAR) }
+                            .ifEmpty {
+                                listOf(
+                                    TimeRange.DAY,
+                                    TimeRange.WEEK,
+                                    TimeRange.MONTH,
+                                    TimeRange.YEAR
+                                )
+                            }
                     )
                 }
 
@@ -225,7 +240,10 @@ class MainActivity : AppCompatActivity() {
 
                 var disabledNewsCategories by remember {
                     mutableStateOf(
-                        (sharedPrefs.getStringSet("disabled_news_categories", defaultDisabledCategories)
+                        (sharedPrefs.getStringSet(
+                            "disabled_news_categories",
+                            defaultDisabledCategories
+                        )
                             ?: defaultDisabledCategories).toSet()
                     )
                 }
@@ -239,7 +257,8 @@ class MainActivity : AppCompatActivity() {
 
                 var bookmarkedNewsIds by remember {
                     mutableStateOf(
-                        (sharedPrefs.getStringSet("bookmarked_news_ids", emptySet()) ?: emptySet()).toSet()
+                        (sharedPrefs.getStringSet("bookmarked_news_ids", emptySet())
+                            ?: emptySet()).toSet()
                     )
                 }
 
@@ -253,13 +272,19 @@ class MainActivity : AppCompatActivity() {
                 LaunchedEffect(Unit) {
                     delay(1500)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) != PackageManager.PERMISSION_GRANTED
                     ) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                     if (BuildConfig.ENABLE_SELF_UPDATE) {
                         UpdateWorker.schedulePeriodicCheck(context)
-                        UpdateManager.checkForUpdate(BuildConfig.VERSION_NAME, userSettings.downloadBetaVersions).onSuccess { release ->
+                        UpdateManager.checkForUpdate(
+                            BuildConfig.VERSION_NAME,
+                            userSettings.downloadBetaVersions
+                        ).onSuccess { release ->
                             if (release != null) {
                                 UpdateManager.setPendingUpdate(release)
                             }
@@ -275,14 +300,19 @@ class MainActivity : AppCompatActivity() {
 
                 LaunchedEffect(uiState.showSuccessMessage) {
                     if (uiState.showSuccessMessage) {
-                        Toast.makeText(context, resources.getString(R.string.success_updated), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            resources.getString(R.string.success_updated),
+                            Toast.LENGTH_SHORT
+                        ).show()
                         viewModel.clearSuccessMessage()
                     }
                 }
 
                 LaunchedEffect(uiState.errorMessageResId) {
                     uiState.errorMessageResId?.let { errorId ->
-                        Toast.makeText(context, resources.getString(errorId), Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, resources.getString(errorId), Toast.LENGTH_LONG)
+                            .show()
                         viewModel.clearErrorMessage()
                     }
                 }
@@ -308,7 +338,11 @@ class MainActivity : AppCompatActivity() {
                             onComplete = { langCode, theme ->
                                 settingsViewModel.setDigitType(if (langCode == "en") "en" else "fa")
                                 settingsViewModel.setThemeMode(theme)
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(langCode))
+                                AppCompatDelegate.setApplicationLocales(
+                                    LocaleListCompat.forLanguageTags(
+                                        langCode
+                                    )
+                                )
                                 sharedPrefs.edit { putBoolean("first_launch", false) }
                                 isFirstLaunch = false
                             }
@@ -327,15 +361,27 @@ class MainActivity : AppCompatActivity() {
                                 bottomListSortOrder = bottomListSortOrder,
                                 onSortOrderSelected = { bottomListSortOrder = it },
                                 isEditingCustomSort = isEditingCustomSort,
-                                onToggleEditCustomSort = { isEditingCustomSort = !isEditingCustomSort },
+                                onToggleEditCustomSort = {
+                                    isEditingCustomSort = !isEditingCustomSort
+                                },
                                 marketCustomOrder = marketCustomOrder,
                                 onMarketCustomOrderChanged = { marketCustomOrder = it },
                                 onPersistCustomOrder = { order ->
-                                    sharedPrefs.edit { putString("market_custom_order", order.joinToString(",")) }
+                                    sharedPrefs.edit {
+                                        putString(
+                                            "market_custom_order",
+                                            order.joinToString(",")
+                                        )
+                                    }
                                 },
                                 onHomeSymbolsChanged = { newSymbols ->
                                     homeItemSymbols = newSymbols
-                                    sharedPrefs.edit { putString("home_items", newSymbols.joinToString(",")) }
+                                    sharedPrefs.edit {
+                                        putString(
+                                            "home_items",
+                                            newSymbols.joinToString(",")
+                                        )
+                                    }
                                 },
                                 onRefresh = { viewModel.refreshData() },
                                 onCategorySelected = { viewModel.setCategory(it) },
@@ -343,19 +389,27 @@ class MainActivity : AppCompatActivity() {
                                 onAssetHide = { id ->
                                     val hiddenItem = uiState.items.find { it.id == id }
                                     viewModel.hideCurrencyForItem(id)
-                                    val label = hiddenItem?.let { getLocalizedTitle(it.symbol, it.title) } ?: id
+                                    val label =
+                                        hiddenItem?.let { getLocalizedTitle(it.symbol, it.title) }
+                                            ?: id
                                     Toast.makeText(
                                         context,
                                         resources.getString(R.string.asset_hidden_toast, label),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 },
-                                onFetchNews = { viewModel.fetchNews(disabledNewsAgencies, userSettings.newsEnabled) },
+                                onFetchNews = {
+                                    viewModel.fetchNews(
+                                        disabledNewsAgencies,
+                                        userSettings.newsEnabled
+                                    )
+                                },
                                 disabledNewsCategories = disabledNewsCategories,
                                 disabledNewsAgencies = disabledNewsAgencies,
                                 bookmarkedNewsIds = bookmarkedNewsIds,
                                 onToggleNewsBookmark = { articleId ->
-                                    val next = if (articleId in bookmarkedNewsIds) bookmarkedNewsIds - articleId else bookmarkedNewsIds + articleId
+                                    val next =
+                                        if (articleId in bookmarkedNewsIds) bookmarkedNewsIds - articleId else bookmarkedNewsIds + articleId
                                     bookmarkedNewsIds = next
                                     sharedPrefs.edit { putStringSet("bookmarked_news_ids", next) }
                                 },
@@ -363,14 +417,23 @@ class MainActivity : AppCompatActivity() {
                                     settingsViewModel.setNewsEnabled(true)
                                     if (disabledNewsCategories.size >= NewsCategory.entries.count { it != NewsCategory.All }) {
                                         disabledNewsCategories = emptySet()
-                                        sharedPrefs.edit { putStringSet("disabled_news_categories", emptySet()) }
+                                        sharedPrefs.edit {
+                                            putStringSet(
+                                                "disabled_news_categories",
+                                                emptySet()
+                                            )
+                                        }
                                     }
                                     showAgenciesSheet = true
                                     currentScreen = "settings"
                                 },
                                 onLanguageSelected = { langCode ->
                                     settingsViewModel.setDigitType(if (langCode == "en") "en" else "fa")
-                                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(langCode))
+                                    AppCompatDelegate.setApplicationLocales(
+                                        LocaleListCompat.forLanguageTags(
+                                            langCode
+                                        )
+                                    )
                                 },
                                 onThemeSelected = { settingsViewModel.setThemeMode(it) },
                                 onCalendarSelected = { settingsViewModel.setCalendarType(it) },
@@ -380,15 +443,29 @@ class MainActivity : AppCompatActivity() {
                                 timeRangeOrder = timeRangeOrder,
                                 onTimeRangeOrderChanged = { newOrder ->
                                     timeRangeOrder = newOrder
-                                    sharedPrefs.edit { putString("time_range_order", newOrder.joinToString(",") { it.id }) }
+                                    sharedPrefs.edit {
+                                        putString(
+                                            "time_range_order",
+                                            newOrder.joinToString(",") { it.id })
+                                    }
                                 },
                                 onDisabledNewsCategoriesChanged = { newSet ->
                                     disabledNewsCategories = newSet
-                                    sharedPrefs.edit { putStringSet("disabled_news_categories", newSet) }
+                                    sharedPrefs.edit {
+                                        putStringSet(
+                                            "disabled_news_categories",
+                                            newSet
+                                        )
+                                    }
                                 },
                                 onDisabledNewsAgenciesChanged = { newSet ->
                                     disabledNewsAgencies = newSet
-                                    sharedPrefs.edit { putStringSet("disabled_news_agencies", newSet) }
+                                    sharedPrefs.edit {
+                                        putStringSet(
+                                            "disabled_news_agencies",
+                                            newSet
+                                        )
+                                    }
                                     settingsViewModel.setNewsEnabled(newSet.size < NewsRepository.AGENCIES.size)
                                 },
                                 showAgenciesSheet = showAgenciesSheet,
@@ -399,7 +476,10 @@ class MainActivity : AppCompatActivity() {
                                         isCheckingUpdatesManually = true
                                         coroutineScope.launch {
                                             val currentVersion = BuildConfig.VERSION_NAME
-                                            val result = UpdateManager.checkForUpdate(currentVersion, userSettings.downloadBetaVersions)
+                                            val result = UpdateManager.checkForUpdate(
+                                                currentVersion,
+                                                userSettings.downloadBetaVersions
+                                            )
                                             isCheckingUpdatesManually = false
                                             result.fold(
                                                 onSuccess = { release ->
@@ -408,7 +488,10 @@ class MainActivity : AppCompatActivity() {
                                                     } else {
                                                         Toast.makeText(
                                                             context,
-                                                            resources.getString(R.string.update_already_latest, currentVersion),
+                                                            resources.getString(
+                                                                R.string.update_already_latest,
+                                                                currentVersion
+                                                            ),
                                                             Toast.LENGTH_LONG
                                                         ).show()
                                                     }
@@ -424,12 +507,36 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     }
                                 },
-                                onDownloadBetaVersionsChanged = { settingsViewModel.setDownloadBetaVersions(it) },
-                                onLockscreenWidgetCurrencySelected = { settingsViewModel.setLockscreenWidgetCurrencyId(it) },
-                                onLockscreenWidgetThemeSelected = { settingsViewModel.setLockscreenWidgetTheme(it) },
-                                onCandleBullishColorSelected = { settingsViewModel.setCandleBullishColor(it) },
-                                onCandleBearishColorSelected = { settingsViewModel.setCandleBearishColor(it) },
-                                onAssetClickActionSelected = { settingsViewModel.setAssetClickAction(it) },
+                                onDownloadBetaVersionsChanged = {
+                                    settingsViewModel.setDownloadBetaVersions(
+                                        it
+                                    )
+                                },
+                                onLockscreenWidgetCurrencySelected = {
+                                    settingsViewModel.setLockscreenWidgetCurrencyId(
+                                        it
+                                    )
+                                },
+                                onLockscreenWidgetThemeSelected = {
+                                    settingsViewModel.setLockscreenWidgetTheme(
+                                        it
+                                    )
+                                },
+                                onCandleBullishColorSelected = {
+                                    settingsViewModel.setCandleBullishColor(
+                                        it
+                                    )
+                                },
+                                onCandleBearishColorSelected = {
+                                    settingsViewModel.setCandleBearishColor(
+                                        it
+                                    )
+                                },
+                                onAssetClickActionSelected = {
+                                    settingsViewModel.setAssetClickAction(
+                                        it
+                                    )
+                                },
                                 selectedTechnicalAsset = selectedTechnicalAsset,
                                 selectedTechnicalSymbol = selectedTechnicalSymbol,
                                 onBackFromTechnical = { currentScreen = "home" },
@@ -450,7 +557,14 @@ class MainActivity : AppCompatActivity() {
                             selectedAlarmForEdit = selectedAlarmForEdit,
                             availableUpdateRelease = availableUpdateRelease,
                             onRefreshData = { viewModel.refreshData() },
-                            onFetchHistory = { item, range -> viewModel.fetchHistory(item.symbol, range.id, item.currentPrice, item.changePercentage) },
+                            onFetchHistory = { item, range ->
+                                viewModel.fetchHistory(
+                                    item.symbol,
+                                    range.id,
+                                    item.currentPrice,
+                                    item.changePercentage
+                                )
+                            },
                             onDismissItemDetail = { selectedItemForDetail = null },
                             onOpenTechnicalChart = { item -> openTechnicalChart(item) },
                             onSaveNewAlarm = { item, price, isAbove ->

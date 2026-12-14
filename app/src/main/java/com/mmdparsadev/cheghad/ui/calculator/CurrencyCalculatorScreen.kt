@@ -93,9 +93,7 @@ import com.mmdparsadev.cheghad.utils.isIndexAsset
 import com.mmdparsadev.cheghad.utils.parseTargetPrice
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.Locale
 
 @Composable
 fun CurrencyCalculatorScreen(
@@ -111,15 +109,25 @@ fun CurrencyCalculatorScreen(
         items.find { it.symbol.equals("USD", ignoreCase = true) }?.currentPrice ?: 0.0
     }
 
-    var calcSelectedItemId by rememberSaveable { mutableStateOf(convertibleItems.firstOrNull()?.id ?: "") }
-    val selectedItem = convertibleItems.find { it.id == calcSelectedItemId } ?: convertibleItems.firstOrNull()
+    var calcSelectedItemId by rememberSaveable {
+        mutableStateOf(
+            convertibleItems.firstOrNull()?.id ?: ""
+        )
+    }
+    val selectedItem =
+        convertibleItems.find { it.id == calcSelectedItemId } ?: convertibleItems.firstOrNull()
 
     var quantityInput by rememberSaveable { mutableStateOf("1") }
     var tomanInput by rememberSaveable { mutableStateOf("") }
     var calculationMode by rememberSaveable { mutableIntStateOf(0) }
 
-    val calcPrefs = remember(context) { context.getSharedPreferences("calculator_prefs", Context.MODE_PRIVATE) }
-    var historyJson by rememberSaveable { mutableStateOf(calcPrefs.getString("calc_history", "[]") ?: "[]") }
+    val calcPrefs =
+        remember(context) { context.getSharedPreferences("calculator_prefs", Context.MODE_PRIVATE) }
+    var historyJson by rememberSaveable {
+        mutableStateOf(
+            calcPrefs.getString("calc_history", "[]") ?: "[]"
+        )
+    }
     val historyList = remember(historyJson) {
         try {
             Json.decodeFromString<List<CalculationHistoryItem>>(historyJson)
@@ -164,7 +172,9 @@ fun CurrencyCalculatorScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (isTv) Modifier.widthIn(max = 880.dp).padding(horizontal = 32.dp, vertical = 16.dp)
+                    if (isTv) Modifier
+                        .widthIn(max = 880.dp)
+                        .padding(horizontal = 32.dp, vertical = 16.dp)
                     else Modifier.padding(16.dp)
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -206,12 +216,18 @@ fun CurrencyCalculatorScreen(
                         .scale(historyFocus.scale)
                         .clip(CircleShape)
                         .background(
-                            if (historyFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                            if (historyFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
+                                alpha = 0.65f
+                            )
                             else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
                         )
                         .then(
                             if (historyFocus.isFocused) {
-                                Modifier.border(historyFocus.borderWidth, historyFocus.borderColor, CircleShape)
+                                Modifier.border(
+                                    historyFocus.borderWidth,
+                                    historyFocus.borderColor,
+                                    CircleShape
+                                )
                             } else Modifier
                         )
                         .clickable(
@@ -231,7 +247,8 @@ fun CurrencyCalculatorScreen(
                         AnimatedContent(
                             targetState = latestItem,
                             transitionSpec = {
-                                (slideInVertically { it } + fadeIn()).togetherWith(slideOutVertically { -it } + fadeOut())
+                                (slideInVertically { it } + fadeIn()).togetherWith(
+                                    slideOutVertically { -it } + fadeOut())
                             },
                             label = "HistoryCapsuleAnim"
                         ) { item ->
@@ -308,10 +325,16 @@ fun CurrencyCalculatorScreen(
                                             }
                                         },
                                         interactionSource = clearFocus.interactionSource,
-                                        border = if (clearFocus.isFocused) BorderStroke(clearFocus.borderWidth, clearFocus.borderColor) else null,
+                                        border = if (clearFocus.isFocused) BorderStroke(
+                                            clearFocus.borderWidth,
+                                            clearFocus.borderColor
+                                        ) else null,
                                         modifier = Modifier.scale(clearFocus.scale)
                                     ) {
-                                        Text(stringResource(R.string.clear_history), color = MaterialTheme.colorScheme.error)
+                                        Text(
+                                            stringResource(R.string.clear_history),
+                                            color = MaterialTheme.colorScheme.error
+                                        )
                                     }
                                 }
                             }
@@ -320,7 +343,9 @@ fun CurrencyCalculatorScreen(
 
                             if (historyList.isEmpty()) {
                                 Box(
-                                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(150.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -370,11 +395,33 @@ fun CurrencyCalculatorScreen(
                 transitionSpec = {
                     val emphasizedEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
                     if (targetState > initialState) {
-                        (slideInHorizontally(tween(300, easing = emphasizedEasing)) { (it * 0.1f).toInt() } + fadeIn(tween(300)))
-                            .togetherWith(slideOutHorizontally(tween(300, easing = emphasizedEasing)) { -(it * 0.1f).toInt() } + fadeOut(tween(150)))
+                        (slideInHorizontally(
+                            tween(
+                                300,
+                                easing = emphasizedEasing
+                            )
+                        ) { (it * 0.1f).toInt() } + fadeIn(tween(300)))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    tween(
+                                        300,
+                                        easing = emphasizedEasing
+                                    )
+                                ) { -(it * 0.1f).toInt() } + fadeOut(tween(150)))
                     } else {
-                        (slideInHorizontally(tween(300, easing = emphasizedEasing)) { -(it * 0.1f).toInt() } + fadeIn(tween(300)))
-                            .togetherWith(slideOutHorizontally(tween(300, easing = emphasizedEasing)) { (it * 0.1f).toInt() } + fadeOut(tween(150)))
+                        (slideInHorizontally(
+                            tween(
+                                300,
+                                easing = emphasizedEasing
+                            )
+                        ) { -(it * 0.1f).toInt() } + fadeIn(tween(300)))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    tween(
+                                        300,
+                                        easing = emphasizedEasing
+                                    )
+                                ) { (it * 0.1f).toInt() } + fadeOut(tween(150)))
                     }.using(SizeTransform(clip = false))
                 },
                 label = "CalculatorModeTransition"
@@ -397,8 +444,11 @@ fun CurrencyCalculatorScreen(
 
                             ExpressiveConnectedButtonGroup(
                                 itemsCount = convertibleItems.size,
-                                selectedIndex = convertibleItems.indexOf(selectedItem).coerceAtLeast(0),
-                                onSelect = { index -> calcSelectedItemId = convertibleItems[index].id },
+                                selectedIndex = convertibleItems.indexOf(selectedItem)
+                                    .coerceAtLeast(0),
+                                onSelect = { index ->
+                                    calcSelectedItemId = convertibleItems[index].id
+                                },
                                 scrollable = true,
                                 height = 44.dp,
                                 spacing = 4.dp
@@ -413,7 +463,11 @@ fun CurrencyCalculatorScreen(
                                         modifier = Modifier
                                             .size(22.dp)
                                             .clip(CircleShape)
-                                            .background(if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f) else MaterialTheme.colorScheme.primaryContainer),
+                                            .background(
+                                                if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(
+                                                    alpha = 0.22f
+                                                ) else MaterialTheme.colorScheme.primaryContainer
+                                            ),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
@@ -442,10 +496,15 @@ fun CurrencyCalculatorScreen(
                                 singleLine = true,
                                 shape = RoundedCornerShape(24.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(
+                                        alpha = 0.3f
+                                    ),
                                     focusedBorderColor = MaterialTheme.colorScheme.primary
                                 ),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Done
+                                )
                             )
 
                             Spacer(modifier = Modifier.height(20.dp))
@@ -479,12 +538,17 @@ fun CurrencyCalculatorScreen(
                                         AnimatedContent(
                                             targetState = totalToman,
                                             transitionSpec = {
-                                                (slideInVertically { it } + fadeIn()).togetherWith(slideOutVertically { -it } + fadeOut())
+                                                (slideInVertically { it } + fadeIn()).togetherWith(
+                                                    slideOutVertically { -it } + fadeOut())
                                             },
                                             label = "ResultAnimation"
                                         ) { value ->
                                             Text(
-                                                text = formatCalculatorToman(value, digitType, stringResource(R.string.currency_toman)),
+                                                text = formatCalculatorToman(
+                                                    value,
+                                                    digitType,
+                                                    stringResource(R.string.currency_toman)
+                                                ),
                                                 fontSize = 24.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = MaterialTheme.colorScheme.onPrimary
@@ -513,14 +577,20 @@ fun CurrencyCalculatorScreen(
                                         },
                                         interactionSource = saveBtnFocus.interactionSource,
                                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = if (saveBtnFocus.isFocused) 0.4f else 0.2f),
+                                            containerColor = MaterialTheme.colorScheme.onPrimary.copy(
+                                                alpha = if (saveBtnFocus.isFocused) 0.4f else 0.2f
+                                            ),
                                             contentColor = MaterialTheme.colorScheme.onPrimary
                                         ),
                                         modifier = Modifier
                                             .scale(saveBtnFocus.scale)
                                             .then(
                                                 if (saveBtnFocus.isFocused) {
-                                                    Modifier.border(saveBtnFocus.borderWidth, saveBtnFocus.borderColor, CircleShape)
+                                                    Modifier.border(
+                                                        saveBtnFocus.borderWidth,
+                                                        saveBtnFocus.borderColor,
+                                                        CircleShape
+                                                    )
                                                 } else Modifier
                                             )
                                     ) {
@@ -567,10 +637,15 @@ fun CurrencyCalculatorScreen(
                                     }
                                 },
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(
+                                        alpha = 0.3f
+                                    ),
                                     focusedBorderColor = MaterialTheme.colorScheme.primary
                                 ),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Done
+                                )
                             )
 
                             Spacer(modifier = Modifier.height(24.dp))
@@ -585,13 +660,18 @@ fun CurrencyCalculatorScreen(
                             val isTomanOverflow = tomanEntered.isInfinite() || tomanEntered.isNaN()
                             convertibleItems.forEach { item ->
                                 val itemTomanPrice = resolveTomanUnitPrice(item, usdTomanRate)
-                                val calculatedAmount = if (itemTomanPrice > 0.0) tomanEntered / itemTomanPrice else 0.0
+                                val calculatedAmount =
+                                    if (itemTomanPrice > 0.0) tomanEntered / itemTomanPrice else 0.0
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 6.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(
+                                                alpha = 0.3f
+                                            )
+                                        )
                                         .padding(14.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
@@ -612,17 +692,27 @@ fun CurrencyCalculatorScreen(
                                             )
                                         }
                                         Spacer(modifier = Modifier.width(10.dp))
-                                        Text(getLocalizedTitle(item.symbol, item.title), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                        Text(
+                                            getLocalizedTitle(item.symbol, item.title),
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 14.sp
+                                        )
                                     }
                                     AnimatedContent(
                                         targetState = calculatedAmount,
                                         transitionSpec = {
-                                            (slideInVertically { it } + fadeIn()).togetherWith(slideOutVertically { -it } + fadeOut())
+                                            (slideInVertically { it } + fadeIn()).togetherWith(
+                                                slideOutVertically { -it } + fadeOut())
                                         },
                                         label = "EquivalentAnimation"
                                     ) { amount ->
                                         Text(
-                                            text = formatCalculatorAssetAmount(amount, item.symbol, digitType, isTomanOverflow),
+                                            text = formatCalculatorAssetAmount(
+                                                amount,
+                                                item.symbol,
+                                                digitType,
+                                                isTomanOverflow
+                                            ),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 15.sp,
                                             color = MaterialTheme.colorScheme.primary
@@ -647,7 +737,10 @@ fun CurrencyCalculatorScreen(
                                         HapticUtils.vibrate(context, HapticType.MEDIUM)
                                         updateHistoryJson("[]")
                                     }) {
-                                        Text(stringResource(R.string.clear_history), fontSize = 12.sp)
+                                        Text(
+                                            stringResource(R.string.clear_history),
+                                            fontSize = 12.sp
+                                        )
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))

@@ -2,7 +2,11 @@ package com.mmdparsadev.cheghad.data.repository
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -41,8 +45,10 @@ class SettingsRepository(val context: Context) {
             val calendarType = preferences[PreferencesKeys.CALENDAR_TYPE] ?: "jalali"
             val digitType = preferences[PreferencesKeys.DIGIT_TYPE] ?: "fa"
             val colorSchemeMode = preferences[PreferencesKeys.COLOR_SCHEME_MODE] ?: "standard"
-            val lockscreenWidgetCurrencyId = preferences[PreferencesKeys.LOCKSCREEN_WIDGET_CURRENCY_ID] ?: "USD"
-            val lockscreenWidgetTheme = preferences[PreferencesKeys.LOCKSCREEN_WIDGET_THEME] ?: "glassy"
+            val lockscreenWidgetCurrencyId =
+                preferences[PreferencesKeys.LOCKSCREEN_WIDGET_CURRENCY_ID] ?: "USD"
+            val lockscreenWidgetTheme =
+                preferences[PreferencesKeys.LOCKSCREEN_WIDGET_THEME] ?: "glassy"
             val downloadBetaVersions = preferences[PreferencesKeys.DOWNLOAD_BETA_VERSIONS] ?: false
             val newsEnabled = preferences[PreferencesKeys.NEWS_ENABLED] ?: false
             val candleBullishColor = preferences[PreferencesKeys.CANDLE_BULLISH_COLOR] ?: "#00C853"

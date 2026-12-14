@@ -75,7 +75,10 @@ fun BottomNavigationBar(currentScreen: String, onScreenSelected: (String) -> Uni
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (!isTv) Modifier.navigationBarsPadding() else Modifier)
-                .padding(vertical = if (isTv) 8.dp else 12.dp, horizontal = if (isTv) 24.dp else 0.dp),
+                .padding(
+                    vertical = if (isTv) 8.dp else 12.dp,
+                    horizontal = if (isTv) 24.dp else 0.dp
+                ),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -104,8 +107,14 @@ private fun NavBarItem(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isHighlighted = isSelected || (isTv && isFocused)
 
-    val alphaAnim by animateFloatAsState(targetValue = if (isHighlighted) 1f else 0.6f, label = "AlphaAnim")
-    val scaleAnim by animateFloatAsState(targetValue = if (isTv && isFocused) 1.12f else 1f, label = "ScaleAnim")
+    val alphaAnim by animateFloatAsState(
+        targetValue = if (isHighlighted) 1f else 0.6f,
+        label = "AlphaAnim"
+    )
+    val scaleAnim by animateFloatAsState(
+        targetValue = if (isTv && isFocused) 1.12f else 1f,
+        label = "ScaleAnim"
+    )
     val bgColor by animateColorAsState(
         targetValue = if (isHighlighted) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
         label = "BgColorAnim"

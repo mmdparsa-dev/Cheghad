@@ -127,8 +127,12 @@ fun DrawingToolbar(
             ) {
                 val tools = listOf(
                     DrawingToolType.NONE to (Icons.Default.PanTool to stringResource(R.string.tech_tool_pan)),
-                    DrawingToolType.TREND_LINE to (Icons.AutoMirrored.Filled.ShowChart to stringResource(R.string.tech_tool_trend)),
-                    DrawingToolType.HORIZONTAL_LINE to (Icons.Default.HorizontalRule to stringResource(R.string.tech_tool_hline)),
+                    DrawingToolType.TREND_LINE to (Icons.AutoMirrored.Filled.ShowChart to stringResource(
+                        R.string.tech_tool_trend
+                    )),
+                    DrawingToolType.HORIZONTAL_LINE to (Icons.Default.HorizontalRule to stringResource(
+                        R.string.tech_tool_hline
+                    )),
                     DrawingToolType.RAY to (Icons.Default.NorthEast to stringResource(R.string.tech_tool_ray)),
                     DrawingToolType.RECTANGLE to (Icons.Default.CropSquare to stringResource(R.string.tech_tool_rect)),
                     DrawingToolType.FIBONACCI to (Icons.Default.AutoGraph to stringResource(R.string.tech_tool_fib)),
@@ -146,7 +150,9 @@ fun DrawingToolbar(
                         label = "toolBg"
                     )
                     val animatedBorderColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = 0.35f
+                        ),
                         animationSpec = tween(240, easing = FastOutSlowInEasing),
                         label = "toolBorder"
                     )
@@ -157,7 +163,10 @@ fun DrawingToolbar(
                     )
                     val animatedScale by animateFloatAsState(
                         targetValue = if (isSelected) 1.05f else 1.0f,
-                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
                         label = "toolScale"
                     )
                     val toolFocus = rememberTvFocusState(
@@ -213,7 +222,10 @@ fun DrawingToolbar(
                             toolbarScope.launch {
                                 launch {
                                     undoRotation.snapTo(0f)
-                                    undoRotation.animateTo(-360f, tween(360, easing = FastOutSlowInEasing))
+                                    undoRotation.animateTo(
+                                        -360f,
+                                        tween(360, easing = FastOutSlowInEasing)
+                                    )
                                     undoRotation.snapTo(0f)
                                 }
                                 launch {
@@ -239,7 +251,9 @@ fun DrawingToolbar(
                                 scaleX = undoScale.value
                                 scaleY = undoScale.value
                             },
-                        tint = if (canUndo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                        tint = if (canUndo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.4f
+                        )
                     )
                 }
 
@@ -277,7 +291,9 @@ fun DrawingToolbar(
                                 scaleX = clearScale.value
                                 scaleY = clearScale.value
                             },
-                        tint = if (canClear) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                        tint = if (canClear) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.4f
+                        )
                     )
                 }
             }
@@ -323,7 +339,9 @@ fun DrawingToolbar(
                             label = "colorBorderWidth"
                         )
                         val animatedBorderColor by animateColorAsState(
-                            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f),
+                            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(
+                                alpha = 0.4f
+                            ),
                             animationSpec = tween(200),
                             label = "colorBorderColor"
                         )
@@ -376,12 +394,19 @@ fun DrawingToolbar(
                     AnimatedContent(
                         targetState = activeTool,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(150))
+                            fadeIn(animationSpec = tween(200)) togetherWith fadeOut(
+                                animationSpec = tween(
+                                    150
+                                )
+                            )
                         },
                         label = "hintAnim"
                     ) { tool ->
                         val hintText = when (tool) {
-                            DrawingToolType.HORIZONTAL_LINE, DrawingToolType.TEXT -> stringResource(R.string.tech_tool_hint_tap)
+                            DrawingToolType.HORIZONTAL_LINE, DrawingToolType.TEXT -> stringResource(
+                                R.string.tech_tool_hint_tap
+                            )
+
                             else -> stringResource(R.string.tech_tool_hint_drag)
                         }
                         Text(
@@ -445,10 +470,16 @@ internal fun TechnicalNoteInputDialog(
             TextButton(
                 onClick = onConfirm,
                 interactionSource = confirmFocus.interactionSource,
-                border = if (confirmFocus.isFocused) BorderStroke(confirmFocus.borderWidth, confirmFocus.borderColor) else null,
+                border = if (confirmFocus.isFocused) BorderStroke(
+                    confirmFocus.borderWidth,
+                    confirmFocus.borderColor
+                ) else null,
                 modifier = Modifier.scale(confirmFocus.scale)
             ) {
-                Text(stringResource(R.string.tech_note_dialog_confirm), fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.tech_note_dialog_confirm),
+                    fontWeight = FontWeight.Bold
+                )
             }
         },
         dismissButton = {
@@ -463,7 +494,10 @@ internal fun TechnicalNoteInputDialog(
             TextButton(
                 onClick = onDismiss,
                 interactionSource = cancelFocus.interactionSource,
-                border = if (cancelFocus.isFocused) BorderStroke(cancelFocus.borderWidth, cancelFocus.borderColor) else null,
+                border = if (cancelFocus.isFocused) BorderStroke(
+                    cancelFocus.borderWidth,
+                    cancelFocus.borderColor
+                ) else null,
                 modifier = Modifier.scale(cancelFocus.scale)
             ) {
                 Text(stringResource(R.string.cancel))

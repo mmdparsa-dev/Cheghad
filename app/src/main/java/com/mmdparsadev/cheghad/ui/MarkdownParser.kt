@@ -123,7 +123,10 @@ fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
                 if (nextTrimmed.startsWith(">")) {
                     quoteLines.add(nextTrimmed.removePrefix(">").trim())
                     i++
-                } else if (nextTrimmed.isNotEmpty() && !nextTrimmed.startsWith("#") && !nextTrimmed.startsWith("```")) {
+                } else if (nextTrimmed.isNotEmpty() && !nextTrimmed.startsWith("#") && !nextTrimmed.startsWith(
+                        "```"
+                    )
+                ) {
                     quoteLines.add(nextTrimmed)
                     i++
                 } else {
@@ -250,7 +253,8 @@ private fun AnnotatedString.Builder.parseInline(
                                 } else {
                                     try {
                                         uriHandler?.openUri(annotation.url)
-                                    } catch (_: Exception) {}
+                                    } catch (_: Exception) {
+                                    }
                                 }
                             }
                         }
@@ -366,7 +370,8 @@ private fun AnnotatedString.Builder.parseInline(
             if (isStartOfWord) {
                 val closeIndex = text.indexOf('_', index + 1)
                 if (closeIndex in (index + 1) until end) {
-                    val isEndOfWord = closeIndex + 1 == end || text[closeIndex + 1].isWhitespace() || !text[closeIndex + 1].isLetterOrDigit()
+                    val isEndOfWord =
+                        closeIndex + 1 == end || text[closeIndex + 1].isWhitespace() || !text[closeIndex + 1].isLetterOrDigit()
                     if (isEndOfWord) {
                         pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
                         parseInline(
@@ -413,7 +418,8 @@ private fun AnnotatedString.Builder.parseInline(
                             } else {
                                 try {
                                     uriHandler?.openUri(annotation.url)
-                                } catch (_: Exception) {}
+                                } catch (_: Exception) {
+                                }
                             }
                         }
                     }
@@ -449,7 +455,8 @@ private fun AnnotatedString.Builder.parseInline(
                             } else {
                                 try {
                                     uriHandler?.openUri(annotation.url)
-                                } catch (_: Exception) {}
+                                } catch (_: Exception) {
+                                }
                             }
                         }
                     }

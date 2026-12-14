@@ -9,7 +9,8 @@ import com.mmdparsadev.cheghad.utils.formatPriceInput
 import com.mmdparsadev.cheghad.utils.formatPriceTextFieldValue
 import com.mmdparsadev.cheghad.utils.formatTargetPrice
 import com.mmdparsadev.cheghad.utils.parseTargetPrice
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PriceFormattingTest {
@@ -85,7 +86,10 @@ class PriceFormattingTest {
         assertEquals("Overflow", formatPrice(Double.NaN, "en"))
         assertEquals("Overflow", formatCalculatorToman(Double.POSITIVE_INFINITY, "en", "Toman"))
         assertEquals("Overflow", formatCalculatorAssetAmount(Double.POSITIVE_INFINITY, "USD", "fa"))
-        assertEquals("Overflow", formatCalculatorAssetAmount(0.0, "USD", "en", inputOverflow = true))
+        assertEquals(
+            "Overflow",
+            formatCalculatorAssetAmount(0.0, "USD", "en", inputOverflow = true)
+        )
         assertEquals("100,000 Toman", formatCalculatorToman(100_000.0, "en", "Toman"))
         assertEquals("1.5000 USD", formatCalculatorAssetAmount(1.5, "USD", "en"))
     }

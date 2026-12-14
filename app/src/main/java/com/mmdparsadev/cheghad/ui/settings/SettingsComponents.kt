@@ -137,7 +137,9 @@ fun SettingsSwitchRow(
         focusedScale = 1.015f,
         focusedBorderWidth = adaptiveDp(2.5f),
         unfocusedBorderWidth = if (isChecked) adaptiveDp(1.5f) else adaptiveDp(1f),
-        unfocusedBorderColor = if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+        unfocusedBorderColor = if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = 0.6f
+        )
     )
     OutlinedCard(
         onClick = {
@@ -184,7 +186,9 @@ fun SettingsSwitchRow(
                     style = MaterialTheme.typography.bodyLarge,
                     fontSize = adaptiveSp(14f),
                     fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isChecked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                    color = if (isChecked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(
+                        alpha = 0.8f
+                    )
                 )
                 if (description != null) {
                     Spacer(modifier = Modifier.height(adaptiveDp(2f)))
@@ -272,8 +276,20 @@ internal fun SettingsNewsAndFooterSection(
         categories.forEachIndexed { index, (cat, titleRes) ->
             val isChecked = !disabledNewsCategories.contains(cat.name)
             val shape = when (index) {
-                0 -> RoundedCornerShape(topStart = adaptiveDp(18f), topEnd = adaptiveDp(18f), bottomStart = adaptiveDp(4f), bottomEnd = adaptiveDp(4f))
-                categories.lastIndex -> RoundedCornerShape(topStart = adaptiveDp(4f), topEnd = adaptiveDp(4f), bottomStart = adaptiveDp(18f), bottomEnd = adaptiveDp(18f))
+                0 -> RoundedCornerShape(
+                    topStart = adaptiveDp(18f),
+                    topEnd = adaptiveDp(18f),
+                    bottomStart = adaptiveDp(4f),
+                    bottomEnd = adaptiveDp(4f)
+                )
+
+                categories.lastIndex -> RoundedCornerShape(
+                    topStart = adaptiveDp(4f),
+                    topEnd = adaptiveDp(4f),
+                    bottomStart = adaptiveDp(18f),
+                    bottomEnd = adaptiveDp(18f)
+                )
+
                 else -> RoundedCornerShape(adaptiveDp(4f))
             }
             SettingsSwitchRow(
@@ -281,7 +297,8 @@ internal fun SettingsNewsAndFooterSection(
                 isChecked = isChecked,
                 shape = shape,
                 onCheckedChange = { checked ->
-                    val newSet = if (checked) disabledNewsCategories - cat.name else disabledNewsCategories + cat.name
+                    val newSet =
+                        if (checked) disabledNewsCategories - cat.name else disabledNewsCategories + cat.name
                     onDisabledNewsCategoriesChanged(newSet)
                 }
             )
@@ -313,11 +330,16 @@ internal fun SettingsNewsAndFooterSection(
                 .scale(manageAgenciesFocus.scale)
                 .clip(RoundedCornerShape(adaptiveDp(24f))),
             shape = RoundedCornerShape(adaptiveDp(24f)),
-            color = if (manageAgenciesFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+            color = if (manageAgenciesFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
+                alpha = 0.55f
+            ) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
             border = BorderStroke(manageAgenciesFocus.borderWidth, manageAgenciesFocus.borderColor)
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = adaptiveDp(16f), vertical = adaptiveDp(12f)),
+                modifier = Modifier.padding(
+                    horizontal = adaptiveDp(16f),
+                    vertical = adaptiveDp(12f)
+                ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -370,8 +392,13 @@ internal fun SettingsNewsAndFooterSection(
                         .scale(checkUpdateFocus.scale)
                         .clip(RoundedCornerShape(16.dp)),
                     shape = RoundedCornerShape(16.dp),
-                    color = if (checkUpdateFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                    border = BorderStroke(checkUpdateFocus.borderWidth, checkUpdateFocus.borderColor)
+                    color = if (checkUpdateFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
+                        alpha = 0.6f
+                    ) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                    border = BorderStroke(
+                        checkUpdateFocus.borderWidth,
+                        checkUpdateFocus.borderColor
+                    )
                 ) {
                     Row(
                         modifier = Modifier
@@ -397,7 +424,9 @@ internal fun SettingsNewsAndFooterSection(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = if (isCheckingUpdates) stringResource(R.string.settings_update_checking) else stringResource(R.string.settings_update_check_btn),
+                                text = if (isCheckingUpdates) stringResource(R.string.settings_update_checking) else stringResource(
+                                    R.string.settings_update_check_btn
+                                ),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -421,7 +450,11 @@ internal fun SettingsNewsAndFooterSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                alpha = 0.3f
+            )
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -486,7 +519,11 @@ internal fun SettingsNewsAndFooterSection(
                 .clip(RoundedCornerShape(8.dp))
                 .then(
                     if (githubFocus.isFocused) {
-                        Modifier.border(githubFocus.borderWidth, githubFocus.borderColor, RoundedCornerShape(8.dp))
+                        Modifier.border(
+                            githubFocus.borderWidth,
+                            githubFocus.borderColor,
+                            RoundedCornerShape(8.dp)
+                        )
                     } else Modifier
                 )
                 .clickable(

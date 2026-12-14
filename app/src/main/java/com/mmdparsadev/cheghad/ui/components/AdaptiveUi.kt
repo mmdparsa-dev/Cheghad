@@ -37,7 +37,7 @@ fun isTvDevice(): Boolean {
         context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
     }
     return uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-        (configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+            (configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
 }
 
 fun computeAdaptiveScales(screenWidthDp: Int, isTv: Boolean): Pair<Float, Float> {

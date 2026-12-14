@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -60,9 +59,11 @@ class CurrencyViewModel(
     context: Context? = null,
     private val newsRepository: NewsRepository = NewsRepository()
 ) : ViewModel() {
-    private val application: Application? = (context?.applicationContext as? Application) ?: (context as? Application)
+    private val application: Application? =
+        (context?.applicationContext as? Application) ?: (context as? Application)
     private val prefs: SharedPreferences? =
-        (application ?: context?.applicationContext ?: context)?.getSharedPreferences("currency_cache_prefs", Context.MODE_PRIVATE)
+        (application ?: context?.applicationContext
+        ?: context)?.getSharedPreferences("currency_cache_prefs", Context.MODE_PRIVATE)
 
     private val jsonFormat = Json { ignoreUnknownKeys = true }
 
@@ -78,7 +79,8 @@ class CurrencyViewModel(
         Log.e("CurrencyViewModel", "Unhandled exception in ViewModel coroutine", throwable)
     }
 
-    private val _triggeredAlarmFlow = MutableSharedFlow<Pair<AlarmEntity, Double>>(extraBufferCapacity = 16)
+    private val _triggeredAlarmFlow =
+        MutableSharedFlow<Pair<AlarmEntity, Double>>(extraBufferCapacity = 16)
     val triggeredAlarmFlow = _triggeredAlarmFlow.asSharedFlow()
 
     private var historyFetchJob: Job? = null
@@ -103,7 +105,10 @@ class CurrencyViewModel(
         observeConnectivity()
     }
 
-    private fun filterVisible(items: List<CurrencyItem>, nowMs: Long = System.currentTimeMillis()): List<CurrencyItem> =
+    private fun filterVisible(
+        items: List<CurrencyItem>,
+        nowMs: Long = System.currentTimeMillis()
+    ): List<CurrencyItem> =
         items.filter { it.hiddenUntil < nowMs }
 
     private fun loadCachedItemsFromPrefs(): List<CurrencyItem> {
@@ -181,7 +186,12 @@ class CurrencyViewModel(
         }
     }
 
-    fun fetchHistory(symbol: String, range: String, currentPrice: Double? = null, @Suppress("UNUSED_PARAMETER") changePercentage: Double? = null) {
+    fun fetchHistory(
+        symbol: String,
+        range: String,
+        currentPrice: Double? = null,
+        @Suppress("UNUSED_PARAMETER") changePercentage: Double? = null
+    ) {
         historyFetchJob?.cancel()
         historyFetchJob = viewModelScope.launch(exceptionHandler) {
             _uiState.update { it.copy(isHistoryLoading = true) }
@@ -286,7 +296,12 @@ class CurrencyViewModel(
 
     private fun fetchData(isManualRefresh: Boolean) {
         if (_uiState.value.isLoading) return
-        _uiState.update { it.copy(isLoading = true, errorMessageResId = if (isManualRefresh) null else it.errorMessageResId) }
+        _uiState.update {
+            it.copy(
+                isLoading = true,
+                errorMessageResId = if (isManualRefresh) null else it.errorMessageResId
+            )
+        }
         viewModelScope.launch(exceptionHandler) {
             try {
                 when (val result = repository.fetchLivePrices()) {
@@ -324,6 +339,7 @@ class CurrencyViewModel(
                             }
                         }
                     }
+
                     is NetworkResult.Error -> {
                         _uiState.update {
                             it.copy(
@@ -346,7 +362,11 @@ class CurrencyViewModel(
     }
 
     companion object {
-        fun provideFactory(repository: CurrencyRepository, alarmRepository: AlarmRepository, context: Context? = null): ViewModelProvider.Factory =
+        fun provideFactory(
+            repository: CurrencyRepository,
+            alarmRepository: AlarmRepository,
+            context: Context? = null
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {

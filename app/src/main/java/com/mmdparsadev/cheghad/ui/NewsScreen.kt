@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,16 +39,13 @@ import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,6 +71,7 @@ import com.mmdparsadev.cheghad.data.models.NewsCategory
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import androidx.compose.foundation.lazy.grid.items as gridItems
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,7 +103,8 @@ fun NewsScreen(
         if (onToggleBookmark != null) {
             onToggleBookmark(id)
         } else {
-            localBookmarkedIds = if (id in localBookmarkedIds) localBookmarkedIds - id else localBookmarkedIds + id
+            localBookmarkedIds =
+                if (id in localBookmarkedIds) localBookmarkedIds - id else localBookmarkedIds + id
         }
     }
 
@@ -144,13 +142,14 @@ fun NewsScreen(
         newsArticles.filter { article ->
             val notDisabledCategory = !disabledCategories.contains(article.category.name)
             val notDisabledAgency = !disabledAgencies.contains(article.agency.id)
-            val matchesCategory = selectedCategory == NewsCategory.All || article.category == selectedCategory
+            val matchesCategory =
+                selectedCategory == NewsCategory.All || article.category == selectedCategory
             val matchesAgency = selectedAgencyId == null || article.agency.id == selectedAgencyId
             val matchesSearch = searchQuery.isEmpty() ||
-                article.title.contains(searchQuery, ignoreCase = true) ||
-                article.summary.contains(searchQuery, ignoreCase = true) ||
-                article.agency.nameFa.contains(searchQuery, ignoreCase = true) ||
-                article.agency.nameEn.contains(searchQuery, ignoreCase = true)
+                    article.title.contains(searchQuery, ignoreCase = true) ||
+                    article.summary.contains(searchQuery, ignoreCase = true) ||
+                    article.agency.nameFa.contains(searchQuery, ignoreCase = true) ||
+                    article.agency.nameEn.contains(searchQuery, ignoreCase = true)
             val matchesBookmark = !showOnlyBookmarks || activeBookmarks.contains(article.id)
 
             notDisabledCategory && notDisabledAgency && matchesCategory && matchesAgency && matchesSearch && matchesBookmark
@@ -204,7 +203,10 @@ fun NewsScreen(
                 Button(
                     onClick = onOpenAgenciesSettings,
                     interactionSource = enableBtnFocus.interactionSource,
-                    border = if (enableBtnFocus.isFocused) BorderStroke(enableBtnFocus.borderWidth, enableBtnFocus.borderColor) else null,
+                    border = if (enableBtnFocus.isFocused) BorderStroke(
+                        enableBtnFocus.borderWidth,
+                        enableBtnFocus.borderColor
+                    ) else null,
                     modifier = Modifier.scale(enableBtnFocus.scale),
                     shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
@@ -315,7 +317,11 @@ fun NewsScreen(
                         NewsCategory.Bourse to R.string.news_category_bourse,
                         NewsCategory.Crypto to R.string.news_category_crypto,
                         NewsCategory.World to R.string.news_category_world
-                    ).filter { (cat, _) -> cat == NewsCategory.All || !disabledCategories.contains(cat.name) }
+                    ).filter { (cat, _) ->
+                        cat == NewsCategory.All || !disabledCategories.contains(
+                            cat.name
+                        )
+                    }
                 }
 
                 LaunchedEffect(categories) {
@@ -324,7 +330,8 @@ fun NewsScreen(
                     }
                 }
 
-                val selectedCategoryIndex = categories.indexOfFirst { it.first == selectedCategory }.coerceAtLeast(0)
+                val selectedCategoryIndex =
+                    categories.indexOfFirst { it.first == selectedCategory }.coerceAtLeast(0)
 
                 ExpressiveConnectedButtonGroup(
                     itemsCount = categories.size,
@@ -346,9 +353,10 @@ fun NewsScreen(
                 val activeAgencies = remember(disabledAgencies) {
                     NewsRepository.AGENCIES.filter { agency -> !disabledAgencies.contains(agency.id) }
                 }
-                val agencyItems = listOf(null to stringResource(R.string.news_agency_all)) + activeAgencies.map {
-                    it.id to if (isEnglish) it.nameEn else it.nameFa
-                }
+                val agencyItems =
+                    listOf(null to stringResource(R.string.news_agency_all)) + activeAgencies.map {
+                        it.id to if (isEnglish) it.nameEn else it.nameFa
+                    }
 
                 LaunchedEffect(agencyItems) {
                     if (selectedAgencyId != null && agencyItems.none { it.first == selectedAgencyId }) {
@@ -356,7 +364,8 @@ fun NewsScreen(
                     }
                 }
 
-                val selectedAgencyIndex = agencyItems.indexOfFirst { it.first == selectedAgencyId }.coerceAtLeast(0)
+                val selectedAgencyIndex =
+                    agencyItems.indexOfFirst { it.first == selectedAgencyId }.coerceAtLeast(0)
 
                 ExpressiveConnectedButtonGroup(
                     itemsCount = agencyItems.size,
@@ -379,9 +388,23 @@ fun NewsScreen(
                     targetState = Triple(filteredArticles, selectedCategory, selectedAgencyId),
                     transitionSpec = {
                         val emphasizedEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
-                        (slideInHorizontally(animationSpec = tween(300, easing = emphasizedEasing)) { width -> (width * 0.05f).toInt() } + fadeIn(animationSpec = tween(300)))
+                        (slideInHorizontally(
+                            animationSpec = tween(
+                                300,
+                                easing = emphasizedEasing
+                            )
+                        ) { width -> (width * 0.05f).toInt() } + fadeIn(animationSpec = tween(300)))
                             .togetherWith(
-                                slideOutHorizontally(animationSpec = tween(300, easing = emphasizedEasing)) { width -> -(width * 0.05f).toInt() } + fadeOut(animationSpec = tween(150))
+                                slideOutHorizontally(
+                                    animationSpec = tween(
+                                        300,
+                                        easing = emphasizedEasing
+                                    )
+                                ) { width -> -(width * 0.05f).toInt() } + fadeOut(
+                                    animationSpec = tween(
+                                        150
+                                    )
+                                )
                             )
                     },
                     label = "NewsListAnimation"
@@ -419,10 +442,18 @@ fun NewsScreen(
                                 onShare = {
                                     val shareIntent = Intent().apply {
                                         action = Intent.ACTION_SEND
-                                        putExtra(Intent.EXTRA_TEXT, "${article.title}\n\n${article.link}")
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            "${article.title}\n\n${article.link}"
+                                        )
                                         type = "text/plain"
                                     }
-                                    context.startActivity(Intent.createChooser(shareIntent, article.title))
+                                    context.startActivity(
+                                        Intent.createChooser(
+                                            shareIntent,
+                                            article.title
+                                        )
+                                    )
                                 },
                                 onClick = { selectedArticleForDetail = article }
                             )
