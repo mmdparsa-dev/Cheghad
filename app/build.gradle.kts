@@ -24,8 +24,8 @@ android {
         applicationId = "com.mmdparsadev.cheghad"
         minSdk = 24
         targetSdk = 37
-        versionCode = 115
-        versionName = "1.1.5 - Stable"
+        versionCode = 116
+        versionName = "1.1.6 - Stable"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
