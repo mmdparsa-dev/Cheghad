@@ -103,6 +103,21 @@ fun SettingsScreen(
     onCandleBearishColorSelected: (String) -> Unit = {},
     assetClickAction: String = "simple",
     onAssetClickActionSelected: (String) -> Unit = {},
+    liveNotificationEnabled: Boolean = false,
+    onLiveNotificationEnabledChanged: (Boolean) -> Unit = {},
+    liveNotificationCurrencySymbol: String = "USD",
+    onLiveNotificationCurrencySelected: (String) -> Unit = {},
+    liveNotificationIntervalMinutes: Int = 15,
+    onLiveNotificationIntervalChanged: (Int) -> Unit = {},
+    liveNotificationShowOnLockscreen: Boolean = true,
+    onLiveNotificationShowOnLockscreenChanged: (Boolean) -> Unit = {},
+    onRefreshLiveNotification: () -> Unit = {},
+    autoRefreshEnabled: Boolean = true,
+    onAutoRefreshEnabledChanged: (Boolean) -> Unit = {},
+    autoRefreshForegroundSeconds: Int = 180,
+    onAutoRefreshForegroundSecondsChanged: (Int) -> Unit = {},
+    autoRefreshBackgroundMinutes: Int = 15,
+    onAutoRefreshBackgroundMinutesChanged: (Int) -> Unit = {},
     allCurrencies: List<CurrencyItem> = emptyList()
 ) {
     val isTv = isTvDevice()
@@ -127,7 +142,6 @@ fun SettingsScreen(
 
     if (showAgenciesSheet) {
         NewsAgenciesBottomSheet(
-            digitType = digitType,
             disabledNewsAgencies = disabledNewsAgencies,
             onDisabledNewsAgenciesChanged = onDisabledNewsAgenciesChanged,
             onDismiss = { onShowAgenciesSheetChanged(false) }
@@ -399,7 +413,35 @@ fun SettingsScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(adaptiveDp(16f)))
+
+            AutoRefreshSettingsCard(
+                enabled = autoRefreshEnabled,
+                onEnabledChanged = onAutoRefreshEnabledChanged,
+                foregroundIntervalSeconds = autoRefreshForegroundSeconds,
+                onForegroundIntervalChanged = onAutoRefreshForegroundSecondsChanged,
+                backgroundIntervalMinutes = autoRefreshBackgroundMinutes,
+                onBackgroundIntervalChanged = onAutoRefreshBackgroundMinutesChanged,
+                digitType = digitType
+            )
+
             if (!isTv) {
+                Spacer(modifier = Modifier.height(adaptiveDp(16f)))
+
+                LiveNotificationSettingsCard(
+                    enabled = liveNotificationEnabled,
+                    onEnabledChanged = onLiveNotificationEnabledChanged,
+                    selectedCurrencySymbol = liveNotificationCurrencySymbol,
+                    onCurrencySelected = onLiveNotificationCurrencySelected,
+                    intervalMinutes = liveNotificationIntervalMinutes,
+                    onIntervalChanged = onLiveNotificationIntervalChanged,
+                    showOnLockscreen = liveNotificationShowOnLockscreen,
+                    onShowOnLockscreenChanged = onLiveNotificationShowOnLockscreenChanged,
+                    onRefreshNotification = onRefreshLiveNotification,
+                    digitType = digitType,
+                    allCurrencies = allCurrencies
+                )
+
                 Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
                 SettingsCard(

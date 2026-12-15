@@ -18,20 +18,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -42,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -68,11 +70,12 @@ import com.mmdparsadev.cheghad.utils.HapticUtils
 fun SettingsCard(
     title: String,
     icon: ImageVector,
+    modifier: Modifier = Modifier,
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(adaptiveDp(28f)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = adaptiveDp(2f))
@@ -127,90 +130,107 @@ fun SettingsSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    badgeColor: Color? = null
+) {
+    SegmentedSwitchListItem(
+        title = title,
+        isChecked = isChecked,
+        index = 0,
+        count = 1,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        description = description,
+        badgeColor = badgeColor
+    )
+}
+
+@Composable
+internal fun SegmentedSwitchListItem(
+    title: String,
+    isChecked: Boolean,
+    index: Int,
+    count: Int,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    description: String? = null,
     badgeColor: Color? = null,
-    shape: Shape = RoundedCornerShape(adaptiveDp(18f))
+    isTv: Boolean = isTvDevice()
 ) {
     val context = LocalContext.current
-    val isTv = isTvDevice()
+    val itemShapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     val tvFocus = rememberTvFocusState(
         isTv = isTv,
-        focusedScale = 1.015f,
+        focusedScale = 1.02f,
         focusedBorderWidth = adaptiveDp(2.5f),
-        unfocusedBorderWidth = if (isChecked) adaptiveDp(1.5f) else adaptiveDp(1f),
-        unfocusedBorderColor = if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
-            alpha = 0.6f
-        )
+        unfocusedBorderWidth = 0.dp,
+        unfocusedBorderColor = Color.Transparent
     )
-    OutlinedCard(
-        onClick = {
-            HapticUtils.vibrate(context, HapticType.LIGHT)
-            onCheckedChange(!isChecked)
-        },
-        interactionSource = tvFocus.interactionSource,
-        modifier = modifier
-            .fillMaxWidth()
-            .zIndex(if (tvFocus.isFocused) 2f else 0f)
-            .graphicsLayer {
-                scaleX = tvFocus.scale
-                scaleY = tvFocus.scale
-            },
-        shape = shape,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = when {
-                tvFocus.isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                isChecked -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                else -> MaterialTheme.colorScheme.surface
+    val itemModifier = modifier
+        .fillMaxWidth()
+        .then(
+            if (isTv) {
+                Modifier
+                    .zIndex(if (tvFocus.isFocused) 2f else 0f)
+                    .graphicsLayer {
+                        scaleX = tvFocus.scale
+                        scaleY = tvFocus.scale
+                    }
+                    .then(
+                        if (tvFocus.isFocused) {
+                            Modifier.border(
+                                width = tvFocus.borderWidth,
+                                color = tvFocus.borderColor,
+                                shape = itemShapes.focusedShape
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+            } else {
+                Modifier
             }
+        )
+
+    SegmentedListItem(
+        checked = isChecked,
+        onCheckedChange = { checked ->
+            HapticUtils.vibrate(context, HapticType.LIGHT)
+            onCheckedChange(checked)
+        },
+        shapes = itemShapes,
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = if (tvFocus.isFocused) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+            selectedContainerColor = if (tvFocus.isFocused) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+            } else {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+            },
+            selectedContentColor = MaterialTheme.colorScheme.onSurface,
+            selectedLeadingContentColor = MaterialTheme.colorScheme.onSurface,
+            selectedTrailingContentColor = MaterialTheme.colorScheme.primary
         ),
-        border = BorderStroke(tvFocus.borderWidth, tvFocus.borderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveDp(16f), vertical = adaptiveDp(12f)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (badgeColor != null) {
+        interactionSource = if (isTv) tvFocus.interactionSource else null,
+        modifier = itemModifier,
+        leadingContent = if (badgeColor != null) {
+            {
                 Box(
                     modifier = Modifier
                         .size(adaptiveDp(10f))
                         .clip(CircleShape)
                         .background(badgeColor)
                 )
-                Spacer(modifier = Modifier.width(adaptiveDp(10f)))
             }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontSize = adaptiveSp(14f),
-                    fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isChecked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(
-                        alpha = 0.8f
-                    )
-                )
-                if (description != null) {
-                    Spacer(modifier = Modifier.height(adaptiveDp(2f)))
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontSize = adaptiveSp(11f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(adaptiveDp(12f)))
-
+        } else {
+            null
+        },
+        trailingContent = {
             Switch(
                 checked = isChecked,
-                onCheckedChange = if (isTv) null else {
-                    {
-                        HapticUtils.vibrate(context, HapticType.LIGHT)
-                        onCheckedChange(it)
-                    }
-                },
+                onCheckedChange = null,
                 thumbContent = if (isChecked) {
                     {
                         Icon(
@@ -219,10 +239,31 @@ fun SettingsSwitchRow(
                             modifier = Modifier.size(SwitchDefaults.IconSize)
                         )
                     }
-                } else null,
+                } else {
+                    null
+                },
                 colors = SwitchDefaults.colors()
             )
+        },
+        supportingContent = if (description != null) {
+            {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = adaptiveSp(11f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            null
         }
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            fontSize = adaptiveSp(14f),
+            fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Medium
+        )
     }
 }
 
@@ -273,37 +314,23 @@ internal fun SettingsNewsAndFooterSection(
             NewsCategory.World to R.string.news_category_world
         )
 
-        categories.forEachIndexed { index, (cat, titleRes) ->
-            val isChecked = !disabledNewsCategories.contains(cat.name)
-            val shape = when (index) {
-                0 -> RoundedCornerShape(
-                    topStart = adaptiveDp(18f),
-                    topEnd = adaptiveDp(18f),
-                    bottomStart = adaptiveDp(4f),
-                    bottomEnd = adaptiveDp(4f)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+        ) {
+            categories.forEachIndexed { index, (cat, titleRes) ->
+                val isChecked = !disabledNewsCategories.contains(cat.name)
+                SegmentedSwitchListItem(
+                    title = stringResource(titleRes),
+                    isChecked = isChecked,
+                    index = index,
+                    count = categories.size,
+                    isTv = isTv,
+                    onCheckedChange = { checked ->
+                        val newSet =
+                            if (checked) disabledNewsCategories - cat.name else disabledNewsCategories + cat.name
+                        onDisabledNewsCategoriesChanged(newSet)
+                    }
                 )
-
-                categories.lastIndex -> RoundedCornerShape(
-                    topStart = adaptiveDp(4f),
-                    topEnd = adaptiveDp(4f),
-                    bottomStart = adaptiveDp(18f),
-                    bottomEnd = adaptiveDp(18f)
-                )
-
-                else -> RoundedCornerShape(adaptiveDp(4f))
-            }
-            SettingsSwitchRow(
-                title = stringResource(titleRes),
-                isChecked = isChecked,
-                shape = shape,
-                onCheckedChange = { checked ->
-                    val newSet =
-                        if (checked) disabledNewsCategories - cat.name else disabledNewsCategories + cat.name
-                    onDisabledNewsCategoriesChanged(newSet)
-                }
-            )
-            if (index < categories.lastIndex) {
-                Spacer(modifier = Modifier.height(adaptiveDp(3f)))
             }
         }
     }
@@ -315,48 +342,12 @@ internal fun SettingsNewsAndFooterSection(
         subtitle = stringResource(R.string.settings_news_agencies_subtitle),
         icon = Icons.Default.Newspaper
     ) {
-        val manageAgenciesFocus = rememberTvFocusState(
+        SettingsActionFilledButton(
+            text = stringResource(R.string.settings_manage_agencies),
+            icon = Icons.Default.Tune,
             isTv = isTv,
-            focusedScale = 1.02f,
-            focusedBorderWidth = adaptiveDp(2.5f),
-            unfocusedBorderWidth = adaptiveDp(1f),
-            unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            onClick = { onShowAgenciesSheetChanged(true) }
         )
-        Surface(
-            onClick = { onShowAgenciesSheetChanged(true) },
-            interactionSource = manageAgenciesFocus.interactionSource,
-            modifier = Modifier
-                .fillMaxWidth()
-                .scale(manageAgenciesFocus.scale)
-                .clip(RoundedCornerShape(adaptiveDp(24f))),
-            shape = RoundedCornerShape(adaptiveDp(24f)),
-            color = if (manageAgenciesFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
-                alpha = 0.55f
-            ) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-            border = BorderStroke(manageAgenciesFocus.borderWidth, manageAgenciesFocus.borderColor)
-        ) {
-            Row(
-                modifier = Modifier.padding(
-                    horizontal = adaptiveDp(16f),
-                    vertical = adaptiveDp(12f)
-                ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_manage_agencies),
-                    fontSize = adaptiveSp(13f),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(adaptiveDp(14f))
-                )
-            }
-        }
     }
 
     if (BuildConfig.ENABLE_SELF_UPDATE) {
@@ -368,79 +359,29 @@ internal fun SettingsNewsAndFooterSection(
             icon = Icons.Default.SystemUpdate
         ) {
             Column {
-                SettingsSwitchRow(
+                SegmentedSwitchListItem(
                     title = stringResource(R.string.settings_update_beta_title),
                     description = stringResource(R.string.settings_update_beta_subtitle),
                     isChecked = downloadBetaVersions,
+                    index = 0,
+                    count = 1,
+                    isTv = isTv,
                     onCheckedChange = onDownloadBetaVersionsChanged
                 )
 
                 Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
-                val checkUpdateFocus = rememberTvFocusState(
+                SettingsActionFilledButton(
+                    text = if (isCheckingUpdates) {
+                        stringResource(R.string.settings_update_checking)
+                    } else {
+                        stringResource(R.string.settings_update_check_btn)
+                    },
+                    icon = Icons.Default.Refresh,
                     isTv = isTv,
-                    focusedScale = 1.02f,
-                    focusedBorderWidth = 2.5.dp,
-                    unfocusedBorderWidth = 1.dp,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                    isLoading = isCheckingUpdates,
+                    onClick = onCheckForUpdates
                 )
-                Surface(
-                    onClick = onCheckForUpdates,
-                    interactionSource = checkUpdateFocus.interactionSource,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .scale(checkUpdateFocus.scale)
-                        .clip(RoundedCornerShape(16.dp)),
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (checkUpdateFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
-                        alpha = 0.6f
-                    ) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                    border = BorderStroke(
-                        checkUpdateFocus.borderWidth,
-                        checkUpdateFocus.borderColor
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (isCheckingUpdates) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = if (isCheckingUpdates) stringResource(R.string.settings_update_checking) else stringResource(
-                                    R.string.settings_update_check_btn
-                                ),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
             }
         }
     }
@@ -533,6 +474,72 @@ internal fun SettingsNewsAndFooterSection(
                     uriHandler.openUri("https://github.com/mmdparsa-dev/Cheghad")
                 }
                 .padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
+private fun SettingsActionFilledButton(
+    text: String,
+    icon: ImageVector,
+    isTv: Boolean,
+    onClick: () -> Unit,
+    isLoading: Boolean = false
+) {
+    val context = LocalContext.current
+    val tvFocus = rememberTvFocusState(
+        isTv = isTv,
+        focusedScale = 1.025f,
+        focusedBorderWidth = adaptiveDp(2.5f),
+        unfocusedBorderWidth = 0.dp,
+        focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
+        unfocusedBorderColor = Color.Transparent
+    )
+    Button(
+        onClick = {
+            if (!isLoading) {
+                HapticUtils.vibrate(context, HapticType.LIGHT)
+                onClick()
+            }
+        },
+        shapes = ButtonDefaults.shapes(),
+        border = if (tvFocus.isFocused) {
+            BorderStroke(tvFocus.borderWidth, tvFocus.borderColor)
+        } else {
+            null
+        },
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        interactionSource = if (isTv) tvFocus.interactionSource else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (isTv) {
+                    Modifier
+                        .zIndex(if (tvFocus.isFocused) 2f else 0f)
+                        .scale(tvFocus.scale)
+                } else {
+                    Modifier
+                }
+            )
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+                strokeWidth = 2.dp,
+                color = LocalContentColor.current
+            )
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize)
+            )
+        }
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Text(
+            text = text,
+            fontSize = adaptiveSp(13f),
+            fontWeight = FontWeight.Bold
         )
     }
 }

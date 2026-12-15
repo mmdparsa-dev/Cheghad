@@ -6,10 +6,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mmdparsadev.cheghad.data.repository.SettingsRepository
 import com.mmdparsadev.cheghad.data.repository.UserSettings
+import com.mmdparsadev.cheghad.notifications.LivePriceNotificationManager
 import com.mmdparsadev.cheghad.widget.MinimalBadgeWidget
 import com.mmdparsadev.cheghad.widget.PriceDeltaWidget
+import com.mmdparsadev.cheghad.worker.BackgroundSyncScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -72,6 +75,7 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setDigitType(type: String) {
         viewModelScope.launch {
             repository.updateDigitType(type)
+            LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
         }
     }
 
@@ -106,6 +110,88 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setNewsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             repository.updateNewsEnabled(enabled)
+        }
+    }
+
+    fun setLiveNotificationEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateLiveNotificationEnabled(enabled)
+            val updated = repository.settingsFlow.first()
+            LivePriceNotificationManager.syncSchedule(
+                repository.context,
+                updated,
+                replaceExisting = true
+            )
+            if (enabled) {
+                LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
+            } else {
+                LivePriceNotificationManager.cancel(repository.context)
+            }
+        }
+    }
+
+    fun setLiveNotificationCurrencySymbol(symbol: String) {
+        viewModelScope.launch {
+            repository.updateLiveNotificationCurrencySymbol(symbol)
+            LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
+        }
+    }
+
+    fun setLiveNotificationIntervalMinutes(minutes: Int) {
+        viewModelScope.launch {
+            repository.updateLiveNotificationIntervalMinutes(minutes)
+            val updated = repository.settingsFlow.first()
+            LivePriceNotificationManager.syncSchedule(
+                repository.context,
+                updated,
+                replaceExisting = true
+            )
+            LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
+        }
+    }
+
+    fun setLiveNotificationShowOnLockscreen(show: Boolean) {
+        viewModelScope.launch {
+            repository.updateLiveNotificationShowOnLockscreen(show)
+            LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
+        }
+    }
+
+    fun refreshLiveNotification() {
+        viewModelScope.launch {
+            LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
+        }
+    }
+
+    fun setAutoRefreshEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateAutoRefreshEnabled(enabled)
+            val updated = repository.settingsFlow.first()
+            BackgroundSyncScheduler.syncSchedule(
+                repository.context,
+                updated.autoRefreshEnabled,
+                updated.autoRefreshBackgroundMinutes,
+                replaceExisting = true
+            )
+        }
+    }
+
+    fun setAutoRefreshForegroundSeconds(seconds: Int) {
+        viewModelScope.launch {
+            repository.updateAutoRefreshForegroundSeconds(seconds)
+        }
+    }
+
+    fun setAutoRefreshBackgroundMinutes(minutes: Int) {
+        viewModelScope.launch {
+            repository.updateAutoRefreshBackgroundMinutes(minutes)
+            val updated = repository.settingsFlow.first()
+            BackgroundSyncScheduler.syncSchedule(
+                repository.context,
+                updated.autoRefreshEnabled,
+                updated.autoRefreshBackgroundMinutes,
+                replaceExisting = true
+            )
         }
     }
 

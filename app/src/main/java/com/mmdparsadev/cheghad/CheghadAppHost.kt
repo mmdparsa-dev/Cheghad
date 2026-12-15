@@ -39,7 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -224,7 +224,7 @@ internal fun CheghadMainHost(
                 }
             },
             layoutType = if (currentScreen == "technical_chart") NavigationSuiteType.None else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
-                currentWindowAdaptiveInfo()
+                currentWindowAdaptiveInfoV2()
             ),
             containerColor = MaterialTheme.colorScheme.background,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
@@ -350,6 +350,14 @@ internal fun CheghadAppContent(
     onCandleBullishColorSelected: (String) -> Unit,
     onCandleBearishColorSelected: (String) -> Unit,
     onAssetClickActionSelected: (String) -> Unit,
+    onLiveNotificationEnabledChanged: (Boolean) -> Unit = {},
+    onLiveNotificationCurrencySelected: (String) -> Unit = {},
+    onLiveNotificationIntervalChanged: (Int) -> Unit = {},
+    onLiveNotificationShowOnLockscreenChanged: (Boolean) -> Unit = {},
+    onRefreshLiveNotification: () -> Unit = {},
+    onAutoRefreshEnabledChanged: (Boolean) -> Unit = {},
+    onAutoRefreshForegroundSecondsChanged: (Int) -> Unit = {},
+    onAutoRefreshBackgroundMinutesChanged: (Int) -> Unit = {},
     selectedTechnicalAsset: CurrencyItem?,
     selectedTechnicalSymbol: String?,
     onBackFromTechnical: () -> Unit,
@@ -478,6 +486,21 @@ internal fun CheghadAppContent(
                 onCandleBearishColorSelected = onCandleBearishColorSelected,
                 assetClickAction = userSettings.assetClickAction,
                 onAssetClickActionSelected = onAssetClickActionSelected,
+                liveNotificationEnabled = userSettings.liveNotificationEnabled,
+                onLiveNotificationEnabledChanged = onLiveNotificationEnabledChanged,
+                liveNotificationCurrencySymbol = userSettings.liveNotificationCurrencySymbol,
+                onLiveNotificationCurrencySelected = onLiveNotificationCurrencySelected,
+                liveNotificationIntervalMinutes = userSettings.liveNotificationIntervalMinutes,
+                onLiveNotificationIntervalChanged = onLiveNotificationIntervalChanged,
+                liveNotificationShowOnLockscreen = userSettings.liveNotificationShowOnLockscreen,
+                onLiveNotificationShowOnLockscreenChanged = onLiveNotificationShowOnLockscreenChanged,
+                onRefreshLiveNotification = onRefreshLiveNotification,
+                autoRefreshEnabled = userSettings.autoRefreshEnabled,
+                onAutoRefreshEnabledChanged = onAutoRefreshEnabledChanged,
+                autoRefreshForegroundSeconds = userSettings.autoRefreshForegroundSeconds,
+                onAutoRefreshForegroundSecondsChanged = onAutoRefreshForegroundSecondsChanged,
+                autoRefreshBackgroundMinutes = userSettings.autoRefreshBackgroundMinutes,
+                onAutoRefreshBackgroundMinutesChanged = onAutoRefreshBackgroundMinutesChanged,
                 allCurrencies = uiState.items
             )
 

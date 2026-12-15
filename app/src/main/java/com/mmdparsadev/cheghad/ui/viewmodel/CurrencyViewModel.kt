@@ -16,6 +16,8 @@ import com.mmdparsadev.cheghad.data.repository.AlarmRepository
 import com.mmdparsadev.cheghad.data.repository.CurrencyRepository
 import com.mmdparsadev.cheghad.data.repository.NetworkResult
 import com.mmdparsadev.cheghad.data.repository.NewsRepository
+import com.mmdparsadev.cheghad.data.repository.SettingsRepository
+import com.mmdparsadev.cheghad.notifications.LivePriceNotificationManager
 import com.mmdparsadev.cheghad.utils.ConnectivityStatus
 import com.mmdparsadev.cheghad.utils.NetworkConnectivityObserver
 import com.mmdparsadev.cheghad.widget.updateAllWidgets
@@ -29,6 +31,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -42,6 +46,7 @@ data class CurrencyUiState(
     val items: List<CurrencyItem> = emptyList(),
     val errorMessageResId: Int? = null,
     val lastUpdatedTime: String = "",
+    val lastUpdatedTimestampMs: Long = 0L,
     val showSuccessMessage: Boolean = false,
     val selectedCategory: String = "all",
     val alarms: List<AlarmEntity> = emptyList(),
@@ -84,6 +89,9 @@ class CurrencyViewModel(
     val triggeredAlarmFlow = _triggeredAlarmFlow.asSharedFlow()
 
     private var historyFetchJob: Job? = null
+    private var periodicUpdateJob: Job? = null
+    private var lastObservedAutoRefreshEnabled: Boolean? = null
+    private var hasPerformedInitialFetch = false
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -100,7 +108,7 @@ class CurrencyViewModel(
             }
         }
         observeCurrencies()
-        startPeriodicUpdates()
+        observeAutoRefreshSettings()
         observeAlarms()
         observeConnectivity()
     }
@@ -147,10 +155,19 @@ class CurrencyViewModel(
             if (initialCurrencies.isNotEmpty()) {
                 saveCachedItemsToPrefs(initialCurrencies)
                 val cachedTime = prefs?.getString("cached_time", "") ?: ""
+                val cachedTs = prefs?.getLong("cached_timestamp_ms", 0L) ?: 0L
+                val itemTs = initialCurrencies.maxOfOrNull { it.lastUpdatedTimestamp } ?: 0L
+                val resolvedTs = maxOf(cachedTs, itemTs)
+                val resolvedTime = if (resolvedTs > 0L && itemTs > cachedTs) {
+                    SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(resolvedTs))
+                } else {
+                    cachedTime
+                }
                 _uiState.update {
                     it.copy(
                         items = filterVisible(initialCurrencies),
-                        lastUpdatedTime = cachedTime
+                        lastUpdatedTime = resolvedTime,
+                        lastUpdatedTimestampMs = resolvedTs
                     )
                 }
             }
@@ -161,10 +178,19 @@ class CurrencyViewModel(
                     if (currencies.isNotEmpty()) {
                         saveCachedItemsToPrefs(currencies)
                         val cachedTime = prefs?.getString("cached_time", "") ?: ""
+                        val cachedTs = prefs?.getLong("cached_timestamp_ms", 0L) ?: 0L
+                        val itemTs = currencies.maxOfOrNull { it.lastUpdatedTimestamp } ?: 0L
+                        val resolvedTs = maxOf(cachedTs, itemTs)
+                        val resolvedTime = if (resolvedTs > 0L && itemTs > cachedTs) {
+                            SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(resolvedTs))
+                        } else {
+                            cachedTime
+                        }
                         _uiState.update {
                             it.copy(
                                 items = filterVisible(currencies),
-                                lastUpdatedTime = it.lastUpdatedTime.ifEmpty { cachedTime }
+                                lastUpdatedTime = it.lastUpdatedTime.ifEmpty { resolvedTime },
+                                lastUpdatedTimestampMs = maxOf(it.lastUpdatedTimestampMs, resolvedTs)
                             )
                         }
                     }
@@ -216,12 +242,53 @@ class CurrencyViewModel(
         }
     }
 
-    private fun startPeriodicUpdates() {
+    private fun observeAutoRefreshSettings() {
+        val ctx = application
+        if (ctx == null) {
+            updateAutoRefreshConfig(enabled = true, foregroundSeconds = 180)
+            return
+        }
         viewModelScope.launch(exceptionHandler) {
-            delay(1000L)
-            while (isActive) {
+            SettingsRepository(ctx).settingsFlow
+                .map { it.autoRefreshEnabled to it.autoRefreshForegroundSeconds.coerceAtLeast(30) }
+                .distinctUntilChanged()
+                .catch {
+                    updateAutoRefreshConfig(enabled = true, foregroundSeconds = 180)
+                }
+                .collect { (enabled, seconds) ->
+                    updateAutoRefreshConfig(enabled, seconds)
+                }
+        }
+    }
+
+    fun updateAutoRefreshConfig(enabled: Boolean, foregroundSeconds: Int) {
+        val clampedSeconds = foregroundSeconds.coerceAtLeast(30)
+        val wasEnabled = lastObservedAutoRefreshEnabled
+        lastObservedAutoRefreshEnabled = enabled
+        periodicUpdateJob?.cancel()
+        periodicUpdateJob = viewModelScope.launch(exceptionHandler) {
+            if (!enabled) {
+                if (!hasPerformedInitialFetch && _uiState.value.items.isEmpty()) {
+                    hasPerformedInitialFetch = true
+                    delay(1000L)
+                    fetchData(isManualRefresh = false)
+                } else {
+                    hasPerformedInitialFetch = true
+                }
+                return@launch
+            }
+
+            if (!hasPerformedInitialFetch) {
+                hasPerformedInitialFetch = true
+                delay(1000L)
                 fetchData(isManualRefresh = false)
-                delay(3 * 60 * 1000L)
+            } else if (wasEnabled == false) {
+                fetchData(isManualRefresh = false)
+            }
+
+            while (isActive) {
+                delay(clampedSeconds * 1000L)
+                fetchData(isManualRefresh = false)
             }
         }
     }
@@ -306,15 +373,31 @@ class CurrencyViewModel(
             try {
                 when (val result = repository.fetchLivePrices()) {
                     is NetworkResult.Success -> {
-                        val currentTime = if (result.isFresh) {
-                            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+                        val updatedMs = if (result.isFresh) {
+                            System.currentTimeMillis()
                         } else {
-                            prefs?.getString("cached_time", "") ?: ""
+                            val cachedTs = prefs?.getLong("cached_timestamp_ms", 0L) ?: 0L
+                            val itemTs = result.data.maxOfOrNull { it.lastUpdatedTimestamp } ?: 0L
+                            maxOf(cachedTs, itemTs)
+                        }
+                        val currentTime = if (result.isFresh) {
+                            SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(updatedMs))
+                        } else {
+                            prefs?.getString("cached_time", "")?.ifEmpty {
+                                if (updatedMs > 0L) {
+                                    SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(updatedMs))
+                                } else {
+                                    ""
+                                }
+                            } ?: ""
                         }
 
                         if (result.isFresh) {
                             saveCachedItemsToPrefs(result.data)
-                            prefs?.edit { putString("cached_time", currentTime) }
+                            prefs?.edit {
+                                putString("cached_time", currentTime)
+                                putLong("cached_timestamp_ms", updatedMs)
+                            }
                         }
 
                         _uiState.update {
@@ -322,6 +405,7 @@ class CurrencyViewModel(
                                 isLoading = false,
                                 items = filterVisible(result.data),
                                 lastUpdatedTime = currentTime,
+                                lastUpdatedTimestampMs = updatedMs,
                                 showSuccessMessage = isManualRefresh && result.isFresh,
                                 errorMessageResId = if (!result.isFresh && isManualRefresh) R.string.error_showing_cache else null
                             )
@@ -331,6 +415,13 @@ class CurrencyViewModel(
                                 application?.let { updateAllWidgets(it) }
                             } catch (e: Exception) {
                                 Log.e("CurrencyViewModel", "Widget update error", e)
+                            }
+                            try {
+                                application?.let {
+                                    LivePriceNotificationManager.refreshIfEnabled(it, result.data)
+                                }
+                            } catch (e: Exception) {
+                                Log.e("CurrencyViewModel", "Live notification update error", e)
                             }
                             try {
                                 checkTriggeredAlarms(result.data)

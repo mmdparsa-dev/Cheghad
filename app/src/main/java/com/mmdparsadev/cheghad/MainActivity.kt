@@ -35,11 +35,6 @@ import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import com.mmdparsadev.cheghad.data.api.ApiClient
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.AlarmEntity
@@ -52,6 +47,7 @@ import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.data.repository.SettingsRepository
 import com.mmdparsadev.cheghad.data.update.UpdateManager
 import com.mmdparsadev.cheghad.data.update.UpdateWorker
+import com.mmdparsadev.cheghad.notifications.LivePriceNotificationManager
 import com.mmdparsadev.cheghad.ui.components.LocalAdaptiveDpScale
 import com.mmdparsadev.cheghad.ui.components.LocalAdaptiveSpScale
 import com.mmdparsadev.cheghad.ui.components.computeAdaptiveScales
@@ -62,10 +58,9 @@ import com.mmdparsadev.cheghad.ui.viewmodel.CurrencyViewModel
 import com.mmdparsadev.cheghad.ui.viewmodel.SettingsViewModel
 import com.mmdparsadev.cheghad.ui.welcome.WelcomeScreen
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
-import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
+import com.mmdparsadev.cheghad.worker.BackgroundSyncScheduler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
@@ -124,7 +119,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        setupBackgroundSync()
         handleUpdateIntent(intent)
 
         splashScreen.setKeepOnScreenCondition {
@@ -136,6 +130,23 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val userSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
             if (!userSettings.isLoaded) return@setContent
+
+            LaunchedEffect(userSettings.isLoaded) {
+                BackgroundSyncScheduler.syncSchedule(
+                    applicationContext,
+                    userSettings.autoRefreshEnabled,
+                    userSettings.autoRefreshBackgroundMinutes,
+                    replaceExisting = false
+                )
+                LivePriceNotificationManager.syncSchedule(
+                    applicationContext,
+                    userSettings,
+                    replaceExisting = false
+                )
+                if (userSettings.liveNotificationEnabled) {
+                    LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(applicationContext)
+                }
+            }
 
             val density = LocalDensity.current
             val containerWidthPx = LocalWindowInfo.current.containerSize.width
@@ -537,6 +548,30 @@ class MainActivity : AppCompatActivity() {
                                         it
                                     )
                                 },
+                                onLiveNotificationEnabledChanged = {
+                                    settingsViewModel.setLiveNotificationEnabled(it)
+                                },
+                                onLiveNotificationCurrencySelected = {
+                                    settingsViewModel.setLiveNotificationCurrencySymbol(it)
+                                },
+                                onLiveNotificationIntervalChanged = {
+                                    settingsViewModel.setLiveNotificationIntervalMinutes(it)
+                                },
+                                onLiveNotificationShowOnLockscreenChanged = {
+                                    settingsViewModel.setLiveNotificationShowOnLockscreen(it)
+                                },
+                                onRefreshLiveNotification = {
+                                    settingsViewModel.refreshLiveNotification()
+                                },
+                                onAutoRefreshEnabledChanged = {
+                                    settingsViewModel.setAutoRefreshEnabled(it)
+                                },
+                                onAutoRefreshForegroundSecondsChanged = {
+                                    settingsViewModel.setAutoRefreshForegroundSeconds(it)
+                                },
+                                onAutoRefreshBackgroundMinutesChanged = {
+                                    settingsViewModel.setAutoRefreshBackgroundMinutes(it)
+                                },
                                 selectedTechnicalAsset = selectedTechnicalAsset,
                                 selectedTechnicalSymbol = selectedTechnicalSymbol,
                                 onBackFromTechnical = { currentScreen = "home" },
@@ -582,25 +617,6 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-        }
-    }
-
-    private fun setupBackgroundSync() {
-        try {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-
-            val syncRequest = PeriodicWorkRequestBuilder<CurrencySyncWorker>(15, TimeUnit.MINUTES)
-                .setConstraints(constraints)
-                .build()
-
-            WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
-                "CurrencySync",
-                ExistingPeriodicWorkPolicy.KEEP,
-                syncRequest
-            )
-        } catch (_: Exception) {
         }
     }
 }
