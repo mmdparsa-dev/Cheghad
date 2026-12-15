@@ -4,13 +4,21 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.mmdparsadev.cheghad.ui.calculator.formatCalculatorAssetAmount
 import com.mmdparsadev.cheghad.ui.calculator.formatCalculatorToman
+import com.mmdparsadev.cheghad.utils.formatAppLastUpdated
 import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.formatPriceInput
 import com.mmdparsadev.cheghad.utils.formatPriceTextFieldValue
 import com.mmdparsadev.cheghad.utils.formatTargetPrice
+import com.mmdparsadev.cheghad.utils.gregorianToJalali
 import com.mmdparsadev.cheghad.utils.parseTargetPrice
+import com.mmdparsadev.cheghad.utils.toLocalizedDigits
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PriceFormattingTest {
@@ -92,5 +100,51 @@ class PriceFormattingTest {
         )
         assertEquals("100,000 Toman", formatCalculatorToman(100_000.0, "en", "Toman"))
         assertEquals("1.5000 USD", formatCalculatorAssetAmount(1.5, "USD", "en"))
+    }
+
+    @Test
+    fun gregorianToJalali_matchesOfficialIranianLeapYearBoundaries() {
+        assertEquals(Triple(1403, 12, 30), gregorianToJalali(2025, 3, 20))
+        assertEquals(Triple(1404, 1, 1), gregorianToJalali(2025, 3, 21))
+        assertEquals(Triple(1404, 12, 29), gregorianToJalali(2026, 3, 20))
+        assertEquals(Triple(1405, 1, 1), gregorianToJalali(2026, 3, 21))
+        assertEquals(Triple(1405, 9, 24), gregorianToJalali(2026, 12, 15))
+    }
+
+    @Test
+    fun toLocalizedDigits_normalizesPersianAndArabicDigitsAcrossAllTargets() {
+        assertEquals("14:05:10", "۱۴:۰۵:۱۰".toLocalizedDigits("en"))
+        assertEquals("14:05:10", "١٤:٠٥:١٠".toLocalizedDigits("en"))
+        assertEquals("١٤:٠٥:١٠", "۱۴:۰۵:۱۰".toLocalizedDigits("ar"))
+        assertEquals("۱۴:۰۵:۱۰", "14:05:10".toLocalizedDigits("fa"))
+        assertEquals("+2.50%", "+۲.۵۰٪".toLocalizedDigits("en"))
+        assertEquals("+٢.٥٠%", "+2.50%".toLocalizedDigits("ar"))
+    }
+
+    @Test
+    fun formatAppLastUpdated_respectsDigitSystemAndTimestamp() {
+        val prevTz = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tehran"))
+            val cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"), Locale.US).apply {
+                set(2026, Calendar.DECEMBER, 15, 13, 28, 9)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val ts = cal.timeInMillis
+
+            val enJalali = formatAppLastUpdated(ts, "jalali", "en", Locale.US)
+            assertEquals("24 Azar 1405 • 13:28:09", enJalali)
+            assertFalse(enJalali.any { it in '\u06F0'..'\u06F9' })
+
+            val arJalali = formatAppLastUpdated(ts, "jalali", "ar", Locale.forLanguageTag("ar"))
+            assertTrue(arJalali.contains("٢٤"))
+            assertTrue(arJalali.contains("١٤٠٥"))
+            assertFalse(arJalali.any { it in '\u06F0'..'\u06F9' })
+
+            val faJalali = formatAppLastUpdated(ts, "jalali", "fa", Locale.forLanguageTag("fa"))
+            assertEquals("۲۴ آذر ۱۴۰۵ • ۱۳:۲۸:۰۹", faJalali)
+        } finally {
+            TimeZone.setDefault(prevTz)
+        }
     }
 }

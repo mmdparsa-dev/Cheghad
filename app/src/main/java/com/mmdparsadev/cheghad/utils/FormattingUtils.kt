@@ -7,8 +7,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.core.graphics.toColorInt
 import com.mmdparsadev.cheghad.R
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.abs
+import kotlin.math.floor
 
 private val englishTitles = mapOf(
     "USD" to "US Dollar",
@@ -179,16 +184,27 @@ fun formatPriceWithUnit(
 }
 
 fun String.toLocalizedDigits(digitType: String): String {
-    if (isEmpty() || digitType == "en") return this
+    if (isEmpty()) return this
     val builder = StringBuilder(length)
     for (ch in this) {
+        val normalizedDigit = when (ch) {
+            in '0'..'9' -> ch - '0'
+            in '\u06F0'..'\u06F9' -> ch - '\u06F0'
+            in '\u0660'..'\u0669' -> ch - '\u0660'
+            else -> -1
+        }
         when {
-            ch in '0'..'9' -> {
-                val digit = ch - '0'
-                builder.append(if (digitType == "fa") ('\u06F0' + digit) else ('\u0660' + digit))
+            normalizedDigit >= 0 -> {
+                val targetChar = when (digitType) {
+                    "en" -> ('0'.code + normalizedDigit).toChar()
+                    "fa" -> ('\u06F0'.code + normalizedDigit).toChar()
+                    else -> ('\u0660'.code + normalizedDigit).toChar()
+                }
+                builder.append(targetChar)
             }
 
             digitType == "fa" && ch == '%' -> builder.append('٪')
+            digitType != "fa" && ch == '٪' -> builder.append('%')
             else -> builder.append(ch)
         }
     }
@@ -395,3 +411,152 @@ fun parseHexColor(hex: String, fallback: Color = Color.Gray): Color =
     } catch (_: Exception) {
         fallback
     }
+
+data class JalaliDateTime(
+    val year: Int,
+    val month: Int,
+    val day: Int,
+    val hour: Int,
+    val minute: Int,
+    val second: Int
+)
+
+private val gregorianDayOffsets = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
+
+/**
+ * Converts a Gregorian calendar date into the official Iranian Solar Hijri date.
+ */
+fun gregorianToJalali(gy: Int, gm: Int, gd: Int): Triple<Int, Int, Int> {
+    val gy2 = if (gm > 2) gy + 1 else gy
+    var days = 355666 + (365 * gy) + ((gy2 + 3) / 4) - ((gy2 + 99) / 100) +
+        ((gy2 + 399) / 400) + gd + gregorianDayOffsets[(gm - 1).coerceIn(0, 11)]
+    var jy = -1595 + (33 * (days / 12053))
+    days %= 12053
+    jy += 4 * (days / 1461)
+    days %= 1461
+    if (days > 365) {
+        jy += (days - 1) / 365
+        days = (days - 1) % 365
+    }
+    val jm: Int
+    val jd: Int
+    if (days < 186) {
+        jm = 1 + (days / 31)
+        jd = 1 + (days % 31)
+    } else {
+        jm = 7 + ((days - 186) / 30)
+        jd = 1 + ((days - 186) % 30)
+    }
+    return Triple(jy, jm, jd)
+}
+
+fun timestampToJalaliDateTime(
+    timestampMillis: Long,
+    timeZone: TimeZone = TimeZone.getDefault()
+): JalaliDateTime {
+    val cal = Calendar.getInstance(timeZone, Locale.US).apply { timeInMillis = timestampMillis }
+    val (jy, jm, jd) = gregorianToJalali(
+        cal.get(Calendar.YEAR),
+        cal.get(Calendar.MONTH) + 1,
+        cal.get(Calendar.DAY_OF_MONTH)
+    )
+    return JalaliDateTime(
+        year = jy,
+        month = jm,
+        day = jd,
+        hour = cal.get(Calendar.HOUR_OF_DAY),
+        minute = cal.get(Calendar.MINUTE),
+        second = cal.get(Calendar.SECOND)
+    )
+}
+
+private val jalaliMonthsFa = listOf(
+    "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+    "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+)
+
+private val jalaliMonthsEn = listOf(
+    "Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar",
+    "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"
+)
+
+fun formatAppLastUpdated(
+    timestampMillis: Long,
+    calendarType: String,
+    digitType: String,
+    locale: Locale
+): String {
+    val datePart = if (calendarType == "jalali") {
+        val jdt = timestampToJalaliDateTime(timestampMillis)
+        val monthName = if (locale.language == "en") {
+            jalaliMonthsEn[(jdt.month - 1).coerceIn(0, 11)]
+        } else {
+            jalaliMonthsFa[(jdt.month - 1).coerceIn(0, 11)]
+        }
+        "${jdt.day} $monthName ${jdt.year}"
+    } else {
+        val gregLocale = if (locale.language == "en") Locale.US else locale
+        SimpleDateFormat("d MMMM yyyy", gregLocale).format(Date(timestampMillis))
+    }
+    val timePart = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(timestampMillis))
+    return "$datePart • $timePart".toLocalizedDigits(digitType)
+}
+
+/**
+ * Formats [price] to at most 7 characters for Android 16 promoted notification status-bar chips.
+ */
+fun formatCompactNotificationPrice(price: Double, digitType: String = "fa"): String {
+    if (!price.isFinite()) return "---"
+    if (price == 0.0) return "0".toLocalizedDigits(digitType)
+
+    val sign = if (price < 0.0) "-" else ""
+    val absPrice = abs(price)
+    val maxBodyLen = 7 - sign.length
+
+    val body = when {
+        absPrice >= 1_000_000_000.0 -> formatScaledCompact(absPrice / 1_000_000_000.0, "b", maxBodyLen)
+        absPrice >= 1_000_000.0 -> formatScaledCompact(absPrice / 1_000_000.0, "m", maxBodyLen)
+        absPrice >= 10_000.0 -> formatScaledCompact(absPrice / 1_000.0, "k", maxBodyLen)
+        absPrice >= 100.0 -> formatFixedCompact(absPrice, decimals = 1, maxLen = maxBodyLen)
+        absPrice >= 1.0 -> formatFixedCompact(absPrice, decimals = 2, maxLen = maxBodyLen)
+        else -> formatFractionCompact(absPrice, maxBodyLen)
+    }
+
+    return "$sign$body".take(7).toLocalizedDigits(digitType)
+}
+
+private fun formatScaledCompact(scaled: Double, suffix: String, maxLen: Int): String {
+    val tenths = floor(scaled * 10.0 + 1e-9).toLong()
+    val whole = tenths / 10L
+    val frac = tenths % 10L
+    val withFrac = "$whole.$frac$suffix"
+    if (frac != 0L && withFrac.length <= maxLen) {
+        return withFrac
+    }
+    return "$whole$suffix".take(maxLen)
+}
+
+private fun formatFixedCompact(value: Double, decimals: Int, maxLen: Int): String {
+    val scale = if (decimals == 1) 10.0 else 100.0
+    val scaled = floor(value * scale + 1e-9).toLong()
+    val divisor = scale.toLong()
+    val whole = scaled / divisor
+    val frac = scaled % divisor
+    if (frac == 0L) return whole.toString().take(maxLen)
+    val fracStr = if (decimals == 2) {
+        frac.toString().padStart(2, '0').trimEnd('0')
+    } else {
+        frac.toString()
+    }
+    val candidate = "$whole.$fracStr"
+    return if (candidate.length <= maxLen) candidate else whole.toString().take(maxLen)
+}
+
+private fun formatFractionCompact(value: Double, maxLen: Int): String {
+    val decimals = if (value < 0.01) 5 else 4
+    val formatted = String.format(Locale.US, "%.${decimals}f", value)
+        .trimEnd('0')
+        .trimEnd('.')
+    val cleaned = if (formatted.isEmpty() || formatted == "0") "0" else formatted
+    return cleaned.take(maxLen)
+}

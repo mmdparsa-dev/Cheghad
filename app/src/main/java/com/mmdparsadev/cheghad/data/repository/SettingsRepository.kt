@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,18 @@ class SettingsRepository(val context: Context) {
         val CANDLE_BULLISH_COLOR = stringPreferencesKey("candle_bullish_color")
         val CANDLE_BEARISH_COLOR = stringPreferencesKey("candle_bearish_color")
         val ASSET_CLICK_ACTION = stringPreferencesKey("asset_click_action")
+        val LIVE_NOTIFICATION_ENABLED = booleanPreferencesKey("live_notification_enabled")
+        val LIVE_NOTIFICATION_CURRENCY_SYMBOL =
+            stringPreferencesKey("live_notification_currency_symbol")
+        val LIVE_NOTIFICATION_INTERVAL_MINUTES =
+            intPreferencesKey("live_notification_interval_minutes")
+        val LIVE_NOTIFICATION_SHOW_ON_LOCKSCREEN =
+            booleanPreferencesKey("live_notification_show_on_lockscreen")
+        val AUTO_REFRESH_ENABLED = booleanPreferencesKey("auto_refresh_enabled")
+        val AUTO_REFRESH_FOREGROUND_SECONDS =
+            intPreferencesKey("auto_refresh_foreground_seconds")
+        val AUTO_REFRESH_BACKGROUND_MINUTES =
+            intPreferencesKey("auto_refresh_background_minutes")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data
@@ -54,6 +67,23 @@ class SettingsRepository(val context: Context) {
             val candleBullishColor = preferences[PreferencesKeys.CANDLE_BULLISH_COLOR] ?: "#00C853"
             val candleBearishColor = preferences[PreferencesKeys.CANDLE_BEARISH_COLOR] ?: "#FF3D00"
             val assetClickAction = preferences[PreferencesKeys.ASSET_CLICK_ACTION] ?: "simple"
+            val liveNotificationEnabled =
+                preferences[PreferencesKeys.LIVE_NOTIFICATION_ENABLED] ?: false
+            val liveNotificationCurrencySymbol =
+                preferences[PreferencesKeys.LIVE_NOTIFICATION_CURRENCY_SYMBOL] ?: "USD"
+            val liveNotificationIntervalMinutes =
+                (preferences[PreferencesKeys.LIVE_NOTIFICATION_INTERVAL_MINUTES] ?: 15)
+                    .coerceAtLeast(15)
+            val liveNotificationShowOnLockscreen =
+                preferences[PreferencesKeys.LIVE_NOTIFICATION_SHOW_ON_LOCKSCREEN] ?: true
+            val autoRefreshEnabled =
+                preferences[PreferencesKeys.AUTO_REFRESH_ENABLED] ?: true
+            val autoRefreshForegroundSeconds =
+                (preferences[PreferencesKeys.AUTO_REFRESH_FOREGROUND_SECONDS] ?: 180)
+                    .coerceAtLeast(30)
+            val autoRefreshBackgroundMinutes =
+                (preferences[PreferencesKeys.AUTO_REFRESH_BACKGROUND_MINUTES] ?: 15)
+                    .coerceAtLeast(15)
 
             UserSettings(
                 themeMode = themeMode,
@@ -68,6 +98,13 @@ class SettingsRepository(val context: Context) {
                 candleBullishColor = candleBullishColor,
                 candleBearishColor = candleBearishColor,
                 assetClickAction = assetClickAction,
+                liveNotificationEnabled = liveNotificationEnabled,
+                liveNotificationCurrencySymbol = liveNotificationCurrencySymbol,
+                liveNotificationIntervalMinutes = liveNotificationIntervalMinutes,
+                liveNotificationShowOnLockscreen = liveNotificationShowOnLockscreen,
+                autoRefreshEnabled = autoRefreshEnabled,
+                autoRefreshForegroundSeconds = autoRefreshForegroundSeconds,
+                autoRefreshBackgroundMinutes = autoRefreshBackgroundMinutes,
                 isLoaded = true,
             )
         }
@@ -143,6 +180,48 @@ class SettingsRepository(val context: Context) {
             preferences[PreferencesKeys.ASSET_CLICK_ACTION] = action
         }
     }
+
+    suspend fun updateLiveNotificationEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LIVE_NOTIFICATION_ENABLED] = enabled
+        }
+    }
+
+    suspend fun updateLiveNotificationCurrencySymbol(symbol: String) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LIVE_NOTIFICATION_CURRENCY_SYMBOL] = symbol
+        }
+    }
+
+    suspend fun updateLiveNotificationIntervalMinutes(minutes: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LIVE_NOTIFICATION_INTERVAL_MINUTES] = minutes.coerceAtLeast(15)
+        }
+    }
+
+    suspend fun updateLiveNotificationShowOnLockscreen(show: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LIVE_NOTIFICATION_SHOW_ON_LOCKSCREEN] = show
+        }
+    }
+
+    suspend fun updateAutoRefreshEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AUTO_REFRESH_ENABLED] = enabled
+        }
+    }
+
+    suspend fun updateAutoRefreshForegroundSeconds(seconds: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AUTO_REFRESH_FOREGROUND_SECONDS] = seconds.coerceAtLeast(30)
+        }
+    }
+
+    suspend fun updateAutoRefreshBackgroundMinutes(minutes: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AUTO_REFRESH_BACKGROUND_MINUTES] = minutes.coerceAtLeast(15)
+        }
+    }
 }
 
 data class UserSettings(
@@ -158,5 +237,12 @@ data class UserSettings(
     val candleBullishColor: String = "#00C853",
     val candleBearishColor: String = "#FF3D00",
     val assetClickAction: String = "simple",
+    val liveNotificationEnabled: Boolean = false,
+    val liveNotificationCurrencySymbol: String = "USD",
+    val liveNotificationIntervalMinutes: Int = 15,
+    val liveNotificationShowOnLockscreen: Boolean = true,
+    val autoRefreshEnabled: Boolean = true,
+    val autoRefreshForegroundSeconds: Int = 180,
+    val autoRefreshBackgroundMinutes: Int = 15,
     val isLoaded: Boolean = false
 )
