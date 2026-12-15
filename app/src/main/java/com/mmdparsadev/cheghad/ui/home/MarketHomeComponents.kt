@@ -70,12 +70,11 @@ import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 import com.mmdparsadev.cheghad.ui.viewmodel.CurrencyUiState
 import com.mmdparsadev.cheghad.utils.HapticType
 import com.mmdparsadev.cheghad.utils.HapticUtils
+import com.mmdparsadev.cheghad.utils.formatAppLastUpdated
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
-import java.text.SimpleDateFormat
-import java.util.Date
 import kotlin.math.abs
 
 @Composable
@@ -252,55 +251,10 @@ fun MarketTopAppBar(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val currentLocale = LocalLocale.current.platformLocale
-    val formattedToday = remember(calendarType, digitType, currentLocale) {
-        val isEng = currentLocale.language == "en"
-        val dateText = if (calendarType == "jalali") {
-            try {
-                val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
-                val cal = android.icu.util.Calendar.getInstance(uLocale)
-                val year = cal.get(android.icu.util.Calendar.YEAR)
-                val month = cal.get(android.icu.util.Calendar.MONTH) + 1
-                val day = cal.get(android.icu.util.Calendar.DAY_OF_MONTH)
-                val monthNames = if (isEng) {
-                    listOf(
-                        "Farvardin",
-                        "Ordibehesht",
-                        "Khordad",
-                        "Tir",
-                        "Mordad",
-                        "Shahrivar",
-                        "Mehr",
-                        "Aban",
-                        "Azar",
-                        "Dey",
-                        "Bahman",
-                        "Esfand"
-                    )
-                } else {
-                    listOf(
-                        "فروردین",
-                        "اردیبهشت",
-                        "خرداد",
-                        "تیر",
-                        "مرداد",
-                        "شهریور",
-                        "مهر",
-                        "آبان",
-                        "آذر",
-                        "دی",
-                        "بهمن",
-                        "اسفند"
-                    )
-                }
-                "$day ${monthNames[month - 1]} $year"
-            } catch (_: Exception) {
-                SimpleDateFormat("yyyy/MM/dd", currentLocale).format(Date())
-            }
-        } else {
-            SimpleDateFormat("d MMMM yyyy", currentLocale).format(Date())
-        }
-        dateText.toLocalizedDigits(digitType)
-    }
+    val isTv = isTvDevice()
+    val resolvedTimestampMs = uiState.lastUpdatedTimestampMs.takeIf { it > 0L }
+        ?: uiState.items.maxOfOrNull { it.lastUpdatedTimestamp }?.takeIf { it > 0L }
+        ?: 0L
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -317,14 +271,27 @@ fun MarketTopAppBar(
                 color = MaterialTheme.colorScheme.onBackground,
                 fontFamily = getFontFamilyForText(appTitle)
             )
-            val timeDisplay = if (uiState.lastUpdatedTime.isNotEmpty()) {
-                "$formattedToday • ${uiState.lastUpdatedTime.toLocalizedDigits(digitType)}"
-            } else {
-                "$formattedToday • $liveMarketStr"
+            val timeDisplay = when {
+                resolvedTimestampMs > 0L -> stringResource(
+                    R.string.home_last_updated,
+                    formatAppLastUpdated(
+                        timestampMillis = resolvedTimestampMs,
+                        calendarType = calendarType,
+                        digitType = digitType,
+                        locale = currentLocale
+                    )
+                )
+
+                uiState.lastUpdatedTime.isNotEmpty() -> stringResource(
+                    R.string.home_last_updated,
+                    uiState.lastUpdatedTime.toLocalizedDigits(digitType)
+                )
+
+                else -> liveMarketStr
             }
             Text(
                 text = timeDisplay,
-                fontSize = adaptiveSp(10f),
+                fontSize = if (isTv) 12.sp else adaptiveSp(10f),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
                 letterSpacing = 1.sp,

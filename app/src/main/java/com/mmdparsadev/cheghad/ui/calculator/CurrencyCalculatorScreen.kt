@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,9 +43,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -66,9 +65,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -103,6 +102,7 @@ fun CurrencyCalculatorScreen(
 ) {
     val context = LocalContext.current
     val currentLocale = LocalLocale.current.platformLocale
+    val focusManager = LocalFocusManager.current
     val isTv = isTvDevice()
     val convertibleItems = remember(items) { items.filter { !isIndexAsset(it.symbol) } }
     val usdTomanRate = remember(items) {
@@ -504,100 +504,30 @@ fun CurrencyCalculatorScreen(
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Number,
                                     imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = { focusManager.clearFocus() }
                                 )
                             )
 
                             Spacer(modifier = Modifier.height(20.dp))
 
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            colors = listOf(
-                                                MaterialTheme.colorScheme.primary,
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                                            )
+                            CalculatorTotalValueSegmentedItem(
+                                totalToman = totalToman,
+                                digitType = digitType,
+                                isTv = isTv,
+                                onSaveClick = {
+                                    if (quantityInput.isNotEmpty() && !totalToman.isInfinite() && !totalToman.isNaN()) {
+                                        HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                        addToHistory(
+                                            selectedItem?.symbol ?: "",
+                                            quantityInput,
+                                            formatPrice(totalToman, digitType),
+                                            0
                                         )
-                                    )
-                                    .padding(20.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            stringResource(R.string.calc_total_value),
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        AnimatedContent(
-                                            targetState = totalToman,
-                                            transitionSpec = {
-                                                (slideInVertically { it } + fadeIn()).togetherWith(
-                                                    slideOutVertically { -it } + fadeOut())
-                                            },
-                                            label = "ResultAnimation"
-                                        ) { value ->
-                                            Text(
-                                                text = formatCalculatorToman(
-                                                    value,
-                                                    digitType,
-                                                    stringResource(R.string.currency_toman)
-                                                ),
-                                                fontSize = 24.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = MaterialTheme.colorScheme.onPrimary
-                                            )
-                                        }
-                                    }
-                                    val saveBtnFocus = rememberTvFocusState(
-                                        isTv = isTv,
-                                        focusedScale = 1.12f,
-                                        focusedBorderWidth = 2.dp,
-                                        unfocusedBorderWidth = 0.dp,
-                                        focusedBorderColor = MaterialTheme.colorScheme.onPrimary,
-                                        unfocusedBorderColor = Color.Transparent
-                                    )
-                                    FilledTonalIconButton(
-                                        onClick = {
-                                            if (quantityInput.isNotEmpty() && !totalToman.isInfinite() && !totalToman.isNaN()) {
-                                                HapticUtils.vibrate(context, HapticType.MEDIUM)
-                                                addToHistory(
-                                                    selectedItem?.symbol ?: "",
-                                                    quantityInput,
-                                                    formatPrice(totalToman, digitType),
-                                                    0
-                                                )
-                                            }
-                                        },
-                                        interactionSource = saveBtnFocus.interactionSource,
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.onPrimary.copy(
-                                                alpha = if (saveBtnFocus.isFocused) 0.4f else 0.2f
-                                            ),
-                                            contentColor = MaterialTheme.colorScheme.onPrimary
-                                        ),
-                                        modifier = Modifier
-                                            .scale(saveBtnFocus.scale)
-                                            .then(
-                                                if (saveBtnFocus.isFocused) {
-                                                    Modifier.border(
-                                                        saveBtnFocus.borderWidth,
-                                                        saveBtnFocus.borderColor,
-                                                        CircleShape
-                                                    )
-                                                } else Modifier
-                                            )
-                                    ) {
-                                        Icon(Icons.Default.Add, contentDescription = "Save")
                                     }
                                 }
-                            }
+                            )
                         }
                     }
                 } else {
@@ -645,6 +575,9 @@ fun CurrencyCalculatorScreen(
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Number,
                                     imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = { focusManager.clearFocus() }
                                 )
                             )
 
@@ -658,68 +591,14 @@ fun CurrencyCalculatorScreen(
                             Spacer(modifier = Modifier.height(12.dp))
 
                             val isTomanOverflow = tomanEntered.isInfinite() || tomanEntered.isNaN()
-                            convertibleItems.forEach { item ->
-                                val itemTomanPrice = resolveTomanUnitPrice(item, usdTomanRate)
-                                val calculatedAmount =
-                                    if (itemTomanPrice > 0.0) tomanEntered / itemTomanPrice else 0.0
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 6.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            MaterialTheme.colorScheme.surfaceVariant.copy(
-                                                alpha = 0.3f
-                                            )
-                                        )
-                                        .padding(14.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(28.dp)
-                                                .clip(CircleShape)
-                                                .background(MaterialTheme.colorScheme.secondaryContainer),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                item.symbol.take(3),
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Text(
-                                            getLocalizedTitle(item.symbol, item.title),
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 14.sp
-                                        )
-                                    }
-                                    AnimatedContent(
-                                        targetState = calculatedAmount,
-                                        transitionSpec = {
-                                            (slideInVertically { it } + fadeIn()).togetherWith(
-                                                slideOutVertically { -it } + fadeOut())
-                                        },
-                                        label = "EquivalentAnimation"
-                                    ) { amount ->
-                                        Text(
-                                            text = formatCalculatorAssetAmount(
-                                                amount,
-                                                item.symbol,
-                                                digitType,
-                                                isTomanOverflow
-                                            ),
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 15.sp,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            }
+                            CalculatorEquivalentsSegmentedList(
+                                convertibleItems = convertibleItems,
+                                usdTomanRate = usdTomanRate,
+                                tomanEntered = tomanEntered,
+                                isTomanOverflow = isTomanOverflow,
+                                digitType = digitType,
+                                isTv = isTv
+                            )
 
                             if (historyList.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(24.dp))
@@ -733,10 +612,29 @@ fun CurrencyCalculatorScreen(
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    TextButton(onClick = {
-                                        HapticUtils.vibrate(context, HapticType.MEDIUM)
-                                        updateHistoryJson("[]")
-                                    }) {
+                                    val inlineClearFocus = rememberTvFocusState(
+                                        isTv = isTv,
+                                        focusedScale = 1.05f,
+                                        focusedBorderWidth = 2.dp,
+                                        unfocusedBorderWidth = 0.dp,
+                                        unfocusedBorderColor = Color.Transparent
+                                    )
+                                    TextButton(
+                                        onClick = {
+                                            HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                            updateHistoryJson("[]")
+                                        },
+                                        interactionSource = inlineClearFocus.interactionSource,
+                                        border = if (inlineClearFocus.isFocused) {
+                                            BorderStroke(
+                                                inlineClearFocus.borderWidth,
+                                                inlineClearFocus.borderColor
+                                            )
+                                        } else {
+                                            null
+                                        },
+                                        modifier = Modifier.scale(inlineClearFocus.scale)
+                                    ) {
                                         Text(
                                             stringResource(R.string.clear_history),
                                             fontSize = 12.sp

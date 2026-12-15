@@ -1,9 +1,16 @@
 package com.mmdparsadev.cheghad
 
 import android.content.Context
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -30,9 +37,11 @@ import com.mmdparsadev.cheghad.data.repository.NewsRepository
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.NewsScreen
 import com.mmdparsadev.cheghad.ui.alarms.AlarmsScreen
+import com.mmdparsadev.cheghad.ui.calculator.CalculatorEquivalentsSegmentedList
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.home.AssetListItem
 import com.mmdparsadev.cheghad.ui.home.BentoGrid
+import com.mmdparsadev.cheghad.ui.settings.AutoRefreshSettingsCard
 import com.mmdparsadev.cheghad.ui.settings.SettingsScreen
 import com.mmdparsadev.cheghad.ui.settings.SettingsSwitchRow
 import com.mmdparsadev.cheghad.ui.settings.TimeRangeReorderSection
@@ -361,5 +370,43 @@ class TvOptimizationRobolectricTest {
         composeTestRule.onNodeWithContentDescription("Move Down").assertIsDisplayed().performClick()
         composeTestRule.waitForIdle()
         assertTrue(movedDown)
+    }
+
+    @Test
+    fun calculatorEquivalentsAndAutoRefresh_areDpadFocusableAndInteractiveOnTv() {
+        var autoRefreshEnabled = true
+        var foregroundSeconds = 180
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    AutoRefreshSettingsCard(
+                        enabled = autoRefreshEnabled,
+                        onEnabledChanged = { autoRefreshEnabled = it },
+                        foregroundIntervalSeconds = foregroundSeconds,
+                        onForegroundIntervalChanged = { foregroundSeconds = it },
+                        backgroundIntervalMinutes = 15,
+                        onBackgroundIntervalChanged = {},
+                        digitType = "en"
+                    )
+                    CalculatorEquivalentsSegmentedList(
+                        convertibleItems = listOf(sampleCurrency("USD", 100_000.0)),
+                        usdTomanRate = 100_000.0,
+                        tomanEntered = 200_000.0,
+                        isTomanOverflow = false,
+                        digitType = "en"
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("30s").performScrollTo().performClick()
+        assertEquals(30, foregroundSeconds)
+
+        composeTestRule.onNodeWithText("US Dollar")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Focused))
     }
 }

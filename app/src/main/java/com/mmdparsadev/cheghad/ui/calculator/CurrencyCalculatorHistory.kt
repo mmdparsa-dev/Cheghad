@@ -1,5 +1,7 @@
 package com.mmdparsadev.cheghad.ui.calculator
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +19,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
+import com.mmdparsadev.cheghad.ui.components.isTvDevice
+import com.mmdparsadev.cheghad.ui.rememberTvFocusState
 import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.isIndexAsset
 import com.mmdparsadev.cheghad.utils.isUsdQuotedAsset
@@ -81,12 +88,32 @@ internal fun CalculationHistoryCard(
     modifier: Modifier = Modifier
 ) {
     val tomanLabel = stringResource(R.string.currency_toman)
+    val isTv = isTvDevice()
+    val tvFocus = rememberTvFocusState(
+        isTv = isTv,
+        focusedScale = 1.02f,
+        focusedBorderWidth = 2.dp,
+        unfocusedBorderWidth = 0.dp,
+        unfocusedBorderColor = Color.Transparent
+    )
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (isTv) {
+                    Modifier
+                        .zIndex(if (tvFocus.isFocused) 2f else 0f)
+                        .scale(tvFocus.scale)
+                        .focusable(interactionSource = tvFocus.interactionSource)
+                } else {
+                    Modifier
+                }
+            ),
         shape = RoundedCornerShape(16.dp),
+        border = if (tvFocus.isFocused) BorderStroke(tvFocus.borderWidth, tvFocus.borderColor) else null,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
-                alpha = 0.35f
+                alpha = if (tvFocus.isFocused) 0.55f else 0.35f
             )
         )
     ) {
@@ -114,7 +141,7 @@ internal fun CalculationHistoryCard(
                     text = SimpleDateFormat(
                         datePattern,
                         locale
-                    ).format(Date(historyItem.timestamp)),
+                    ).format(Date(historyItem.timestamp)).toLocalizedDigits(digitType),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                 )

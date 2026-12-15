@@ -17,6 +17,7 @@ import com.mmdparsadev.cheghad.data.models.CandleData
 import com.mmdparsadev.cheghad.data.models.ChartDrawing
 import com.mmdparsadev.cheghad.data.models.ChartPoint
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
+import com.mmdparsadev.cheghad.utils.timestampToJalaliDateTime
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -377,22 +378,16 @@ fun formatCandleDateTime(
     calendarType: String = "jalali"
 ): String {
     val formatted = if (calendarType == "jalali") {
-        try {
-            val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
-            val cal =
-                android.icu.util.Calendar.getInstance(uLocale).apply { timeInMillis = timestamp }
-            String.format(
-                Locale.US,
-                "%04d/%02d/%02d %02d:%02d",
-                cal.get(android.icu.util.Calendar.YEAR),
-                cal.get(android.icu.util.Calendar.MONTH) + 1,
-                cal.get(android.icu.util.Calendar.DAY_OF_MONTH),
-                cal.get(android.icu.util.Calendar.HOUR_OF_DAY),
-                cal.get(android.icu.util.Calendar.MINUTE)
-            )
-        } catch (_: Throwable) {
-            SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(Date(timestamp))
-        }
+        val jdt = timestampToJalaliDateTime(timestamp)
+        String.format(
+            Locale.US,
+            "%04d/%02d/%02d %02d:%02d",
+            jdt.year,
+            jdt.month,
+            jdt.day,
+            jdt.hour,
+            jdt.minute
+        )
     } else {
         SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(Date(timestamp))
     }
@@ -406,38 +401,27 @@ fun formatTimeAxisLabel(
     calendarType: String = "jalali"
 ): String {
     val formatted = if (calendarType == "jalali") {
-        try {
-            val uLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
-            val cal =
-                android.icu.util.Calendar.getInstance(uLocale).apply { timeInMillis = timestamp }
-            val y = cal.get(android.icu.util.Calendar.YEAR)
-            val m = cal.get(android.icu.util.Calendar.MONTH) + 1
-            val d = cal.get(android.icu.util.Calendar.DAY_OF_MONTH)
-            val hh = cal.get(android.icu.util.Calendar.HOUR_OF_DAY)
-            val mm = cal.get(android.icu.util.Calendar.MINUTE)
-            when {
-                timeSpanMs < 36 * 3600 * 1000L -> String.format(Locale.US, "%02d:%02d", hh, mm)
-                timeSpanMs < 14 * 86400 * 1000L -> String.format(
-                    Locale.US,
-                    "%02d/%02d %02d:%02d",
-                    m,
-                    d,
-                    hh,
-                    mm
-                )
+        val jdt = timestampToJalaliDateTime(timestamp)
+        when {
+            timeSpanMs < 36 * 3600 * 1000L -> String.format(Locale.US, "%02d:%02d", jdt.hour, jdt.minute)
+            timeSpanMs < 14 * 86400 * 1000L -> String.format(
+                Locale.US,
+                "%02d/%02d %02d:%02d",
+                jdt.month,
+                jdt.day,
+                jdt.hour,
+                jdt.minute
+            )
 
-                timeSpanMs < 120 * 86400 * 1000L -> String.format(
-                    Locale.US,
-                    "%04d/%02d/%02d",
-                    y,
-                    m,
-                    d
-                )
+            timeSpanMs < 120 * 86400 * 1000L -> String.format(
+                Locale.US,
+                "%04d/%02d/%02d",
+                jdt.year,
+                jdt.month,
+                jdt.day
+            )
 
-                else -> String.format(Locale.US, "%04d/%02d", y, m)
-            }
-        } catch (_: Throwable) {
-            formatGregorianAxisDate(timestamp, timeSpanMs)
+            else -> String.format(Locale.US, "%04d/%02d", jdt.year, jdt.month)
         }
     } else {
         formatGregorianAxisDate(timestamp, timeSpanMs)
