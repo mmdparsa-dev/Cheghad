@@ -55,6 +55,63 @@
 - Improved overall app stability, resource efficiency, and resolved minor bugs
 
 
+## [v1.1.6 - Stable] - 2026-12-15
+
+# 🚀 نسسسسسخه جدیییییدددددد!
+## تغییرات:
+
+- اضافه شدن قابلیت نوتیفیکیشن زنده قیمت Live Price Notification / Android 16 Live Updates از طریق LivePriceNotificationManager و مجوز POST_PROMOTED_NOTIFICATIONS برای نمایش لحظه‌ای نرخ‌ها در نوار وضعیت و لاک‌اسکرین
+- اضافه شدن تنظیمات اختصاصی نوتیفیکیشن زنده در صفحه تنظیمات شامل کلید فعال/غیرفعال‌سازی، انتخاب ارز موردنظر، تنظیم بازه زمانی بروزرسانی، نمایش روی صفحه قفل و دکمه بروزرسانی دستی فوری
+- همگام‌سازی هوشمند نوتیفیکیشن زنده هنگام راه‌اندازی برنامه refreshFromCacheOrScheduleFetch برای نمایش فوری آخرین نرخ ذخیره‌شده یا زمان‌بندی دریافت جدید
+- اضافه شدن سیستم زمان‌بندی بروزرسانی خودکار BackgroundSyncScheduler با قابلیت تنظیم مستقل بازه زمانی بروزرسانی در حالت باز بودن برنامه Foreground و پس‌زمینه Background
+- بازنویسی کامل معماری صفحه اصلی و ماژولار کردن کدهای MainActivity به فایل‌ها و کامپوننت‌های مجزا CheghadAppHost، CheghadMainHost و CheghadAppContent برای خوانایی و نگهداری ساده‌تر کد
+- جایگزینی مدیریت چرخه حیات استیت‌ها با collectAsStateWithLifecycle، استفاده از LocalResources و rememberUpdatedState در دریافت جریان هشدارهای قیمت و به‌روزرسانی‌های برنامه PendingUpdate به صورت StateFlow
+- مهاجرت نوار ناوبری اصلی به NavigationSuiteScaffold و currentWindowAdaptiveInfoV2 و محاسبه دقیق مقیاس‌های واکنش‌گرا computeAdaptiveScales بر اساس LocalWindowInfo برای سازگاری کامل‌تر با تبلت‌ها و نمایشگرهای بزرگ
+- به‌روزرسانی بنر اندروید تی‌وی به @drawable/tv_banner در مانیفست، افزودن tools:targetApi="33" و جایگزینی برچسب‌های هاردکد شده ویجت‌ها با ریسورس‌های رشته‌ای استاندارد widget_label_standard، widget_label_minimal و widget_label_delta
+- اضافه شدن مجوز WRITE_EXTERNAL_STORAGE با محدودیت maxSdkVersion="28" برای سازگاری خروجی تصاویر/گزارش‌ها در نسخه‌های قدیمی‌تر اندروید
+- افزودن سورس‌ست اختصاصی direct برای جداسازی مجوز REQUEST_INSTALL_PACKAGES از بیلد اصلی و حذف پلاگین google-services و dependenciesInfo جهت انطباق کامل با قوانین استورها و F-Droid
+- یکپارچه‌سازی کامل سریالایزیشن JSON در کل پروژه با حذف وابستگی‌های Moshi و moshi-kotlin-codegen و مهاجرت کامل به kotlinx.serialization
+- حذف پلاگین و وابستگی‌های بلااستفاده Roborazzi و espresso-core و افزودن --enable-native-access=ALL-UNNAMED به آرگومان‌های JVM در تست‌های واحد
+- ارتقای نسخه کامپایل و بایت‌کد پروژه به Java 25 VERSION_25 / JVM_25 و استفاده از JDK 27 در پایپ‌لاین‌های GitHub Actions
+- افزودن اجرای خودکار تست‌های واحد و Lint testDirectDebugUnitTest، testStoreDebugUnitTest و lintDirectDebug در گردش‌کارهای pr-check.yml و release.yml
+- امن‌سازی فرآیند امضای دیجیتال فایل‌های APK در CI/CD با خواندن گذرواژه‌ها از متغیرهای محیطی env:KS_PASS و env:KEY_PASS و پین کردن هش کامیت تمام اکشن‌های گیت‌هاب
+- افزودن گردش‌کارهای جدید تحلیل امنیتی Semgrep با قوانین Kotlin، Security Audit و Secrets و ممیزی لایسنس و آسیب‌پذیری OSV-Scanner license-check.yml به همراه تنظیم زمان‌بندی هفتگی Dependabot
+- اضافه شدن قابلیت نشانه‌گذاری Bookmark خبرها bookmarkedNewsIds با ذخیره‌سازی پایدار در SharedPreferences و باز کردن خودکار تنظیمات خبرگزاری‌ها در صورت غیرفعال بودن همه منابع خبری
+- نمایش اعلان تاییدیه بومی هنگام مخفی کردن دارایی‌ها از لیست بازار asset_hidden_toast
+- انتقال نوتیفیکیشن هشدار قیمت به تابع استاندارد showTriggeredAlarmNotification با پشتیبانی از فرمت بومی واحد پول formatPriceWithUnit و بررسی دقیق مجوز POST_NOTIFICATIONS در اندروید ۱۳ به بالا
+- استفاده از androidx.core.content.edit در تمام عملیات نوشتن تنظیمات در SharedPreferences و بهینه‌سازی ترتیب ذخیره‌سازی timeRangeOrder با ifEmpty
+- اضافه شدن فایل مستندات کامل فارسی README.fa.md، بازنویسی و مرتب‌سازی README.md همراه با اسکرین‌شات‌های جدید نسخه موبایل و اندروید تی‌وی، اصلاح نام فایل لایسنس LICENSE-WTFPL و به‌روزرسانی SECURITY.md
+- بهبود پایداری کلی برنامه، بهینه‌سازی مصرف منابع و رفع اشکالات جزئی
+
+-----
+
+# NEEEWWW VEERRRSSSIIIIOOONNNNNNNN🚀
+## The Changes:
+
+- Added Live Price Notifications Android 16 Live Updates powered by LivePriceNotificationManager and POST_PROMOTED_NOTIFICATIONS for real-time rate tracking in the status bar and lockscreen
+- Added dedicated Live Notification controls in Settings including master toggle, target currency selection, refresh interval configuration, lockscreen visibility toggle, and instant manual refresh
+- Added smart startup sync for Live Notifications refreshFromCacheOrScheduleFetch to immediately display cached rates or schedule a fresh update
+- Added advanced Auto-Refresh scheduling BackgroundSyncScheduler with independent foreground and background sync interval controls
+- Refactored MainActivity architecture into modular UI hosts CheghadAppHost, CheghadMainHost, and CheghadAppContent for cleaner structure and maintainability
+- Adopted lifecycle-aware state collection collectAsStateWithLifecycle, LocalResources, rememberUpdatedState for alarm event flows, and reactive StateFlow handling for pending app updates
+- Upgraded adaptive navigation to NavigationSuiteScaffold with currentWindowAdaptiveInfoV2 and LocalWindowInfo-based responsive scaling computeAdaptiveScales for tablets and large screens
+- Updated Android TV launcher banner to @drawable/tv_banner, added tools:targetApi="33", and localized all home screen widget labels via string resources widget_label_standard, widget_label_minimal, widget_label_delta
+- Added WRITE_EXTERNAL_STORAGE with maxSdkVersion="28" to support legacy devices when saving chart exports
+- Isolated REQUEST_INSTALL_PACKAGES permission into the direct source set and removed google-services and dependenciesInfo blocks for full store and F-Droid compliance
+- Standardized JSON serialization across the entire codebase on kotlinx.serialization and removed Moshi and moshi-kotlin-codegen dependencies
+- Removed unused Roborazzi and espresso-core dependencies and added --enable-native-access=ALL-UNNAMED to unit test JVM arguments
+- Upgraded Java source/target compatibility and Kotlin jvmTarget to Java 25 VERSION_25 / JVM_25 and updated GitHub Actions workflows to JDK 27
+- Integrated automated unit tests and Lint checks testDirectDebugUnitTest, testStoreDebugUnitTest, lintDirectDebug into pr-check.yml and release.yml
+- Hardened APK signing in CI/CD by passing keystore credentials via environment variables env:KS_PASS, env:KEY_PASS and pinning GitHub Actions to commit SHAs
+- Added Semgrep static security analysis kotlin, security-audit, secrets and OSV-Scanner license/vulnerability audit license-check.yml workflows, plus scheduled weekly Dependabot updates
+- Added persistent news article bookmarking bookmarkedNewsIds and automatic recovery to agency settings when all news sources are disabled
+- Added localized confirmation toast feedback when hiding assets from the market list asset_hidden_toast
+- Extracted triggered price alert notifications into showTriggeredAlarmNotification with localized currency unit formatting formatPriceWithUnit and Android 13+ POST_NOTIFICATIONS permission checks
+- Migrated SharedPreferences writes to androidx.core.content.edit and simplified timeRangeOrder fallback initialization with ifEmpty
+- Added full Persian README documentation README.fa.md, refreshed README.md with updated mobile and Android TV preview screenshots, renamed LICENSE-WTFPL, and updated SECURITY.md
+- Improved overall app stability, resource efficiency, and resolved minor bugs
+
+
 ## [v1.1.5 - Stable] - 2026-11-27
 
 #  یه اپدیت کوچیک
