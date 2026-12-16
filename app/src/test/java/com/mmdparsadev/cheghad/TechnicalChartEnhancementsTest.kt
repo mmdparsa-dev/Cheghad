@@ -1,10 +1,11 @@
-package com.mmdparsadev.cheghad.ui.technical
+package com.mmdparsadev.cheghad
 
 import com.mmdparsadev.cheghad.data.api.ApiClient
 import com.mmdparsadev.cheghad.data.models.CandleData
 import com.mmdparsadev.cheghad.data.models.ChartTimeframe
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
 import com.mmdparsadev.cheghad.data.repository.TechnicalRepository
+import com.mmdparsadev.cheghad.ui.technical.formatCandleDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -30,9 +31,9 @@ class TechnicalChartEnhancementsTest {
 
     @Test
     fun apiClient_mapsIntraday1mAnd5mSeparatelyFromMonth() {
-        assertEquals(21_000L to "1", ApiClient.mapRangeToTgjuParams("1m"))
-        assertEquals(105_000L to "5", ApiClient.mapRangeToTgjuParams("5m"))
-        assertEquals((30L * 86400L) to "D", ApiClient.mapRangeToTgjuParams("MONTH"))
+        assertEquals(ApiClient.mapRangeToTgjuParams("1m"), 21_000L to "1")
+        assertEquals(ApiClient.mapRangeToTgjuParams("5m"), 105_000L to "5")
+        assertEquals(ApiClient.mapRangeToTgjuParams("MONTH"), (30L * 86400L) to "D")
     }
 
     @Test

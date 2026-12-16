@@ -1,5 +1,6 @@
-package com.mmdparsadev.cheghad.data.api
+package com.mmdparsadev.cheghad
 
+import com.mmdparsadev.cheghad.data.api.ApiClient
 import com.mmdparsadev.cheghad.data.models.PriceDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -183,11 +184,11 @@ class ApiClientParsingTest {
 
     @Test
     fun mapRangeToTgjuParams_mapsAllRangesAccurately() {
-        assertEquals(3600L to "5", ApiClient.mapRangeToTgjuParams("HOUR"))
-        assertEquals(86400L to "60", ApiClient.mapRangeToTgjuParams("DAY"))
-        assertEquals(7L * 86400L to "240", ApiClient.mapRangeToTgjuParams("WEEK"))
-        assertEquals(30L * 86400L to "D", ApiClient.mapRangeToTgjuParams("MONTH"))
-        assertEquals(365L * 86400L to "W", ApiClient.mapRangeToTgjuParams("YEAR"))
+        assertEquals(ApiClient.mapRangeToTgjuParams("HOUR"), 3600L to "5")
+        assertEquals(ApiClient.mapRangeToTgjuParams("DAY"), 86400L to "60")
+        assertEquals(ApiClient.mapRangeToTgjuParams("WEEK"), 7L * 86400L to "240")
+        assertEquals(ApiClient.mapRangeToTgjuParams("MONTH"), 30L * 86400L to "D")
+        assertEquals(ApiClient.mapRangeToTgjuParams("YEAR"), 365L * 86400L to "W")
         assertTrue(ApiClient.mapRangeToTgjuParams("day").second == "60")
     }
 }
