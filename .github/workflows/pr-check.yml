@@ -39,4 +39,4 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Checks and Build
-        run: ./gradlew assembleDirectDebug assembleStoreDebug testDirectDebugUnitTest testStoreDebugUnitTest lintDirectDebug --no-daemon
+        run: ./gradlew assembleDirectDebug assembleStoreDebug testDirectDebugUnitTest testStoreDebugUnitTest lintDirectDebug 

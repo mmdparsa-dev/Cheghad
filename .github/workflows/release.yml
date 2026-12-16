@@ -34,10 +34,10 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Tests & Lint
-        run: ./gradlew testDirectDebugUnitTest testStoreDebugUnitTest lintDirectDebug --no-daemon
+        run: ./gradlew testDirectDebugUnitTest testStoreDebugUnitTest lintDirectDebug
 
       - name: Build Direct & Store Release APKs
-        run: ./gradlew assembleDirectRelease assembleStoreRelease -x validateSigningDirectRelease -x validateSigningStoreRelease --no-daemon
+        run: ./gradlew assembleDirectRelease assembleStoreRelease -x validateSigningDirectRelease -x validateSigningStoreRelease 
 
       - name: Sign Release APKs
         env:
