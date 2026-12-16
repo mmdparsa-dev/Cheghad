@@ -106,9 +106,11 @@ class TechnicalChartLandscapeTest {
                         isLandscapeMode = true
                     )
                 }
-                Box(modifier = Modifier
-                    .width(800.dp)
-                    .height(24.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(800.dp)
+                        .height(24.dp)
+                ) {
                     TechnicalCandlestickChart(
                         candles = candles,
                         currency = sampleCurrency(),

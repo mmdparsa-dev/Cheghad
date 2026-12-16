@@ -49,10 +49,10 @@ object LivePriceNotificationManager {
 
     fun hasPostNotificationsPermission(context: Context): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
     }
 
     fun canPostPromotedNotifications(context: Context): Boolean {
@@ -92,9 +92,9 @@ object LivePriceNotificationManager {
         if (items.isEmpty()) return null
         return items.firstOrNull {
             it.symbol.equals(preferredKey, ignoreCase = true) ||
-                it.id.equals(preferredKey, ignoreCase = true)
+                    it.id.equals(preferredKey, ignoreCase = true)
         } ?: items.firstOrNull { it.symbol.equals("USD", ignoreCase = true) }
-            ?: items.firstOrNull()
+        ?: items.firstOrNull()
     }
 
     fun ensureNotificationChannel(context: Context, manager: NotificationManager) {
@@ -122,7 +122,8 @@ object LivePriceNotificationManager {
     ): Notification {
         val compactChip = formatCompactNotificationPrice(item.currentPrice, settings.digitType)
         val localizedTitle = getLocalizedTitle(item.symbol, item.title)
-        val fullPrice = formatPriceWithUnit(context, item.currentPrice, item.symbol, settings.digitType)
+        val fullPrice =
+            formatPriceWithUnit(context, item.currentPrice, item.symbol, settings.digitType)
         val changeText = formatPercent(item.changePercentage, settings.digitType)
         val trendPrefix = when (item.priceDirection) {
             PriceDirection.Up -> "▲ "
@@ -251,7 +252,8 @@ object LivePriceNotificationManager {
             }
 
             val intervalMinutes =
-                settings.liveNotificationIntervalMinutes.coerceAtLeast(MIN_INTERVAL_MINUTES).toLong()
+                settings.liveNotificationIntervalMinutes.coerceAtLeast(MIN_INTERVAL_MINUTES)
+                    .toLong()
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()

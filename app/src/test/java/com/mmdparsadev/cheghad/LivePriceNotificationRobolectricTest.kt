@@ -114,12 +114,20 @@ class LivePriceNotificationRobolectricTest {
 
     @Test
     fun buildAndShowLiveNotification_configuresOfficialAndroid16PromotionAndLockscreen() {
-        val items = listOf(sampleItem("USD", "US Dollar", 142_800.0), sampleItem("BTC", "Bitcoin", 18_450_000_000.0))
+        val items = listOf(
+            sampleItem("USD", "US Dollar", 142_800.0),
+            sampleItem("BTC", "Bitcoin", 18_450_000_000.0)
+        )
 
         val postedPublic = LivePriceNotificationManager.showOrUpdate(
             appContext,
             items,
-            sampleSettings(enabled = true, symbol = "BTC", showOnLockscreen = true, digitType = "en")
+            sampleSettings(
+                enabled = true,
+                symbol = "BTC",
+                showOnLockscreen = true,
+                digitType = "en"
+            )
         )
         assertTrue(postedPublic)
 
@@ -130,21 +138,30 @@ class LivePriceNotificationRobolectricTest {
         assertTrue((notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertEquals("18.4b", NotificationCompat.getShortCriticalText(notification))
         assertEquals(Notification.VISIBILITY_PUBLIC, notification.visibility)
-        val bigText = notification.extras.getCharSequence(NotificationCompat.EXTRA_BIG_TEXT)?.toString().orEmpty()
+        val bigText =
+            notification.extras.getCharSequence(NotificationCompat.EXTRA_BIG_TEXT)?.toString()
+                .orEmpty()
         assertFalse(bigText.contains("Every 15 min"))
         assertFalse(bigText.contains("15 min"))
 
-        val channel = notificationManager.getNotificationChannel(LivePriceNotificationManager.CHANNEL_ID)
+        val channel =
+            notificationManager.getNotificationChannel(LivePriceNotificationManager.CHANNEL_ID)
         assertNotNull(channel)
         assertTrue(channel.importance != NotificationManager.IMPORTANCE_MIN)
 
         val postedPrivate = LivePriceNotificationManager.showOrUpdate(
             appContext,
             items,
-            sampleSettings(enabled = true, symbol = "BTC", showOnLockscreen = false, digitType = "fa")
+            sampleSettings(
+                enabled = true,
+                symbol = "BTC",
+                showOnLockscreen = false,
+                digitType = "fa"
+            )
         )
         assertTrue(postedPrivate)
-        val updatedNotification = shadowNm.getNotification(LivePriceNotificationManager.NOTIFICATION_ID)
+        val updatedNotification =
+            shadowNm.getNotification(LivePriceNotificationManager.NOTIFICATION_ID)
         assertEquals(Notification.VISIBILITY_SECRET, updatedNotification.visibility)
         assertEquals("۱۸.۴b", NotificationCompat.getShortCriticalText(updatedNotification))
 

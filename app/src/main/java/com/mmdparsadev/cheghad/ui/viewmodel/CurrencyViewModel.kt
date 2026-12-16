@@ -190,7 +190,10 @@ class CurrencyViewModel(
                             it.copy(
                                 items = filterVisible(currencies),
                                 lastUpdatedTime = it.lastUpdatedTime.ifEmpty { resolvedTime },
-                                lastUpdatedTimestampMs = maxOf(it.lastUpdatedTimestampMs, resolvedTs)
+                                lastUpdatedTimestampMs = maxOf(
+                                    it.lastUpdatedTimestampMs,
+                                    resolvedTs
+                                )
                             )
                         }
                     }

@@ -72,8 +72,10 @@ class NewsSegmentedSettingsRobolectricTest {
         val economicLabel = appContext.getString(R.string.news_category_economic)
         val cryptoLabel = appContext.getString(R.string.news_category_crypto)
 
-        composeTestRule.onNodeWithText(economicLabel).performScrollTo().assertIsDisplayed().assertIsOn()
-        composeTestRule.onNodeWithText(cryptoLabel).performScrollTo().assertIsDisplayed().assertIsOff()
+        composeTestRule.onNodeWithText(economicLabel).performScrollTo().assertIsDisplayed()
+            .assertIsOn()
+        composeTestRule.onNodeWithText(cryptoLabel).performScrollTo().assertIsDisplayed()
+            .assertIsOff()
 
         composeTestRule.onNodeWithText(economicLabel).performClick()
         assertTrue(disabledCategories.contains(NewsCategory.Economic.name))
@@ -89,7 +91,8 @@ class NewsSegmentedSettingsRobolectricTest {
 
         if (BuildConfig.ENABLE_SELF_UPDATE) {
             val betaLabel = appContext.getString(R.string.settings_update_beta_title)
-            composeTestRule.onNodeWithText(betaLabel).performScrollTo().assertIsDisplayed().assertIsOff()
+            composeTestRule.onNodeWithText(betaLabel).performScrollTo().assertIsDisplayed()
+                .assertIsOff()
             composeTestRule.onNodeWithText(betaLabel).performClick()
             assertTrue(downloadBeta)
 

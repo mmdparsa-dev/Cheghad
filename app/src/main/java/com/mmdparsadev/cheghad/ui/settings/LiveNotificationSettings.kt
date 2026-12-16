@@ -170,7 +170,7 @@ fun LiveNotificationSettingsCard(
 
                         val selectedCurrencyIndex = allCurrencies.indexOfFirst {
                             it.symbol.equals(selectedCurrencySymbol, ignoreCase = true) ||
-                                it.id.equals(selectedCurrencySymbol, ignoreCase = true)
+                                    it.id.equals(selectedCurrencySymbol, ignoreCase = true)
                         }.coerceAtLeast(0)
 
                         ExpressiveConnectedButtonGroup(

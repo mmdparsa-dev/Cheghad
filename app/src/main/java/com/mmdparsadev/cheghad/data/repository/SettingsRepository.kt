@@ -195,7 +195,8 @@ class SettingsRepository(val context: Context) {
 
     suspend fun updateLiveNotificationIntervalMinutes(minutes: Int) {
         context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.LIVE_NOTIFICATION_INTERVAL_MINUTES] = minutes.coerceAtLeast(15)
+            preferences[PreferencesKeys.LIVE_NOTIFICATION_INTERVAL_MINUTES] =
+                minutes.coerceAtLeast(15)
         }
     }
 

@@ -429,7 +429,7 @@ private val gregorianDayOffsets = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 
 fun gregorianToJalali(gy: Int, gm: Int, gd: Int): Triple<Int, Int, Int> {
     val gy2 = if (gm > 2) gy + 1 else gy
     var days = 355666 + (365 * gy) + ((gy2 + 3) / 4) - ((gy2 + 99) / 100) +
-        ((gy2 + 399) / 400) + gd + gregorianDayOffsets[(gm - 1).coerceIn(0, 11)]
+            ((gy2 + 399) / 400) + gd + gregorianDayOffsets[(gm - 1).coerceIn(0, 11)]
     var jy = -1595 + (33 * (days / 12053))
     days %= 12053
     jy += 4 * (days / 1461)
@@ -514,7 +514,12 @@ fun formatCompactNotificationPrice(price: Double, digitType: String = "fa"): Str
     val maxBodyLen = 7 - sign.length
 
     val body = when {
-        absPrice >= 1_000_000_000.0 -> formatScaledCompact(absPrice / 1_000_000_000.0, "b", maxBodyLen)
+        absPrice >= 1_000_000_000.0 -> formatScaledCompact(
+            absPrice / 1_000_000_000.0,
+            "b",
+            maxBodyLen
+        )
+
         absPrice >= 1_000_000.0 -> formatScaledCompact(absPrice / 1_000_000.0, "m", maxBodyLen)
         absPrice >= 10_000.0 -> formatScaledCompact(absPrice / 1_000.0, "k", maxBodyLen)
         absPrice >= 100.0 -> formatFixedCompact(absPrice, decimals = 1, maxLen = maxBodyLen)

@@ -322,9 +322,11 @@ class CheghadDeviceInstrumentedTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                Box(modifier = Modifier
-                    .width(640.dp)
-                    .height(20.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(640.dp)
+                        .height(20.dp)
+                ) {
                     TechnicalCandlestickChart(
                         candles = candles,
                         currency = sampleCurrency(),

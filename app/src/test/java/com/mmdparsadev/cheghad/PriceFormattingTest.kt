@@ -12,14 +12,14 @@ import com.mmdparsadev.cheghad.utils.formatTargetPrice
 import com.mmdparsadev.cheghad.utils.gregorianToJalali
 import com.mmdparsadev.cheghad.utils.parseTargetPrice
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
-import java.util.Calendar
-import java.util.Locale
-import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
 class PriceFormattingTest {
 

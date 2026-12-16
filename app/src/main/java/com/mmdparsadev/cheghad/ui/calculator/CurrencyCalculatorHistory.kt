@@ -110,7 +110,10 @@ internal fun CalculationHistoryCard(
                 }
             ),
         shape = RoundedCornerShape(16.dp),
-        border = if (tvFocus.isFocused) BorderStroke(tvFocus.borderWidth, tvFocus.borderColor) else null,
+        border = if (tvFocus.isFocused) BorderStroke(
+            tvFocus.borderWidth,
+            tvFocus.borderColor
+        ) else null,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
                 alpha = if (tvFocus.isFocused) 0.55f else 0.35f

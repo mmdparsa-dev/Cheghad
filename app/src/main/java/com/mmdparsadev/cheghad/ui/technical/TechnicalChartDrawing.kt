@@ -403,7 +403,13 @@ fun formatTimeAxisLabel(
     val formatted = if (calendarType == "jalali") {
         val jdt = timestampToJalaliDateTime(timestamp)
         when {
-            timeSpanMs < 36 * 3600 * 1000L -> String.format(Locale.US, "%02d:%02d", jdt.hour, jdt.minute)
+            timeSpanMs < 36 * 3600 * 1000L -> String.format(
+                Locale.US,
+                "%02d:%02d",
+                jdt.hour,
+                jdt.minute
+            )
+
             timeSpanMs < 14 * 86400 * 1000L -> String.format(
                 Locale.US,
                 "%02d/%02d %02d:%02d",
