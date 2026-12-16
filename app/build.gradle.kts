@@ -16,6 +16,7 @@ plugins {
 }
 
 android {
+    ndkVersion = "31.0.16996043"
     namespace = "com.mmdparsadev.cheghad"
     compileSdk = 37
     compileSdkMinor = 2
