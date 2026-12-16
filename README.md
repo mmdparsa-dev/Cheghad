@@ -103,6 +103,11 @@ or
 
 Clone the repo:
 
+- **Using [Gitoxide](https://github.com/gitoxidelabs/gitoxide) (Recommended)**
+```bash
+gix clone https://github.com/mmdparsa-dev/Cheghad.git
+```
+- **Using git**
 ```bash
 git clone https://github.com/mmdparsa-dev/Cheghad.git
 ```
