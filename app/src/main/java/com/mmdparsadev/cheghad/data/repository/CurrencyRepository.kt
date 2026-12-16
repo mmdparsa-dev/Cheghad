@@ -6,6 +6,7 @@ import com.mmdparsadev.cheghad.data.database.CurrencyDao
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.HistorySeriesResponse
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -25,6 +26,7 @@ class CurrencyRepository(
             try {
                 currencyDao.getAllCurrencies()
             } catch (_: Exception) {
+                ensureActive()
                 emptyList()
             }
         }
@@ -91,15 +93,15 @@ class CurrencyRepository(
             }
 
             try {
-                val series = api.getHistorySeries(symbol, range)
-                val validIndices = series.prices.indices.filter { idx ->
-                    val p = series.prices[idx]
+                (val prices, val timestamps) = api.getHistorySeries(symbol, range)
+                val validIndices = prices.indices.filter { idx ->
+                    val p = prices[idx]
                     p > 0.0 && !p.isNaN() && !p.isInfinite()
                 }
                 if (validIndices.size >= 2) {
                     val cleanSeries = HistorySeriesResponse(
-                        prices = validIndices.map { series.prices[it] },
-                        timestamps = validIndices.mapNotNull { series.timestamps.getOrNull(it) }
+                        prices = validIndices.map { prices[it] },
+                        timestamps = validIndices.mapNotNull { timestamps.getOrNull(it) }
                     )
                     historyCache[cacheKey] = nowMs to cleanSeries
                     return@withContext cleanSeries

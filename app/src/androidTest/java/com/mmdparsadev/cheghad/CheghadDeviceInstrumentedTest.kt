@@ -150,7 +150,6 @@ class CheghadDeviceInstrumentedTest {
             MaterialTheme {
                 TechnicalCandlestickChart(
                     candles = candles,
-                    currency = currency,
                     timeframe = ChartTimeframe.MIN1,
                     enabledEmas = EmaPeriod.entries.toSet(),
                     showRsi = true,
@@ -282,7 +281,6 @@ class CheghadDeviceInstrumentedTest {
             MaterialTheme {
                 TechnicalCandlestickChart(
                     candles = candles,
-                    currency = sampleCurrency(),
                     timeframe = ChartTimeframe.MIN1,
                     enabledEmas = setOf(EmaPeriod.EMA_25, EmaPeriod.EMA_200),
                     showRsi = true,
@@ -329,7 +327,6 @@ class CheghadDeviceInstrumentedTest {
                 ) {
                     TechnicalCandlestickChart(
                         candles = candles,
-                        currency = sampleCurrency(),
                         timeframe = ChartTimeframe.MIN1,
                         enabledEmas = EmaPeriod.entries.toSet(),
                         showRsi = true,

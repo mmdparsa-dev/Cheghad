@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -102,7 +101,7 @@ fun TvFocusableIconButton(
     focusedContainerColor: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
     content: @Composable () -> Unit
 ) {
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = focusedScale,
         focusedBorderWidth = 2.dp,
@@ -110,26 +109,26 @@ fun TvFocusableIconButton(
         unfocusedBorderColor = Color.Transparent
     )
     val tvBg by animateColorAsState(
-        targetValue = if (tvFocus.isFocused) focusedContainerColor else Color.Transparent,
+        targetValue = if (isFocused) focusedContainerColor else Color.Transparent,
         animationSpec = tween(durationMillis = 150),
         label = "tvIconBg"
     )
     IconButton(
         onClick = onClick,
         enabled = enabled,
-        interactionSource = tvFocus.interactionSource,
+        interactionSource = interactionSource,
         modifier = modifier
-            .zIndex(if (tvFocus.isFocused) 2f else 0f)
+            .zIndex(if (isFocused) 2f else 0f)
             .graphicsLayer {
-                scaleX = tvFocus.scale
-                scaleY = tvFocus.scale
+                scaleX = scale
+                scaleY = scale
             }
             .clip(shape)
             .then(
-                if (tvFocus.isFocused) {
+                if (isFocused) {
                     Modifier
                         .background(tvBg, shape)
-                        .border(tvFocus.borderWidth, tvFocus.borderColor, shape)
+                        .border(borderWidth, borderColor, shape)
                 } else Modifier
             )
     ) {
@@ -137,7 +136,6 @@ fun TvFocusableIconButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveConnectedButtonGroup(
     modifier: Modifier = Modifier,
@@ -172,7 +170,7 @@ fun ExpressiveConnectedButtonGroup(
     ) {
         for (index in 0 until itemsCount) {
             val isSelected = index == selectedIndex
-            val tvFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.05f,
                 focusedBorderWidth = 2.5.dp,
@@ -187,10 +185,10 @@ fun ExpressiveConnectedButtonGroup(
                     .weight(1f)
                     .height(resolvedHeight)
             })
-                .zIndex(if (tvFocus.isFocused) 1f else 0f)
+                .zIndex(if (isFocused) 1f else 0f)
                 .graphicsLayer {
-                    scaleX = tvFocus.scale
-                    scaleY = tvFocus.scale
+                    scaleX = scale
+                    scaleY = scale
                 }
 
             val buttonShapes = when (index) {
@@ -203,9 +201,9 @@ fun ExpressiveConnectedButtonGroup(
                 checked = isSelected,
                 onCheckedChange = { onSelect(index) },
                 shapes = buttonShapes,
-                interactionSource = tvFocus.interactionSource,
-                border = if (tvFocus.isFocused) {
-                    BorderStroke(tvFocus.borderWidth, tvFocus.borderColor)
+                interactionSource = interactionSource,
+                border = if (isFocused) {
+                    BorderStroke(borderWidth, borderColor)
                 } else null,
                 modifier = itemModifier,
                 contentPadding = PaddingValues(

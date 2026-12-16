@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +50,6 @@ import com.mmdparsadev.cheghad.data.models.NewsArticle
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.utils.formatTimeAgo
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NewsArticleDetailBottomSheet(
     article: NewsArticle,
@@ -125,7 +123,7 @@ internal fun NewsArticleDetailBottomSheet(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                val readBtnFocus = rememberTvFocusState(
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.03f,
                     focusedBorderWidth = 2.5.dp,
@@ -133,7 +131,7 @@ internal fun NewsArticleDetailBottomSheet(
                     focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
                     unfocusedBorderColor = Color.Transparent
                 )
-                val shareBtnFocus = rememberTvFocusState(
+                (val interactionSource1 = interactionSource, val isFocused1 = isFocused, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.05f,
                     focusedBorderWidth = 2.5.dp,
@@ -146,15 +144,15 @@ internal fun NewsArticleDetailBottomSheet(
                 ) {
                     Button(
                         onClick = { onOpenArticle(article.link) },
-                        interactionSource = readBtnFocus.interactionSource,
-                        border = if (readBtnFocus.isFocused) BorderStroke(
-                            readBtnFocus.borderWidth,
-                            readBtnFocus.borderColor
+                        interactionSource = interactionSource,
+                        border = if (isFocused) BorderStroke(
+                            borderWidth,
+                            borderColor
                         ) else null,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
-                            .scale(readBtnFocus.scale),
+                            .scale(scale),
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
@@ -171,14 +169,14 @@ internal fun NewsArticleDetailBottomSheet(
                             }
                             context.startActivity(Intent.createChooser(shareIntent, article.title))
                         },
-                        interactionSource = shareBtnFocus.interactionSource,
-                        border = if (shareBtnFocus.isFocused) BorderStroke(
-                            shareBtnFocus.borderWidth,
-                            shareBtnFocus.borderColor
+                        interactionSource = interactionSource1,
+                        border = if (isFocused1) BorderStroke(
+                            borderWidth1,
+                            borderColor1
                         ) else null,
                         modifier = Modifier
                             .height(48.dp)
-                            .scale(shareBtnFocus.scale),
+                            .scale(scale1),
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Icon(Icons.Outlined.Share, contentDescription = null)
@@ -201,7 +199,7 @@ fun NewsArticleCard(
     onClick: () -> Unit
 ) {
     val isTv = isTvDevice()
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.02f,
         focusedBorderWidth = 2.5.dp,
@@ -210,18 +208,18 @@ fun NewsArticleCard(
     )
     Card(
         onClick = onClick,
-        interactionSource = tvFocus.interactionSource,
+        interactionSource = interactionSource,
         modifier = Modifier
             .fillMaxWidth()
-            .zIndex(if (tvFocus.isFocused) 2f else 0f)
-            .scale(tvFocus.scale),
+            .zIndex(if (isFocused) 2f else 0f)
+            .scale(scale),
         shape = RoundedCornerShape(28.dp),
-        border = if (tvFocus.isFocused) BorderStroke(
-            tvFocus.borderWidth,
-            tvFocus.borderColor
+        border = if (isFocused) BorderStroke(
+            borderWidth,
+            borderColor
         ) else null,
         colors = CardDefaults.cardColors(
-            containerColor = if (tvFocus.isFocused) {
+            containerColor = if (isFocused) {
                 MaterialTheme.colorScheme.surfaceContainerHighest
             } else {
                 MaterialTheme.colorScheme.surfaceContainerHigh

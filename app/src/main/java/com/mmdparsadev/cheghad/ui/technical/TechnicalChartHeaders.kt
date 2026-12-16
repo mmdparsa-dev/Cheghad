@@ -299,7 +299,7 @@ internal fun TechnicalTopHeaderSection(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = if (isTv) 15.sp else 13.sp,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                fontFamily = getFontFamilyForText(localizedTitle)
+                                fontFamily = getFontFamilyForText()
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
@@ -419,7 +419,7 @@ internal fun TechnicalTopHeaderSection(
                                     fontSize = if (isTv) 17.sp else 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onBackground,
-                                    fontFamily = getFontFamilyForText(localizedTitle),
+                                    fontFamily = getFontFamilyForText(),
                                     maxLines = 1
                                 )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -443,7 +443,7 @@ internal fun TechnicalTopHeaderSection(
                                         fontSize = if (isTv) 12.sp else 11.sp,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.SemiBold,
-                                        fontFamily = getFontFamilyForText(tfLabel)
+                                        fontFamily = getFontFamilyForText()
                                     )
                                 }
                             }

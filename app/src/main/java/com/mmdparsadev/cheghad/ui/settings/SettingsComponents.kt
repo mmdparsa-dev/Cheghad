@@ -158,7 +158,7 @@ internal fun SegmentedSwitchListItem(
 ) {
     val context = LocalContext.current
     val itemShapes = ListItemDefaults.segmentedShapes(index = index, count = count)
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.02f,
         focusedBorderWidth = adaptiveDp(2.5f),
@@ -170,16 +170,16 @@ internal fun SegmentedSwitchListItem(
         .then(
             if (isTv) {
                 Modifier
-                    .zIndex(if (tvFocus.isFocused) 2f else 0f)
+                    .zIndex(if (isFocused) 2f else 0f)
                     .graphicsLayer {
-                        scaleX = tvFocus.scale
-                        scaleY = tvFocus.scale
+                        scaleX = scale
+                        scaleY = scale
                     }
                     .then(
-                        if (tvFocus.isFocused) {
+                        if (isFocused) {
                             Modifier.border(
-                                width = tvFocus.borderWidth,
-                                color = tvFocus.borderColor,
+                                width = borderWidth,
+                                color = borderColor,
                                 shape = itemShapes.focusedShape
                             )
                         } else {
@@ -199,12 +199,12 @@ internal fun SegmentedSwitchListItem(
         },
         shapes = itemShapes,
         colors = ListItemDefaults.segmentedColors(
-            containerColor = if (tvFocus.isFocused) {
+            containerColor = if (isFocused) {
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
             } else {
                 MaterialTheme.colorScheme.surfaceContainerLow
             },
-            selectedContainerColor = if (tvFocus.isFocused) {
+            selectedContainerColor = if (isFocused) {
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
             } else {
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
@@ -213,7 +213,7 @@ internal fun SegmentedSwitchListItem(
             selectedLeadingContentColor = MaterialTheme.colorScheme.onSurface,
             selectedTrailingContentColor = MaterialTheme.colorScheme.primary
         ),
-        interactionSource = if (isTv) tvFocus.interactionSource else null,
+        interactionSource = if (isTv) interactionSource else null,
         modifier = itemModifier,
         leadingContent = if (badgeColor != null) {
             {
@@ -317,7 +317,7 @@ internal fun SettingsNewsAndFooterSection(
         Column(
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
-            categories.forEachIndexed { index, (cat, titleRes) ->
+            categories.forEachIndexed { index, [cat, titleRes] ->
                 val isChecked = !disabledNewsCategories.contains(cat.name)
                 SegmentedSwitchListItem(
                     title = stringResource(titleRes),
@@ -443,7 +443,7 @@ internal fun SettingsNewsAndFooterSection(
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(adaptiveDp(4f)))
-        val githubFocus = rememberTvFocusState(
+        (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
             isTv = isTv,
             focusedScale = 1.08f,
             focusedBorderWidth = 2.dp,
@@ -453,22 +453,22 @@ internal fun SettingsNewsAndFooterSection(
         Text(
             text = stringResource(R.string.settings_footer_github),
             fontSize = adaptiveSp(11f),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = if (githubFocus.isFocused) 1f else 0.8f),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = if (isFocused) 1f else 0.8f),
             textDecoration = TextDecoration.Underline,
             modifier = Modifier
-                .scale(githubFocus.scale)
+                .scale(scale)
                 .clip(RoundedCornerShape(8.dp))
                 .then(
-                    if (githubFocus.isFocused) {
+                    if (isFocused) {
                         Modifier.border(
-                            githubFocus.borderWidth,
-                            githubFocus.borderColor,
+                            borderWidth,
+                            borderColor,
                             RoundedCornerShape(8.dp)
                         )
                     } else Modifier
                 )
                 .clickable(
-                    interactionSource = githubFocus.interactionSource,
+                    interactionSource = interactionSource,
                     indication = ripple(bounded = true)
                 ) {
                     uriHandler.openUri("https://github.com/mmdparsa-dev/Cheghad")
@@ -487,7 +487,7 @@ private fun SettingsActionFilledButton(
     isLoading: Boolean = false
 ) {
     val context = LocalContext.current
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.025f,
         focusedBorderWidth = adaptiveDp(2.5f),
@@ -503,20 +503,20 @@ private fun SettingsActionFilledButton(
             }
         },
         shapes = ButtonDefaults.shapes(),
-        border = if (tvFocus.isFocused) {
-            BorderStroke(tvFocus.borderWidth, tvFocus.borderColor)
+        border = if (isFocused) {
+            BorderStroke(borderWidth, borderColor)
         } else {
             null
         },
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-        interactionSource = if (isTv) tvFocus.interactionSource else null,
+        interactionSource = if (isTv) interactionSource else null,
         modifier = Modifier
             .fillMaxWidth()
             .then(
                 if (isTv) {
                     Modifier
-                        .zIndex(if (tvFocus.isFocused) 2f else 0f)
-                        .scale(tvFocus.scale)
+                        .zIndex(if (isFocused) 2f else 0f)
+                        .scale(scale)
                 } else {
                     Modifier
                 }

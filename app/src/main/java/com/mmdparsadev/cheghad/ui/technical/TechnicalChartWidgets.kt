@@ -162,7 +162,7 @@ internal fun TechnicalCarouselsPanel(
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
-                                    fontFamily = getFontFamilyForText(tabTitle)
+                                    fontFamily = getFontFamilyForText()
                                 )
                             }
                         }
@@ -353,8 +353,10 @@ private fun EmaTouchCarouselSection(
         contentPadding = PaddingValues(horizontal = if (isTv) 16.dp else 12.dp),
         horizontalArrangement = Arrangement.spacedBy(if (isTv) 14.dp else 10.dp)
     ) {
-        items(sortedAnalyses, key = { it.currencyItem.symbol }) { analysis ->
-            val isSelected = analysis.currencyItem.symbol == selectedSymbol
+        items(
+            sortedAnalyses,
+            key = { it.currencyItem.symbol }) { (val currencyItem, val status, val currentPrice, val ema200, val distancePercentage) ->
+            val isSelected = currencyItem.symbol == selectedSymbol
             val interactionSource = remember { MutableInteractionSource() }
             val isFocused by interactionSource.collectIsFocusedAsState()
             val cardScale by animateFloatAsState(
@@ -362,7 +364,7 @@ private fun EmaTouchCarouselSection(
                 label = "emaCardScale"
             )
 
-            val (cardBgColor, borderColor, statusBadge, statusIcon, statusColor) = when (analysis.status) {
+            val (a, b, c, d, e) = when (status) {
                 EmaTouchStatus.TOUCHED_FROM_ABOVE -> {
                     Tuple5(
                         Color(0x38FF5252),
@@ -405,13 +407,13 @@ private fun EmaTouchCarouselSection(
             }
 
             Surface(
-                onClick = { onSelect(analysis.currencyItem) },
+                onClick = { onSelect(currencyItem) },
                 interactionSource = interactionSource,
                 shape = RoundedCornerShape(18.dp),
-                color = if (isTv && isFocused) MaterialTheme.colorScheme.primaryContainer else cardBgColor,
+                color = if (isTv && isFocused) MaterialTheme.colorScheme.primaryContainer else a,
                 border = BorderStroke(
                     if (isTv && isFocused) 2.5.dp else if (isSelected) 2.dp else 1.2.dp,
-                    if (isTv && isFocused || isSelected) MaterialTheme.colorScheme.primary else borderColor
+                    if (isTv && isFocused || isSelected) MaterialTheme.colorScheme.primary else b
                 ),
                 modifier = Modifier
                     .width(if (isTv) 210.dp else 185.dp)
@@ -424,33 +426,33 @@ private fun EmaTouchCarouselSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = analysis.currencyItem.symbol,
+                            text = currencyItem.symbol,
                             fontSize = if (isTv) 15.sp else 13.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = statusColor.copy(alpha = 0.15f)
+                            color = e.copy(alpha = 0.15f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = statusIcon,
+                                    imageVector = d,
                                     contentDescription = null,
-                                    tint = statusColor,
+                                    tint = e,
                                     modifier = Modifier.size(if (isTv) 14.dp else 12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(2.dp))
                                 AnimatedPercentageText(
-                                    percentage = analysis.distancePercentage,
+                                    percentage = distancePercentage,
                                     digitType = digitType,
                                     fontSize = if (isTv) 12.sp else 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    upColor = statusColor,
-                                    downColor = statusColor
+                                    upColor = e,
+                                    downColor = e
                                 )
                             }
                         }
@@ -459,10 +461,10 @@ private fun EmaTouchCarouselSection(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     val itemUnitSuffix =
-                        " ${getAssetUnitLabel(context, analysis.currencyItem.symbol)}"
+                        " ${getAssetUnitLabel(context, currencyItem.symbol)}"
                     AnimatedPriceText(
-                        price = analysis.currentPrice,
-                        symbol = analysis.currencyItem.symbol,
+                        price = currentPrice,
+                        symbol = currencyItem.symbol,
                         digitType = digitType,
                         suffix = itemUnitSuffix,
                         fontSize = if (isTv) 15.sp else 13.sp,
@@ -480,8 +482,8 @@ private fun EmaTouchCarouselSection(
                             fontWeight = FontWeight.SemiBold
                         )
                         AnimatedPriceText(
-                            price = analysis.ema200,
-                            symbol = analysis.currencyItem.symbol,
+                            price = ema200,
+                            symbol = currencyItem.symbol,
                             digitType = digitType,
                             fontSize = if (isTv) 12.sp else 10.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -492,11 +494,11 @@ private fun EmaTouchCarouselSection(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = statusBadge,
+                        text = c,
                         fontSize = if (isTv) 11.sp else 9.sp,
                         fontWeight = FontWeight.Bold,
-                        color = statusColor,
-                        fontFamily = getFontFamilyForText(statusBadge)
+                        color = e,
+                        fontFamily = getFontFamilyForText()
                     )
                 }
             }

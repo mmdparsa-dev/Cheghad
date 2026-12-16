@@ -53,6 +53,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun MarketHomeScreen(
@@ -110,7 +111,8 @@ fun MarketHomeScreen(
             "profitable" -> filteredItems.sortedByDescending { it.changePercentage }
             "loss-making" -> filteredItems.sortedBy { it.changePercentage }
             "custom" -> {
-                val orderMap = marketCustomOrder.withIndex().associate { it.value to it.index }
+                val orderMap = marketCustomOrder.withIndex()
+                    .associate { (val index, val value) -> value to index }
                 filteredItems.sortedBy { orderMap[it.id] ?: Int.MAX_VALUE }
             }
 
@@ -138,7 +140,7 @@ fun MarketHomeScreen(
                     totalDragY += scrollAmount
                 }
                 yield()
-                delay(10)
+                delay(10.milliseconds)
             }
         }
     }
@@ -222,7 +224,7 @@ fun MarketHomeScreen(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
-                        fontFamily = getFontFamilyForText(title)
+                        fontFamily = getFontFamilyForText()
                     )
                     SortOrderMenu(
                         bottomListSortOrder = bottomListSortOrder,
@@ -411,7 +413,7 @@ fun MarketHomeScreen(
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
                     textAlign = TextAlign.Center,
-                    fontFamily = getFontFamilyForText(sourceText),
+                    fontFamily = getFontFamilyForText(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(

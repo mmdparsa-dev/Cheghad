@@ -244,7 +244,7 @@ fun DrawScope.drawChartDrawings(
                     )
 
                     val fibAlphaInt = (255 * drawingsAlpha).toInt().coerceIn(0, 255)
-                    for ((ratio, label) in fibLevels) {
+                    for ([ratio, label] in fibLevels) {
                         val levelPrice = p0 + diff * ratio
                         val y = priceToY(levelPrice)
                         val isGolden = ratio == 0.618 || ratio == 0.500
@@ -282,10 +282,10 @@ fun DrawScope.drawChartDrawings(
                 if (drawing.points.size >= 2) {
                     val brushPath = Path()
                     var started = false
-                    for (pt in drawing.points) {
-                        val x = timeToX(pt.time)
+                    for ((val time, val price) in drawing.points) {
+                        val x = timeToX(time)
                         if (x != null) {
-                            val y = priceToY(pt.price)
+                            val y = priceToY(price)
                             if (!started) {
                                 brushPath.moveTo(x, y)
                                 started = true
@@ -378,15 +378,15 @@ fun formatCandleDateTime(
     calendarType: String = "jalali"
 ): String {
     val formatted = if (calendarType == "jalali") {
-        val jdt = timestampToJalaliDateTime(timestamp)
+        (val year, val month, val day, val hour, val minute) = timestampToJalaliDateTime(timestamp)
         String.format(
             Locale.US,
             "%04d/%02d/%02d %02d:%02d",
-            jdt.year,
-            jdt.month,
-            jdt.day,
-            jdt.hour,
-            jdt.minute
+            year,
+            month,
+            day,
+            hour,
+            minute
         )
     } else {
         SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(Date(timestamp))
@@ -401,33 +401,33 @@ fun formatTimeAxisLabel(
     calendarType: String = "jalali"
 ): String {
     val formatted = if (calendarType == "jalali") {
-        val jdt = timestampToJalaliDateTime(timestamp)
+        (val year, val month, val day, val hour, val minute) = timestampToJalaliDateTime(timestamp)
         when {
             timeSpanMs < 36 * 3600 * 1000L -> String.format(
                 Locale.US,
                 "%02d:%02d",
-                jdt.hour,
-                jdt.minute
+                hour,
+                minute
             )
 
             timeSpanMs < 14 * 86400 * 1000L -> String.format(
                 Locale.US,
                 "%02d/%02d %02d:%02d",
-                jdt.month,
-                jdt.day,
-                jdt.hour,
-                jdt.minute
+                month,
+                day,
+                hour,
+                minute
             )
 
             timeSpanMs < 120 * 86400 * 1000L -> String.format(
                 Locale.US,
                 "%04d/%02d/%02d",
-                jdt.year,
-                jdt.month,
-                jdt.day
+                year,
+                month,
+                day
             )
 
-            else -> String.format(Locale.US, "%04d/%02d", jdt.year, jdt.month)
+            else -> String.format(Locale.US, "%04d/%02d", year, month)
         }
     } else {
         formatGregorianAxisDate(timestamp, timeSpanMs)

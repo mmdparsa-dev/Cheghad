@@ -220,9 +220,9 @@ class TechnicalRepository {
                     avgLoss = (avgLoss * (rsiPeriod - 1) + loss) / rsiPeriod
                 }
 
-                val rsiVal = when {
-                    avgLoss == 0.0 && avgGain == 0.0 -> 50.0
-                    avgLoss == 0.0 -> 100.0
+                val rsiVal = when (avgLoss) {
+                    0.0 if avgGain == 0.0 -> 50.0
+                    0.0 -> 100.0
                     else -> 100.0 - (100.0 / (1.0 + (avgGain / avgLoss)))
                 }
                 rsiList[i] = rsiVal.coerceIn(0.0, 100.0)
@@ -252,7 +252,7 @@ class TechnicalRepository {
             val fetched = missing.map { item ->
                 async { item.symbol to getCandles(item, timeframe) }
             }.awaitAll()
-            for ((sym, series) in fetched) {
+            for ([sym, series] in fetched) {
                 if (series.isNotEmpty()) candlesMap[sym] = series
             }
         }
@@ -268,13 +268,17 @@ class TechnicalRepository {
             val currentPrice = item.currentPrice
 
             if (candles != null && candles.size >= 30 && currentPrice > 0.0) {
-                val latest = candles.last()
-                val emaVal = latest.ema200 ?: latest.close
+                (val close1 = close, val ema2001 = ema200) = candles.last()
+                val emaVal = ema2001 ?: close1
                 val distPct = if (emaVal > 0) ((currentPrice - emaVal) / emaVal) * 100.0 else 0.0
 
                 val pastCandles = candles.takeLast(10)
-                val wasAbove = pastCandles.any { it.close > (it.ema200 ?: it.close) * 1.01 }
-                val wasBelow = pastCandles.any { it.close < (it.ema200 ?: it.close) * 0.99 }
+                val wasAbove = pastCandles.any { (val close, val ema200) ->
+                    close > (ema200 ?: close) * 1.01
+                }
+                val wasBelow = pastCandles.any { (val close, val ema200) ->
+                    close < (ema200 ?: close) * 0.99
+                }
 
                 val status = when {
                     abs(distPct) <= 2.5 -> {

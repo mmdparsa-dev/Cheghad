@@ -168,9 +168,10 @@ fun LiveNotificationSettingsCard(
                             modifier = Modifier.padding(bottom = adaptiveDp(8f))
                         )
 
-                        val selectedCurrencyIndex = allCurrencies.indexOfFirst {
-                            it.symbol.equals(selectedCurrencySymbol, ignoreCase = true) ||
-                                    it.id.equals(selectedCurrencySymbol, ignoreCase = true)
+                        val selectedCurrencyIndex =
+                            allCurrencies.indexOfFirst { (val id, val symbol) ->
+                                symbol.equals(selectedCurrencySymbol, ignoreCase = true) ||
+                                        id.equals(selectedCurrencySymbol, ignoreCase = true)
                         }.coerceAtLeast(0)
 
                         ExpressiveConnectedButtonGroup(
@@ -181,13 +182,13 @@ fun LiveNotificationSettingsCard(
                             height = adaptiveDp(40f),
                             spacing = adaptiveDp(4f)
                         ) { index, isSelected ->
-                            val item = allCurrencies[index]
-                            val title = getLocalizedTitle(item.symbol, item.title)
+                            (val symbol, val title1 = title) = allCurrencies[index]
+                            val title = getLocalizedTitle(symbol, title1)
                             Text(
                                 text = title,
                                 fontSize = adaptiveSp(12f),
                                 fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                fontFamily = getFontFamilyForText(title)
+                                fontFamily = getFontFamilyForText()
                             )
                         }
 

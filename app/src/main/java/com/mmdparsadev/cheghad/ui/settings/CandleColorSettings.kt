@@ -214,10 +214,10 @@ private fun CandleColorPaletteRow(
         horizontalArrangement = Arrangement.spacedBy(adaptiveDp(10f)),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        palette.forEach { (hex, nameRes) ->
+        palette.forEach { [hex, nameRes] ->
             val isSelected = selectedHex.equals(hex, ignoreCase = true)
             val swatchColor = parseHexColor(hex)
-            val swatchFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.15f,
                 focusedBorderWidth = 2.5.dp,
@@ -227,7 +227,7 @@ private fun CandleColorPaletteRow(
                 )
             )
             val animatedScale by animateFloatAsState(
-                targetValue = if (swatchFocus.isFocused) 1.18f else if (isSelected) 1.15f else 1.0f,
+                targetValue = if (isFocused) 1.18f else if (isSelected) 1.15f else 1.0f,
                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
                 label = "paletteScale_$hex"
             )
@@ -235,9 +235,9 @@ private fun CandleColorPaletteRow(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .padding(vertical = 4.dp)
-                    .zIndex(if (swatchFocus.isFocused) 2f else 0f)
+                    .zIndex(if (isFocused) 2f else 0f)
                     .clickable(
-                        interactionSource = swatchFocus.interactionSource,
+                        interactionSource = interactionSource,
                         indication = null,
                         onClick = {
                             HapticUtils.vibrate(context, HapticType.LIGHT)
@@ -255,8 +255,8 @@ private fun CandleColorPaletteRow(
                         .clip(CircleShape)
                         .background(swatchColor)
                         .border(
-                            width = swatchFocus.borderWidth,
-                            color = swatchFocus.borderColor,
+                            width = borderWidth,
+                            color = borderColor,
                             shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -278,8 +278,8 @@ private fun CandleColorPaletteRow(
                 Text(
                     text = stringResource(nameRes),
                     fontSize = adaptiveSp(9f),
-                    fontWeight = if (isSelected || swatchFocus.isFocused) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isSelected || swatchFocus.isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                    fontWeight = if (isSelected || isFocused) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isSelected || isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = 0.7f
                     )
                 )
@@ -287,7 +287,7 @@ private fun CandleColorPaletteRow(
         }
 
         val isCustom = palette.none { it.first.equals(selectedHex, ignoreCase = true) }
-        val customFocus = rememberTvFocusState(
+        (val interactionSource, val isFocused, val borderWidth, val borderColor) = rememberTvFocusState(
             isTv = isTv,
             focusedScale = 1.15f,
             focusedBorderWidth = 2.5.dp,
@@ -295,7 +295,7 @@ private fun CandleColorPaletteRow(
             unfocusedBorderColor = if (isCustom) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
         )
         val customScale by animateFloatAsState(
-            targetValue = if (customFocus.isFocused) 1.18f else if (isCustom) 1.15f else 1.0f,
+            targetValue = if (isFocused) 1.18f else if (isCustom) 1.15f else 1.0f,
             animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
             label = "customPaletteScale"
         )
@@ -303,9 +303,9 @@ private fun CandleColorPaletteRow(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .padding(vertical = 4.dp)
-                .zIndex(if (customFocus.isFocused) 2f else 0f)
+                .zIndex(if (isFocused) 2f else 0f)
                 .clickable(
-                    interactionSource = customFocus.interactionSource,
+                    interactionSource = interactionSource,
                     indication = null,
                     onClick = {
                         HapticUtils.vibrate(context, HapticType.LIGHT)
@@ -327,8 +327,8 @@ private fun CandleColorPaletteRow(
                         )
                     )
                     .border(
-                        width = customFocus.borderWidth,
-                        color = customFocus.borderColor,
+                        width = borderWidth,
+                        color = borderColor,
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center

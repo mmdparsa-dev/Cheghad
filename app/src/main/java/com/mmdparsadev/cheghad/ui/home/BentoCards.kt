@@ -165,119 +165,155 @@ fun RenderCard(
     val isDark = MaterialTheme.colorScheme.background.red < 0.5f
     val isGreen = if (colorSchemeMode == "inverted") changeVal < 0.0 else changeVal >= 0.0
 
-    if (style == "hero" && isMerged) {
-        val colors = rememberBentoCardColors(
-            changePercentage = changeVal,
-            hasItem = item != null,
-            colorSchemeMode = colorSchemeMode,
-            coloredCardsMode = coloredCardsMode,
-            defaultBgColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            defaultContentColor = MaterialTheme.colorScheme.onSurface,
-            isHero = true
-        )
-        val heroFocus = rememberTvFocusState(
-            isTv = isTv,
-            focusedScale = 1.025f,
-            focusedBorderWidth = adaptiveDp(2.5f),
-            unfocusedBorderWidth = adaptiveDp(1f),
-            unfocusedBorderColor = colors.borderColor
-        )
+    when (style) {
+        "hero" if isMerged -> {
+            (val bgColor, val contentColor, val trendColor, val borderColor, val iconBgColor, val iconColor) = rememberBentoCardColors(
+                changePercentage = changeVal,
+                hasItem = item != null,
+                colorSchemeMode = colorSchemeMode,
+                coloredCardsMode = coloredCardsMode,
+                defaultBgColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                defaultContentColor = MaterialTheme.colorScheme.onSurface,
+                isHero = true
+            )
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
+                isTv = isTv,
+                focusedScale = 1.025f,
+                focusedBorderWidth = adaptiveDp(2.5f),
+                unfocusedBorderWidth = adaptiveDp(1f),
+                unfocusedBorderColor = borderColor
+            )
 
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .zIndex(if (heroFocus.isFocused) 5f else 0f)
-                .graphicsLayer {
-                    scaleX = heroFocus.scale
-                    scaleY = heroFocus.scale
-                }
-                .clip(RoundedCornerShape(adaptiveDp(32f)))
-                .background(colors.bgColor)
-                .border(
-                    heroFocus.borderWidth,
-                    heroFocus.borderColor,
-                    RoundedCornerShape(adaptiveDp(32f))
-                )
-                .clickable(
-                    interactionSource = heroFocus.interactionSource,
-                    indication = ripple(bounded = true)
-                ) {
-                    if (!isEditing) {
-                        item?.let {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            onClickItem(it)
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .zIndex(if (isFocused) 5f else 0f)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .clip(RoundedCornerShape(adaptiveDp(32f)))
+                    .background(bgColor)
+                    .border(
+                        borderWidth,
+                        borderColor1,
+                        RoundedCornerShape(adaptiveDp(32f))
+                    )
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = ripple(bounded = true)
+                    ) {
+                        if (!isEditing) {
+                            item?.let {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                onClickItem(it)
+                            }
                         }
                     }
-                }
-                .padding(
-                    top = adaptiveDp(22f),
-                    bottom = if (isTv) adaptiveDp(54f) else adaptiveDp(24f),
-                    start = adaptiveDp(24f),
-                    end = adaptiveDp(24f)
-                )
-        ) {
-            Column(
-                modifier = if (isTv) Modifier.fillMaxHeight() else Modifier,
-                verticalArrangement = if (isTv) Arrangement.SpaceBetween else Arrangement.Top
+                    .padding(
+                        top = adaptiveDp(22f),
+                        bottom = if (isTv) adaptiveDp(54f) else adaptiveDp(24f),
+                        start = adaptiveDp(24f),
+                        end = adaptiveDp(24f)
+                    )
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                Column(
+                    modifier = if (isTv) Modifier.fillMaxHeight() else Modifier,
+                    verticalArrangement = if (isTv) Arrangement.SpaceBetween else Arrangement.Top
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(adaptiveDp(52f))
+                                    .clip(RoundedCornerShape(adaptiveDp(24f)))
+                                    .background(iconBgColor),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val iconVector = when (item?.symbol) {
+                                    "EUR" -> Icons.Default.Euro
+                                    "GOLD", "XAU", "ETH" -> Icons.Default.Paid
+                                    "BTC" -> Icons.Default.CurrencyBitcoin
+                                    else -> Icons.Default.AttachMoney
+                                }
+                                Icon(
+                                    iconVector,
+                                    contentDescription = null,
+                                    tint = iconColor,
+                                    modifier = Modifier.size(adaptiveDp(28f))
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(adaptiveDp(12f)))
+                            Column {
+                                val localizedTitle = getLocalizedTitle(
+                                    item?.symbol ?: "USD",
+                                    item?.title ?: "دلار آمریکا"
+                                )
+                                Text(
+                                    localizedTitle,
+                                    fontSize = adaptiveSp(22f),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = contentColor,
+                                    fontFamily = getFontFamilyForText()
+                                )
+                                Text(
+                                    item?.symbol ?: "USD",
+                                    fontSize = adaptiveSp(14f),
+                                    fontWeight = FontWeight.Medium,
+                                    color = contentColor.copy(alpha = 0.7f),
+                                    fontFamily = getFontFamilyForText()
+                                )
+                            }
+                        }
                         Box(
                             modifier = Modifier
-                                .size(adaptiveDp(52f))
                                 .clip(RoundedCornerShape(adaptiveDp(24f)))
-                                .background(colors.iconBgColor),
-                            contentAlignment = Alignment.Center
+                                .background(trendColor.copy(alpha = 0.18f))
+                                .padding(horizontal = adaptiveDp(12f), vertical = adaptiveDp(6f))
                         ) {
-                            val iconVector = when (item?.symbol) {
-                                "EUR" -> Icons.Default.Euro
-                                "GOLD", "XAU", "ETH" -> Icons.Default.Paid
-                                "BTC" -> Icons.Default.CurrencyBitcoin
-                                else -> Icons.Default.AttachMoney
+                            val percentStr =
+                                if (item != null) formatPercent(changeVal, digitType) else "------"
+                            AnimatedContent(
+                                targetState = percentStr,
+                                transitionSpec = {
+                                    fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
+                                        fadeOut(
+                                            motionScheme.defaultEffectsSpec()
+                                        )
+                                    )
+                                },
+                                label = "PercentAnim"
+                            ) { pStr ->
+                                AutoResizingText(
+                                    pStr,
+                                    fontSize = adaptiveSp(13f),
+                                    fontWeight = FontWeight.Bold,
+                                    color = trendColor,
+                                    fontFamily = getFontFamilyForText()
+                                )
                             }
-                            Icon(
-                                iconVector,
-                                contentDescription = null,
-                                tint = colors.iconColor,
-                                modifier = Modifier.size(adaptiveDp(28f))
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(adaptiveDp(12f)))
-                        Column {
-                            val localizedTitle = getLocalizedTitle(
-                                item?.symbol ?: "USD",
-                                item?.title ?: "دلار آمریکا"
-                            )
-                            Text(
-                                localizedTitle,
-                                fontSize = adaptiveSp(22f),
-                                fontWeight = FontWeight.ExtraBold,
-                                color = colors.contentColor,
-                                fontFamily = getFontFamilyForText(localizedTitle)
-                            )
-                            Text(
-                                item?.symbol ?: "USD",
-                                fontSize = adaptiveSp(14f),
-                                fontWeight = FontWeight.Medium,
-                                color = colors.contentColor.copy(alpha = 0.7f),
-                                fontFamily = getFontFamilyForText(item?.symbol ?: "USD")
-                            )
                         }
                     }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(adaptiveDp(24f)))
-                            .background(colors.trendColor.copy(alpha = 0.18f))
-                            .padding(horizontal = adaptiveDp(12f), vertical = adaptiveDp(6f))
+
+                    if (!isTv) Spacer(modifier = Modifier.height(adaptiveDp(20f)))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        val percentStr =
-                            if (item != null) formatPercent(changeVal, digitType) else "------"
+                        val formattedPrice = if (item != null) formatPrice(
+                            item.currentPrice,
+                            digitType,
+                            item.symbol
+                        ) else "------"
+                        val unitStr = getAssetUnitLabel(context, item?.symbol)
                         AnimatedContent(
-                            targetState = percentStr,
+                            targetState = formattedPrice,
                             transitionSpec = {
                                 fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
                                     fadeOut(
@@ -285,187 +321,165 @@ fun RenderCard(
                                     )
                                 )
                             },
-                            label = "PercentAnim"
-                        ) { pStr ->
+                            label = "PriceAnim",
+                            modifier = Modifier
+                                .alignByBaseline()
+                                .weight(1f, fill = false)
+                        ) { price ->
                             AutoResizingText(
-                                pStr,
-                                fontSize = adaptiveSp(13f),
+                                price,
+                                fontSize = adaptiveSp(46f),
                                 fontWeight = FontWeight.Bold,
-                                color = colors.trendColor,
-                                fontFamily = getFontFamilyForText(pStr)
+                                color = contentColor,
+                                fontFamily = getFontFamilyForText()
                             )
                         }
-                    }
-                }
-
-                if (!isTv) Spacer(modifier = Modifier.height(adaptiveDp(20f)))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    val formattedPrice = if (item != null) formatPrice(
-                        item.currentPrice,
-                        digitType,
-                        item.symbol
-                    ) else "------"
-                    val unitStr = getAssetUnitLabel(context, item?.symbol)
-                    AnimatedContent(
-                        targetState = formattedPrice,
-                        transitionSpec = {
-                            fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(
-                                fadeOut(
-                                    motionScheme.defaultEffectsSpec()
-                                )
-                            )
-                        },
-                        label = "PriceAnim",
-                        modifier = Modifier
-                            .alignByBaseline()
-                            .weight(1f, fill = false)
-                    ) { price ->
-                        AutoResizingText(
-                            price,
-                            fontSize = adaptiveSp(46f),
-                            fontWeight = FontWeight.Bold,
-                            color = colors.contentColor,
-                            fontFamily = getFontFamilyForText(price)
+                        Spacer(modifier = Modifier.width(adaptiveDp(6f)))
+                        Text(
+                            unitStr,
+                            fontSize = adaptiveSp(17f),
+                            fontWeight = FontWeight.Medium,
+                            color = contentColor.copy(alpha = 0.7f),
+                            modifier = Modifier.alignByBaseline(),
+                            fontFamily = getFontFamilyForText()
                         )
                     }
-                    Spacer(modifier = Modifier.width(adaptiveDp(6f)))
-                    Text(
-                        unitStr,
-                        fontSize = adaptiveSp(17f),
-                        fontWeight = FontWeight.Medium,
-                        color = colors.contentColor.copy(alpha = 0.7f),
-                        modifier = Modifier.alignByBaseline(),
-                        fontFamily = getFontFamilyForText(unitStr)
-                    )
-                }
 
-                if (isTv) Spacer(modifier = Modifier.height(adaptiveDp(8f)))
+                    if (isTv) Spacer(modifier = Modifier.height(adaptiveDp(8f)))
+                }
             }
         }
-    } else if (style == "small" && !isMerged) {
-        val iconStr = when (item?.symbol) {
-            "EUR" -> "€"
-            "GBP" -> "£"
-            "GOLD" -> "ج"
-            "BTC" -> "₿"
-            "ETH" -> "Ξ"
-            else -> item?.symbol?.take(1) ?: "$"
+
+        "small" if !isMerged -> {
+            val iconStr = when (item?.symbol) {
+                "EUR" -> "€"
+                "GBP" -> "£"
+                "GOLD" -> "ج"
+                "BTC" -> "₿"
+                "ETH" -> "Ξ"
+                else -> item?.symbol?.take(1) ?: "$"
+            }
+            (val bgColor, val contentColor, val borderColor) = rememberBentoCardColors(
+                changePercentage = changeVal,
+                hasItem = item != null,
+                colorSchemeMode = colorSchemeMode,
+                coloredCardsMode = coloredCardsMode,
+                defaultBgColor = MaterialTheme.colorScheme.surface,
+                defaultContentColor = MaterialTheme.colorScheme.onBackground
+            )
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
+                isTv = isTv,
+                focusedScale = 1.03f,
+                focusedBorderWidth = adaptiveDp(2.5f),
+                unfocusedBorderWidth = adaptiveDp(1f),
+                unfocusedBorderColor = borderColor
+            )
+
+            SmallCard(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .zIndex(if (isFocused) 5f else 0f)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .clip(RoundedCornerShape(adaptiveDp(28f)))
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = ripple(bounded = true)
+                    ) {
+                        if (!isEditing) {
+                            item?.let {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                onClickItem(it)
+                            }
+                        }
+                    },
+                icon = iconStr,
+                value = if (item != null) formatPrice(
+                    item.currentPrice,
+                    digitType,
+                    item.symbol
+                ) else "------",
+                trend = if (item != null) formatPercent(
+                    item.changePercentage,
+                    digitType
+                ) else "------",
+                trendColor = when {
+                    isZeroChange -> if (isDark) Color.LightGray else Color.Gray
+                    isGreen -> upColor
+                    else -> downColor
+                },
+                backgroundColor = bgColor,
+                contentColor = contentColor,
+                borderColor = borderColor1,
+                borderWidth = borderWidth
+            )
         }
-        val colors = rememberBentoCardColors(
-            changePercentage = changeVal,
-            hasItem = item != null,
-            colorSchemeMode = colorSchemeMode,
-            coloredCardsMode = coloredCardsMode,
-            defaultBgColor = MaterialTheme.colorScheme.surface,
-            defaultContentColor = MaterialTheme.colorScheme.onBackground
-        )
-        val smallFocus = rememberTvFocusState(
-            isTv = isTv,
-            focusedScale = 1.03f,
-            focusedBorderWidth = adaptiveDp(2.5f),
-            unfocusedBorderWidth = adaptiveDp(1f),
-            unfocusedBorderColor = colors.borderColor
-        )
 
-        SmallCard(
-            modifier = modifier
-                .fillMaxWidth()
-                .zIndex(if (smallFocus.isFocused) 5f else 0f)
-                .graphicsLayer {
-                    scaleX = smallFocus.scale
-                    scaleY = smallFocus.scale
-                }
-                .clip(RoundedCornerShape(adaptiveDp(28f)))
-                .clickable(
-                    interactionSource = smallFocus.interactionSource,
-                    indication = ripple(bounded = true)
-                ) {
-                    if (!isEditing) {
-                        item?.let {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            onClickItem(it)
-                        }
-                    }
-                },
-            icon = iconStr,
-            value = if (item != null) formatPrice(
-                item.currentPrice,
-                digitType,
-                item.symbol
-            ) else "------",
-            trend = if (item != null) formatPercent(item.changePercentage, digitType) else "------",
-            trendColor = when {
-                isZeroChange -> if (isDark) Color.LightGray else Color.Gray
-                isGreen -> upColor
-                else -> downColor
-            },
-            backgroundColor = colors.bgColor,
-            contentColor = colors.contentColor,
-            borderColor = smallFocus.borderColor,
-            borderWidth = smallFocus.borderWidth
-        )
-    } else {
-        val isEngCard = LocalLocale.current.platformLocale.language == "en"
-        val unitLabel = getAssetUnitLabel(context, item?.symbol)
-        val colors = rememberBentoCardColors(
-            changePercentage = changeVal,
-            hasItem = item != null,
-            colorSchemeMode = colorSchemeMode,
-            coloredCardsMode = coloredCardsMode,
-            defaultBgColor = MaterialTheme.colorScheme.surface,
-            defaultContentColor = MaterialTheme.colorScheme.onSurface
-        )
-        val secondaryFocus = rememberTvFocusState(
-            isTv = isTv,
-            focusedScale = 1.03f,
-            focusedBorderWidth = adaptiveDp(2.5f),
-            unfocusedBorderWidth = adaptiveDp(1f),
-            unfocusedBorderColor = colors.borderColor
-        )
+        else -> {
+            val isEngCard = LocalLocale.current.platformLocale.language == "en"
+            val unitLabel = getAssetUnitLabel(context, item?.symbol)
+            (val bgColor, val contentColor, val trendColor, val borderColor) = rememberBentoCardColors(
+                changePercentage = changeVal,
+                hasItem = item != null,
+                colorSchemeMode = colorSchemeMode,
+                coloredCardsMode = coloredCardsMode,
+                defaultBgColor = MaterialTheme.colorScheme.surface,
+                defaultContentColor = MaterialTheme.colorScheme.onSurface
+            )
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
+                isTv = isTv,
+                focusedScale = 1.03f,
+                focusedBorderWidth = adaptiveDp(2.5f),
+                unfocusedBorderWidth = adaptiveDp(1f),
+                unfocusedBorderColor = borderColor
+            )
 
-        SecondaryCard(
-            modifier = modifier
-                .fillMaxWidth()
-                .zIndex(if (secondaryFocus.isFocused) 5f else 0f)
-                .graphicsLayer {
-                    scaleX = secondaryFocus.scale
-                    scaleY = secondaryFocus.scale
-                }
-                .clip(RoundedCornerShape(adaptiveDp(28f)))
-                .clickable(
-                    interactionSource = secondaryFocus.interactionSource,
-                    indication = ripple(bounded = true)
-                ) {
-                    if (!isEditing) {
-                        item?.let {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            onClickItem(it)
-                        }
+            SecondaryCard(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .zIndex(if (isFocused) 5f else 0f)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
                     }
+                    .clip(RoundedCornerShape(adaptiveDp(28f)))
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = ripple(bounded = true)
+                    ) {
+                        if (!isEditing) {
+                            item?.let {
+                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                onClickItem(it)
+                            }
+                        }
+                    },
+                title = getLocalizedTitle(item?.symbol ?: "GOLD", item?.title ?: "سکه امامی"),
+                subtitle = when (item?.symbol) {
+                    "GOLD" -> if (isEngCard) "Emami Coin / New Design" else "سکه امامی / طرح جدید"
+                    "XAU" -> if (isEngCard) "Gold Ounce / Global Price" else "انس طلا / قیمت جهانی"
+                    else -> "${
+                        getLocalizedTitle(
+                            item?.symbol ?: "",
+                            item?.title ?: ""
+                        )
+                    } / $unitLabel"
                 },
-            title = getLocalizedTitle(item?.symbol ?: "GOLD", item?.title ?: "سکه امامی"),
-            subtitle = when (item?.symbol) {
-                "GOLD" -> if (isEngCard) "Emami Coin / New Design" else "سکه امامی / طرح جدید"
-                "XAU" -> if (isEngCard) "Gold Ounce / Global Price" else "انس طلا / قیمت جهانی"
-                else -> "${getLocalizedTitle(item?.symbol ?: "", item?.title ?: "")} / $unitLabel"
-            },
-            value = if (item != null) formatPrice(
-                item.currentPrice,
-                digitType,
-                item.symbol
-            ) else "------",
-            trend = if (item != null) (if (isZeroChange) "—" else if (changeVal >= 0) "↑" else "↓") else "------",
-            trendColor = colors.trendColor,
-            backgroundColor = colors.bgColor,
-            contentColor = colors.contentColor,
-            borderColor = secondaryFocus.borderColor,
-            borderWidth = secondaryFocus.borderWidth
-        )
+                value = if (item != null) formatPrice(
+                    item.currentPrice,
+                    digitType,
+                    item.symbol
+                ) else "------",
+                trend = if (item != null) (if (isZeroChange) "—" else if (changeVal >= 0) "↑" else "↓") else "------",
+                trendColor = trendColor,
+                backgroundColor = bgColor,
+                contentColor = contentColor,
+                borderColor = borderColor1,
+                borderWidth = borderWidth
+            )
+        }
     }
 }
 
@@ -509,7 +523,7 @@ fun SecondaryCard(
                     fontSize = adaptiveSp(14f),
                     fontWeight = FontWeight.Bold,
                     color = contentColor,
-                    fontFamily = getFontFamilyForText(title)
+                    fontFamily = getFontFamilyForText()
                 )
                 AnimatedContent(
                     targetState = trend,
@@ -523,7 +537,7 @@ fun SecondaryCard(
                         fontSize = adaptiveSp(14f),
                         fontWeight = FontWeight.Black,
                         color = trendColor,
-                        fontFamily = getFontFamilyForText(trnd),
+                        fontFamily = getFontFamilyForText(),
                         modifier = Modifier.weight(1f, fill = false)
                     )
                 }
@@ -544,7 +558,7 @@ fun SecondaryCard(
                         fontSize = adaptiveSp(18f),
                         fontWeight = FontWeight.Bold,
                         color = contentColor,
-                        fontFamily = getFontFamilyForText(valStr)
+                        fontFamily = getFontFamilyForText()
                     )
                 }
                 Spacer(modifier = Modifier.height(adaptiveDp(2f)))
@@ -553,7 +567,7 @@ fun SecondaryCard(
                     fontSize = adaptiveSp(11f),
                     fontWeight = FontWeight.Medium,
                     color = contentColor.copy(alpha = 0.7f),
-                    fontFamily = getFontFamilyForText(subtitle)
+                    fontFamily = getFontFamilyForText()
                 )
             }
 
@@ -608,7 +622,7 @@ fun SmallCard(
                         fontSize = adaptiveSp(12f),
                         fontWeight = FontWeight.Bold,
                         color = contentColor,
-                        fontFamily = getFontFamilyForText(icon)
+                        fontFamily = getFontFamilyForText()
                     )
                 }
                 AutoResizingText(
@@ -616,7 +630,7 @@ fun SmallCard(
                     fontSize = adaptiveSp(12f),
                     fontWeight = FontWeight.Bold,
                     color = trendColor,
-                    fontFamily = getFontFamilyForText(trend),
+                    fontFamily = getFontFamilyForText(),
                     modifier = Modifier.weight(1f, fill = false)
                 )
             }
@@ -626,7 +640,7 @@ fun SmallCard(
                 fontSize = adaptiveSp(15f),
                 fontWeight = FontWeight.Bold,
                 color = contentColor,
-                fontFamily = getFontFamilyForText(value)
+                fontFamily = getFontFamilyForText()
             )
 
             if (isTv) Spacer(modifier = Modifier.height(adaptiveDp(6f)))

@@ -61,6 +61,7 @@ import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.worker.BackgroundSyncScheduler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : AppCompatActivity() {
 
@@ -131,7 +132,7 @@ class MainActivity : AppCompatActivity() {
             val userSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
             if (!userSettings.isLoaded) return@setContent
 
-            LaunchedEffect(userSettings.isLoaded) {
+            LaunchedEffect(true) {
                 BackgroundSyncScheduler.syncSchedule(
                     applicationContext,
                     userSettings.autoRefreshEnabled,
@@ -154,7 +155,7 @@ class MainActivity : AppCompatActivity() {
                 with(density) { containerWidthPx.toDp().value.toInt() }
             }
             val isTv = isTvDevice()
-            val (dpScale, spScale) = remember(screenWidthDp, isTv) {
+            val [dpScale, spScale] = remember(screenWidthDp, isTv) {
                 computeAdaptiveScales(screenWidthDp, isTv)
             }
 
@@ -208,7 +209,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 LaunchedEffect(Unit) {
-                    viewModel.triggeredAlarmFlow.collect { (alarm, currentPrice) ->
+                    viewModel.triggeredAlarmFlow.collect { [alarm, currentPrice] ->
                         showTriggeredAlarmNotification(
                             context,
                             latestResources,
@@ -281,7 +282,7 @@ class MainActivity : AppCompatActivity() {
                 ) {}
 
                 LaunchedEffect(Unit) {
-                    delay(1500)
+                    delay(1500.milliseconds)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         ContextCompat.checkSelfPermission(
                             context,
@@ -305,7 +306,7 @@ class MainActivity : AppCompatActivity() {
 
                 LaunchedEffect(currentScreen, userSettings.newsEnabled, disabledNewsAgencies) {
                     if (currentScreen == "news" && userSettings.newsEnabled) {
-                        viewModel.fetchNews(disabledNewsAgencies, userSettings.newsEnabled)
+                        viewModel.fetchNews(disabledNewsAgencies, true)
                     }
                 }
 
@@ -401,7 +402,12 @@ class MainActivity : AppCompatActivity() {
                                     val hiddenItem = uiState.items.find { it.id == id }
                                     viewModel.hideCurrencyForItem(id)
                                     val label =
-                                        hiddenItem?.let { getLocalizedTitle(it.symbol, it.title) }
+                                        hiddenItem?.let { (val symbol, val title1 = title) ->
+                                            getLocalizedTitle(
+                                                symbol,
+                                                title1
+                                            )
+                                        }
                                             ?: id
                                     Toast.makeText(
                                         context,
@@ -592,20 +598,20 @@ class MainActivity : AppCompatActivity() {
                             selectedAlarmForEdit = selectedAlarmForEdit,
                             availableUpdateRelease = availableUpdateRelease,
                             onRefreshData = { viewModel.refreshData() },
-                            onFetchHistory = { item, range ->
+                            onFetchHistory = { (val symbol, val currentPrice, val changePercentage), range ->
                                 viewModel.fetchHistory(
-                                    item.symbol,
+                                    symbol,
                                     range.id,
-                                    item.currentPrice,
-                                    item.changePercentage
+                                    currentPrice,
+                                    changePercentage
                                 )
                             },
                             onDismissItemDetail = { selectedItemForDetail = null },
                             onOpenTechnicalChart = { item -> openTechnicalChart(item) },
-                            onSaveNewAlarm = { item, price, isAbove ->
+                            onSaveNewAlarm = { (val symbol, val title1 = title), price, isAbove ->
                                 viewModel.addAlarm(
-                                    symbol = item.symbol,
-                                    title = item.title,
+                                    symbol = symbol,
+                                    title = title1,
                                     targetPrice = price,
                                     isAbove = isAbove
                                 )

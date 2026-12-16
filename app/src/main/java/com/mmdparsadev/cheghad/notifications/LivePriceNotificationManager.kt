@@ -34,6 +34,8 @@ import com.mmdparsadev.cheghad.utils.formatPriceWithUnit
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
 import com.mmdparsadev.cheghad.worker.LiveCurrencyNotificationWorker
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -90,9 +92,9 @@ object LivePriceNotificationManager {
 
     fun findTargetCurrency(items: List<CurrencyItem>, preferredKey: String): CurrencyItem? {
         if (items.isEmpty()) return null
-        return items.firstOrNull {
-            it.symbol.equals(preferredKey, ignoreCase = true) ||
-                    it.id.equals(preferredKey, ignoreCase = true)
+        return items.firstOrNull { (val id, val symbol) ->
+            symbol.equals(preferredKey, ignoreCase = true) ||
+                    id.equals(preferredKey, ignoreCase = true)
         } ?: items.firstOrNull { it.symbol.equals("USD", ignoreCase = true) }
         ?: items.firstOrNull()
     }
@@ -221,6 +223,7 @@ object LivePriceNotificationManager {
         val cached = try {
             AppDatabase.getDatabase(context).currencyDao().getAllCurrencies()
         } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
             emptyList()
         }
         if (cached.isNotEmpty()) {

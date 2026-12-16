@@ -31,7 +31,10 @@ import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -41,27 +44,6 @@ import java.util.Locale
 import kotlin.math.max
 
 object TechnicalExportHelper {
-
-    suspend fun exportAsPng(
-        context: Context,
-        bitmap: Bitmap,
-        currency: CurrencyItem,
-        timeframe: ChartTimeframe
-    ) {
-        sharePng(context, bitmap, currency, timeframe)
-    }
-
-    suspend fun exportAsPdf(
-        context: Context,
-        chartBitmap: Bitmap,
-        currency: CurrencyItem,
-        timeframe: ChartTimeframe,
-        candles: List<CandleData>,
-        enabledEmas: Set<EmaPeriod> = setOf(EmaPeriod.EMA_200),
-        digitType: String = "fa"
-    ) {
-        sharePdf(context, chartBitmap, currency, timeframe, candles, enabledEmas, digitType)
-    }
 
     suspend fun sharePng(
         context: Context,
@@ -125,6 +107,9 @@ object TechnicalExportHelper {
                 context.startActivity(chooser)
             }
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
@@ -145,7 +130,7 @@ object TechnicalExportHelper {
         val fileName = "Cheghad_${currency.symbol}_${timeframe.titleEn}_$timeStamp.png"
 
         return try {
-            val (uri, toastMsg) = withContext(Dispatchers.IO) {
+            val [uri, toastMsg] = withContext(Dispatchers.IO) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val contentValues = ContentValues().apply {
                         put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
@@ -179,6 +164,9 @@ object TechnicalExportHelper {
             }
             uri
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
@@ -210,7 +198,7 @@ object TechnicalExportHelper {
         bitmap: Bitmap,
         fileName: String
     ): Pair<Uri, String> {
-        val (targetDir, isPublic) = resolveLegacyDir(context, Environment.DIRECTORY_PICTURES)
+        val [targetDir, isPublic] = resolveLegacyDir(context, Environment.DIRECTORY_PICTURES)
         val file = File(targetDir, fileName)
 
         FileOutputStream(file).use { out ->
@@ -295,6 +283,9 @@ object TechnicalExportHelper {
                 context.startActivity(chooser)
             }
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
@@ -318,7 +309,7 @@ object TechnicalExportHelper {
         val fileName = "Cheghad_Technical_${currency.symbol}_$timeStamp.pdf"
 
         return try {
-            val (uri, toastMsg) = withContext(Dispatchers.IO) {
+            val [uri, toastMsg] = withContext(Dispatchers.IO) {
                 val pdfDocument = createPdfDocument(
                     context,
                     chartBitmap,
@@ -370,6 +361,9 @@ object TechnicalExportHelper {
             }
             uri
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
@@ -386,7 +380,7 @@ object TechnicalExportHelper {
         pdfDocument: PdfDocument,
         fileName: String
     ): Pair<Uri, String> {
-        val (targetDir, isPublic) = resolveLegacyDir(context, Environment.DIRECTORY_DOWNLOADS)
+        val [targetDir, isPublic] = resolveLegacyDir(context, Environment.DIRECTORY_DOWNLOADS)
         val file = File(targetDir, fileName)
         FileOutputStream(file).use { out ->
             pdfDocument.writeTo(out)

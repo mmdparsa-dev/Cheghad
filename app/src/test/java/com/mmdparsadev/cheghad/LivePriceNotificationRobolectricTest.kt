@@ -189,11 +189,11 @@ class LivePriceNotificationRobolectricTest {
         repository.updateLiveNotificationIntervalMinutes(5)
         repository.updateLiveNotificationShowOnLockscreen(false)
 
-        val clamped = repository.settingsFlow.first()
-        assertTrue(clamped.liveNotificationEnabled)
-        assertEquals("BTC", clamped.liveNotificationCurrencySymbol)
-        assertEquals(15, clamped.liveNotificationIntervalMinutes)
-        assertFalse(clamped.liveNotificationShowOnLockscreen)
+        (val liveNotificationEnabled, val liveNotificationCurrencySymbol, val liveNotificationIntervalMinutes, val liveNotificationShowOnLockscreen) = repository.settingsFlow.first()
+        assertTrue(liveNotificationEnabled)
+        assertEquals("BTC", liveNotificationCurrencySymbol)
+        assertEquals(15, liveNotificationIntervalMinutes)
+        assertFalse(liveNotificationShowOnLockscreen)
 
         repository.updateLiveNotificationIntervalMinutes(60)
         val updated = repository.settingsFlow.first()

@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +72,6 @@ import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.foundation.lazy.grid.items as gridItems
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(
     innerPadding: PaddingValues,
@@ -139,18 +137,18 @@ fun NewsScreen(
         disabledCategories,
         disabledAgencies
     ) {
-        newsArticles.filter { article ->
-            val notDisabledCategory = !disabledCategories.contains(article.category.name)
-            val notDisabledAgency = !disabledAgencies.contains(article.agency.id)
+        newsArticles.filter { (val id, val title, val summary, val agency, val category) ->
+            val notDisabledCategory = !disabledCategories.contains(category.name)
+            val notDisabledAgency = !disabledAgencies.contains(agency.id)
             val matchesCategory =
-                selectedCategory == NewsCategory.All || article.category == selectedCategory
-            val matchesAgency = selectedAgencyId == null || article.agency.id == selectedAgencyId
+                selectedCategory == NewsCategory.All || category == selectedCategory
+            val matchesAgency = selectedAgencyId == null || agency.id == selectedAgencyId
             val matchesSearch = searchQuery.isEmpty() ||
-                    article.title.contains(searchQuery, ignoreCase = true) ||
-                    article.summary.contains(searchQuery, ignoreCase = true) ||
-                    article.agency.nameFa.contains(searchQuery, ignoreCase = true) ||
-                    article.agency.nameEn.contains(searchQuery, ignoreCase = true)
-            val matchesBookmark = !showOnlyBookmarks || activeBookmarks.contains(article.id)
+                    title.contains(searchQuery, ignoreCase = true) ||
+                    summary.contains(searchQuery, ignoreCase = true) ||
+                    agency.nameFa.contains(searchQuery, ignoreCase = true) ||
+                    agency.nameEn.contains(searchQuery, ignoreCase = true)
+            val matchesBookmark = !showOnlyBookmarks || activeBookmarks.contains(id)
 
             notDisabledCategory && notDisabledAgency && matchesCategory && matchesAgency && matchesSearch && matchesBookmark
         }.sortedByDescending { it.pubTimestamp }
@@ -192,7 +190,7 @@ fun NewsScreen(
                 )
                 Spacer(modifier = Modifier.height(32.dp))
 
-                val enableBtnFocus = rememberTvFocusState(
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.05f,
                     focusedBorderWidth = 2.5.dp,
@@ -202,12 +200,12 @@ fun NewsScreen(
                 )
                 Button(
                     onClick = onOpenAgenciesSettings,
-                    interactionSource = enableBtnFocus.interactionSource,
-                    border = if (enableBtnFocus.isFocused) BorderStroke(
-                        enableBtnFocus.borderWidth,
-                        enableBtnFocus.borderColor
+                    interactionSource = interactionSource,
+                    border = if (isFocused) BorderStroke(
+                        borderWidth,
+                        borderColor
                     ) else null,
-                    modifier = Modifier.scale(enableBtnFocus.scale),
+                    modifier = Modifier.scale(scale),
                     shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                 ) {
@@ -317,7 +315,7 @@ fun NewsScreen(
                         NewsCategory.Bourse to R.string.news_category_bourse,
                         NewsCategory.Crypto to R.string.news_category_crypto,
                         NewsCategory.World to R.string.news_category_world
-                    ).filter { (cat, _) ->
+                    ).filter { [cat, _] ->
                         cat == NewsCategory.All || !disabledCategories.contains(
                             cat.name
                         )
@@ -354,8 +352,8 @@ fun NewsScreen(
                     NewsRepository.AGENCIES.filter { agency -> !disabledAgencies.contains(agency.id) }
                 }
                 val agencyItems =
-                    listOf(null to stringResource(R.string.news_agency_all)) + activeAgencies.map {
-                        it.id to if (isEnglish) it.nameEn else it.nameFa
+                    listOf(null to stringResource(R.string.news_agency_all)) + activeAgencies.map { (val id, val nameFa, val nameEn) ->
+                        id to if (isEnglish) nameEn else nameFa
                     }
 
                 LaunchedEffect(agencyItems) {
@@ -408,7 +406,7 @@ fun NewsScreen(
                             )
                     },
                     label = "NewsListAnimation"
-                ) { (articles, _, _) ->
+                ) { [articles, _, _] ->
                     if (articles.isEmpty()) {
                         Box(
                             modifier = Modifier

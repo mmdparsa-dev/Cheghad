@@ -213,7 +213,7 @@ fun EditAlarmDialog(
                         imeAction = ImeAction.Done
                     ),
                     textStyle = LocalTextStyle.current.copy(
-                        fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
+                        fontFamily = getFontFamilyForText(),
                         fontWeight = FontWeight.SemiBold
                     ),
                     modifier = Modifier.fillMaxWidth(),
@@ -232,7 +232,7 @@ fun EditAlarmDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                val saveFocus = rememberTvFocusState(
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.03f,
                     focusedBorderWidth = 2.5.dp,
@@ -259,15 +259,15 @@ fun EditAlarmDialog(
                             )
                         }
                     },
-                    interactionSource = saveFocus.interactionSource,
-                    border = if (saveFocus.isFocused) BorderStroke(
-                        saveFocus.borderWidth,
-                        saveFocus.borderColor
+                    interactionSource = interactionSource,
+                    border = if (isFocused) BorderStroke(
+                        borderWidth,
+                        borderColor
                     ) else null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
-                        .scale(saveFocus.scale),
+                        .scale(scale),
                     shape = RoundedCornerShape(20.dp)
                 ) {
                     Text(stringResource(R.string.save_changes))
@@ -317,7 +317,7 @@ fun AlarmsScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            val techCardFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.02f,
                 focusedBorderWidth = 2.5.dp,
@@ -326,16 +326,16 @@ fun AlarmsScreen(
             )
             Surface(
                 onClick = onOpenTechnicalChart,
-                interactionSource = techCardFocus.interactionSource,
+                interactionSource = interactionSource,
                 shape = RoundedCornerShape(20.dp),
-                color = if (techCardFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
+                color = if (isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
                     alpha = 0.7f
                 ) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(techCardFocus.borderWidth, techCardFocus.borderColor),
+                border = BorderStroke(borderWidth, borderColor),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .zIndex(if (techCardFocus.isFocused) 2f else 0f)
-                    .scale(techCardFocus.scale)
+                    .zIndex(if (isFocused) 2f else 0f)
+                    .scale(scale)
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -367,13 +367,13 @@ fun AlarmsScreen(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                fontFamily = getFontFamilyForText("نمودار")
+                                fontFamily = getFontFamilyForText()
                             )
                             Text(
                                 text = stringResource(R.string.technical_chart_alarms_desc),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontFamily = getFontFamilyForText("نمودار")
+                                fontFamily = getFontFamilyForText()
                             )
                         }
                     }

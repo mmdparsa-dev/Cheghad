@@ -89,7 +89,7 @@ internal fun CalculationHistoryCard(
 ) {
     val tomanLabel = stringResource(R.string.currency_toman)
     val isTv = isTvDevice()
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.02f,
         focusedBorderWidth = 2.dp,
@@ -102,21 +102,21 @@ internal fun CalculationHistoryCard(
             .then(
                 if (isTv) {
                     Modifier
-                        .zIndex(if (tvFocus.isFocused) 2f else 0f)
-                        .scale(tvFocus.scale)
-                        .focusable(interactionSource = tvFocus.interactionSource)
+                        .zIndex(if (isFocused) 2f else 0f)
+                        .scale(scale)
+                        .focusable(interactionSource = interactionSource)
                 } else {
                     Modifier
                 }
             ),
         shape = RoundedCornerShape(16.dp),
-        border = if (tvFocus.isFocused) BorderStroke(
-            tvFocus.borderWidth,
-            tvFocus.borderColor
+        border = if (isFocused) BorderStroke(
+            borderWidth,
+            borderColor
         ) else null,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
-                alpha = if (tvFocus.isFocused) 0.55f else 0.35f
+                alpha = if (isFocused) 0.55f else 0.35f
             )
         )
     ) {

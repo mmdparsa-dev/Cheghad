@@ -51,7 +51,7 @@ internal fun CalculatorTotalValueSegmentedItem(
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val saveBtnFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.12f,
         focusedBorderWidth = 2.dp,
@@ -79,20 +79,20 @@ internal fun CalculatorTotalValueSegmentedItem(
         trailingContent = {
             FilledTonalIconButton(
                 onClick = onSaveClick,
-                interactionSource = saveBtnFocus.interactionSource,
+                interactionSource = interactionSource,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.onPrimary.copy(
-                        alpha = if (saveBtnFocus.isFocused) 0.4f else 0.2f
+                        alpha = if (isFocused) 0.4f else 0.2f
                     ),
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
-                    .scale(saveBtnFocus.scale)
+                    .scale(scale)
                     .then(
-                        if (saveBtnFocus.isFocused) {
+                        if (isFocused) {
                             Modifier.border(
-                                saveBtnFocus.borderWidth,
-                                saveBtnFocus.borderColor,
+                                borderWidth,
+                                borderColor,
                                 CircleShape
                             )
                         } else {
@@ -148,7 +148,7 @@ internal fun CalculatorEquivalentsSegmentedList(
                 index = index,
                 count = convertibleItems.size
             )
-            val tvFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.015f,
                 focusedBorderWidth = adaptiveDp(2f),
@@ -160,14 +160,14 @@ internal fun CalculatorEquivalentsSegmentedList(
                 .then(
                     if (isTv) {
                         Modifier
-                            .zIndex(if (tvFocus.isFocused) 2f else 0f)
-                            .scale(tvFocus.scale)
-                            .focusable(interactionSource = tvFocus.interactionSource)
+                            .zIndex(if (isFocused) 2f else 0f)
+                            .scale(scale)
+                            .focusable(interactionSource = interactionSource)
                             .then(
-                                if (tvFocus.isFocused) {
+                                if (isFocused) {
                                     Modifier.border(
-                                        tvFocus.borderWidth,
-                                        tvFocus.borderColor,
+                                        borderWidth,
+                                        borderColor,
                                         itemShapes.focusedShape
                                     )
                                 } else {
@@ -182,7 +182,7 @@ internal fun CalculatorEquivalentsSegmentedList(
             SegmentedListItem(
                 shapes = itemShapes,
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = if (tvFocus.isFocused) {
+                    containerColor = if (isFocused) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerLow

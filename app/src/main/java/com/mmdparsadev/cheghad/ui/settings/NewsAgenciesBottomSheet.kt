@@ -94,14 +94,14 @@ fun NewsAgenciesBottomSheet(
 
                 val enableAllLabel = stringResource(R.string.settings_news_enable_all)
                 val disableAllLabel = stringResource(R.string.settings_news_disable_all)
-                val enableAllFocus = rememberTvFocusState(
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.03f,
                     focusedBorderWidth = adaptiveDp(2.5f),
                     unfocusedBorderWidth = 0.dp,
                     unfocusedBorderColor = Color.Transparent
                 )
-                val disableAllFocus = rememberTvFocusState(
+                (val interactionSource1 = interactionSource, val isFocused1 = isFocused, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.03f,
                     focusedBorderWidth = adaptiveDp(2.5f),
@@ -128,12 +128,12 @@ fun NewsAgenciesBottomSheet(
                                     HapticUtils.vibrate(context, HapticType.MEDIUM)
                                     onDisabledNewsAgenciesChanged(emptySet())
                                 },
-                                interactionSource = enableAllFocus.interactionSource,
+                                interactionSource = interactionSource,
                                 shape = ButtonGroupDefaults.connectedLeadingButtonShape,
-                                border = if (enableAllFocus.isFocused) {
+                                border = if (isFocused) {
                                     BorderStroke(
-                                        enableAllFocus.borderWidth,
-                                        enableAllFocus.borderColor
+                                        borderWidth,
+                                        borderColor
                                     )
                                 } else {
                                     null
@@ -142,9 +142,9 @@ fun NewsAgenciesBottomSheet(
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = buttonMinHeight)
-                                    .zIndex(if (enableAllFocus.isFocused) 2f else 0f)
-                                    .scale(enableAllFocus.scale)
-                                    .animateWidth(enableAllFocus.interactionSource)
+                                    .zIndex(if (isFocused) 2f else 0f)
+                                    .scale(scale)
+                                    .animateWidth(interactionSource)
                             ) {
                                 Text(
                                     text = enableAllLabel,
@@ -173,12 +173,12 @@ fun NewsAgenciesBottomSheet(
                                     HapticUtils.vibrate(context, HapticType.MEDIUM)
                                     onDisabledNewsAgenciesChanged(agencies.map { it.id }.toSet())
                                 },
-                                interactionSource = disableAllFocus.interactionSource,
+                                interactionSource = interactionSource1,
                                 shape = ButtonGroupDefaults.connectedTrailingButtonShape,
-                                border = if (disableAllFocus.isFocused) {
+                                border = if (isFocused1) {
                                     BorderStroke(
-                                        disableAllFocus.borderWidth,
-                                        disableAllFocus.borderColor
+                                        borderWidth1,
+                                        borderColor1
                                     )
                                 } else {
                                     null
@@ -193,9 +193,9 @@ fun NewsAgenciesBottomSheet(
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = buttonMinHeight)
-                                    .zIndex(if (disableAllFocus.isFocused) 2f else 0f)
-                                    .scale(disableAllFocus.scale)
-                                    .animateWidth(disableAllFocus.interactionSource)
+                                    .zIndex(if (isFocused1) 2f else 0f)
+                                    .scale(scale1)
+                                    .animateWidth(interactionSource1)
                             ) {
                                 Text(
                                     text = disableAllLabel,

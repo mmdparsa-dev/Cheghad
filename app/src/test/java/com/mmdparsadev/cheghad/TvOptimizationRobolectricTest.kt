@@ -166,7 +166,6 @@ class TvOptimizationRobolectricTest {
             MaterialTheme {
                 TechnicalCandlestickChart(
                     candles = candles,
-                    currency = sampleCurrency(),
                     timeframe = ChartTimeframe.MIN1,
                     enabledEmas = setOf(EmaPeriod.EMA_25, EmaPeriod.EMA_200),
                     showRsi = true,

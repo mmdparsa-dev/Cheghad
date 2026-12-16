@@ -24,7 +24,8 @@ interface CurrencyDao {
 
     @Transaction
     suspend fun upsertPreservingHiddenUntil(currencies: List<CurrencyItem>) {
-        val hiddenMap = getAllCurrencies().associate { it.id to it.hiddenUntil }
+        val hiddenMap =
+            getAllCurrencies().associate { (val id, val hiddenUntil) -> id to hiddenUntil }
         val merged = currencies.map { item ->
             val existingHidden = hiddenMap[item.id] ?: 0L
             if (existingHidden > item.hiddenUntil) item.copy(hiddenUntil = existingHidden) else item

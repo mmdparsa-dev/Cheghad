@@ -341,7 +341,7 @@ fun TimeRangeReorderSection(
                         fontSize = adaptiveSp(14f),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText(rangeLabel)
+                        fontFamily = getFontFamilyForText()
                     )
                 }
             }

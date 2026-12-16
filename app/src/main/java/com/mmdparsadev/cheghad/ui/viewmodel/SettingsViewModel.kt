@@ -166,11 +166,11 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setAutoRefreshEnabled(enabled: Boolean) {
         viewModelScope.launch {
             repository.updateAutoRefreshEnabled(enabled)
-            val updated = repository.settingsFlow.first()
+            (val autoRefreshEnabled, val autoRefreshBackgroundMinutes) = repository.settingsFlow.first()
             BackgroundSyncScheduler.syncSchedule(
                 repository.context,
-                updated.autoRefreshEnabled,
-                updated.autoRefreshBackgroundMinutes,
+                autoRefreshEnabled,
+                autoRefreshBackgroundMinutes,
                 replaceExisting = true
             )
         }
@@ -185,11 +185,11 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setAutoRefreshBackgroundMinutes(minutes: Int) {
         viewModelScope.launch {
             repository.updateAutoRefreshBackgroundMinutes(minutes)
-            val updated = repository.settingsFlow.first()
+            (val autoRefreshEnabled, val autoRefreshBackgroundMinutes) = repository.settingsFlow.first()
             BackgroundSyncScheduler.syncSchedule(
                 repository.context,
-                updated.autoRefreshEnabled,
-                updated.autoRefreshBackgroundMinutes,
+                autoRefreshEnabled,
+                autoRefreshBackgroundMinutes,
                 replaceExisting = true
             )
         }

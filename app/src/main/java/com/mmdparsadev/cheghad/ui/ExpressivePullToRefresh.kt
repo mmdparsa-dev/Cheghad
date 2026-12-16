@@ -127,7 +127,7 @@ fun ExpressivePullToRefreshIndicator(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText(stringResource(R.string.pull_refresh_updating))
+                        fontFamily = getFontFamilyForText()
                     )
                 }
             }

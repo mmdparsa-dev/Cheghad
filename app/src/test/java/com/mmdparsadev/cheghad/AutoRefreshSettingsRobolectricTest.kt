@@ -53,19 +53,19 @@ class AutoRefreshSettingsRobolectricTest {
         repository.updateAutoRefreshForegroundSeconds(5)
         repository.updateAutoRefreshBackgroundMinutes(5)
 
-        val clamped = repository.settingsFlow.first()
-        assertFalse(clamped.autoRefreshEnabled)
-        assertEquals(30, clamped.autoRefreshForegroundSeconds)
-        assertEquals(15, clamped.autoRefreshBackgroundMinutes)
+        (val autoRefreshEnabled1 = autoRefreshEnabled, val autoRefreshForegroundSeconds1 = autoRefreshForegroundSeconds, val autoRefreshBackgroundMinutes1 = autoRefreshBackgroundMinutes) = repository.settingsFlow.first()
+        assertFalse(autoRefreshEnabled1)
+        assertEquals(30, autoRefreshForegroundSeconds1)
+        assertEquals(15, autoRefreshBackgroundMinutes1)
 
         repository.updateAutoRefreshEnabled(true)
         repository.updateAutoRefreshForegroundSeconds(300)
         repository.updateAutoRefreshBackgroundMinutes(60)
 
-        val updated = repository.settingsFlow.first()
-        assertTrue(updated.autoRefreshEnabled)
-        assertEquals(300, updated.autoRefreshForegroundSeconds)
-        assertEquals(60, updated.autoRefreshBackgroundMinutes)
+        (val autoRefreshEnabled, val autoRefreshForegroundSeconds, val autoRefreshBackgroundMinutes) = repository.settingsFlow.first()
+        assertTrue(autoRefreshEnabled)
+        assertEquals(300, autoRefreshForegroundSeconds)
+        assertEquals(60, autoRefreshBackgroundMinutes)
     }
 
     @Test

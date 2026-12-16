@@ -132,15 +132,15 @@ object TgjuSymbolMapper {
     }
 }
 
-enum class DrawingToolType(val titleFa: String, val titleEn: String) {
-    NONE("پیمایش و زوم", "Pan & Zoom"),
-    TREND_LINE("خط روند", "Trend Line"),
-    HORIZONTAL_LINE("خط افقی (حمایت/مقاومت)", "Horizontal Line"),
-    RAY("پیکان و نیم‌خط", "Ray / Arrow"),
-    RECTANGLE("مستطیل و زون", "Rectangle / Zone"),
-    FIBONACCI("فیبوناچی ریتریسمنت", "Fibonacci Retracement"),
-    BRUSH("قلم آزاد", "Freehand Brush"),
-    TEXT("یادداشت متنی", "Text Annotation")
+enum class DrawingToolType {
+    NONE,
+    TREND_LINE,
+    HORIZONTAL_LINE,
+    RAY,
+    RECTANGLE,
+    FIBONACCI,
+    BRUSH,
+    TEXT
 }
 
 data class ChartPoint(

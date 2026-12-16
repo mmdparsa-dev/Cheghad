@@ -35,7 +35,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +71,8 @@ import com.mmdparsadev.cheghad.ui.theme.AppThemeColor
 import com.mmdparsadev.cheghad.ui.theme.MyApplicationTheme
 import com.mmdparsadev.cheghad.ui.viewmodel.SettingsViewModel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 class WidgetConfigActivity : ComponentActivity() {
@@ -100,11 +101,9 @@ class WidgetConfigActivity : ComponentActivity() {
         }
 
         setContent {
-            val userSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
-            if (!userSettings.isLoaded) return@setContent
+            (val appThemeMode = themeMode, val colorSeedName = colorSeed, val isLoaded) = settingsViewModel.settings.collectAsStateWithLifecycle().value
+            if (!isLoaded) return@setContent
 
-            val appThemeMode = userSettings.themeMode
-            val colorSeedName = userSettings.colorSeed
             val selectedAppColor =
                 AppThemeColor.entries.find { it.name == colorSeedName } ?: AppThemeColor.DEFAULT
 
@@ -130,7 +129,6 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () -> Unit) {
     val context = LocalContext.current
@@ -148,7 +146,7 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
         try {
             val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
             val state =
-                androidx.glance.appwidget.state.getAppWidgetState<androidx.datastore.preferences.core.Preferences>(
+                androidx.glance.appwidget.state.getAppWidgetState(
                     context,
                     PreferencesGlanceStateDefinition,
                     glanceId
@@ -156,6 +154,9 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
             selectedCurrencyId = state[stringPreferencesKey("selected_currency_id")] ?: ""
             selectedTheme = state[stringPreferencesKey("widget_theme")] ?: "glassy"
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                ensureActive()
+            }
         }
 
         if (selectedCurrencyId.isEmpty() && currencies.isNotEmpty()) {
@@ -270,6 +271,9 @@ fun WidgetConfigScreen(appWidgetId: Int, appColorSeed: String, onFinished: () ->
                             ).show()
                             onFinished()
                         } catch (e: Exception) {
+                            if (e is CancellationException) {
+                                ensureActive()
+                            }
                             Toast.makeText(
                                 context,
                                 R.string.widget_config_save_error,
@@ -396,7 +400,7 @@ fun ThemeSelectionSection(
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        themes.forEach { (id, label) ->
+        themes.forEach { [id, label] ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -170,22 +170,22 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
         }
 
         hoveredIndex?.let { hIdx ->
-            candles.getOrNull(hIdx)?.let { inspected ->
+            candles.getOrNull(hIdx)?.let { (val time, val open, val high, val low, val close) ->
                 Surface(
                     shape = RoundedCornerShape(if (isTvMode) 12.dp else 10.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
                     border = BorderStroke(1.dp, crosshairColor.copy(alpha = 0.45f)),
                     tonalElevation = 2.dp
                 ) {
-                    val dateTimeText = formatCandleDateTime(inspected.time, digitType, calendarType)
+                    val dateTimeText = formatCandleDateTime(time, digitType, calendarType)
                     val oLabel = stringResource(R.string.tech_ohlc_open_short)
                     val hLabel = stringResource(R.string.tech_ohlc_high_short)
                     val lLabel = stringResource(R.string.tech_ohlc_low_short)
                     val cLabel = stringResource(R.string.tech_ohlc_close_short)
-                    val ohlcSummary = "$oLabel: ${formatPriceShort(inspected.open, digitType)}  " +
-                            "$hLabel: ${formatPriceShort(inspected.high, digitType)}  " +
-                            "$lLabel: ${formatPriceShort(inspected.low, digitType)}  " +
-                            "$cLabel: ${formatPriceShort(inspected.close, digitType)}"
+                    val ohlcSummary = "$oLabel: ${formatPriceShort(open, digitType)}  " +
+                            "$hLabel: ${formatPriceShort(high, digitType)}  " +
+                            "$lLabel: ${formatPriceShort(low, digitType)}  " +
+                            "$cLabel: ${formatPriceShort(close, digitType)}"
                     Column(
                         modifier = Modifier.padding(
                             horizontal = if (isTvMode) 12.dp else 8.dp,
@@ -195,7 +195,7 @@ internal fun BoxScope.TechnicalChartLegendOverlay(
                         Text(
                             text = "$dateTimeText  •  ${
                                 formatPriceShort(
-                                    inspected.close,
+                                    close,
                                     digitType
                                 )
                             }",

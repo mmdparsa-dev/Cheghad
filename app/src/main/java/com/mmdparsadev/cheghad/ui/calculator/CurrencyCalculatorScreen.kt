@@ -204,7 +204,7 @@ fun CurrencyCalculatorScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 val latestItem = historyList.firstOrNull()
-                val historyFocus = rememberTvFocusState(
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.06f,
                     focusedBorderWidth = 2.dp,
@@ -213,25 +213,25 @@ fun CurrencyCalculatorScreen(
                 )
                 Box(
                     modifier = Modifier
-                        .scale(historyFocus.scale)
+                        .scale(scale)
                         .clip(CircleShape)
                         .background(
-                            if (historyFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
+                            if (isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
                                 alpha = 0.65f
                             )
                             else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
                         )
                         .then(
-                            if (historyFocus.isFocused) {
+                            if (isFocused) {
                                 Modifier.border(
-                                    historyFocus.borderWidth,
-                                    historyFocus.borderColor,
+                                    borderWidth,
+                                    borderColor,
                                     CircleShape
                                 )
                             } else Modifier
                         )
                         .clickable(
-                            interactionSource = historyFocus.interactionSource,
+                            interactionSource = interactionSource,
                             indication = ripple(bounded = true)
                         ) { showHistorySheet = true }
                         .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -308,7 +308,7 @@ fun CurrencyCalculatorScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 if (historyList.isNotEmpty()) {
-                                    val clearFocus = rememberTvFocusState(
+                                    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                                         isTv = isTv,
                                         focusedScale = 1.05f,
                                         focusedBorderWidth = 2.dp,
@@ -324,12 +324,12 @@ fun CurrencyCalculatorScreen(
                                                 showHistorySheet = false
                                             }
                                         },
-                                        interactionSource = clearFocus.interactionSource,
-                                        border = if (clearFocus.isFocused) BorderStroke(
-                                            clearFocus.borderWidth,
-                                            clearFocus.borderColor
+                                        interactionSource = interactionSource,
+                                        border = if (isFocused) BorderStroke(
+                                            borderWidth,
+                                            borderColor
                                         ) else null,
-                                        modifier = Modifier.scale(clearFocus.scale)
+                                        modifier = Modifier.scale(scale)
                                     ) {
                                         Text(
                                             stringResource(R.string.clear_history),
@@ -453,8 +453,8 @@ fun CurrencyCalculatorScreen(
                                 height = 44.dp,
                                 spacing = 4.dp
                             ) { index, isSelected ->
-                                val item = convertibleItems[index]
-                                val itemTitle = getLocalizedTitle(item.symbol, item.title)
+                                (val symbol, val title) = convertibleItems[index]
+                                val itemTitle = getLocalizedTitle(symbol, title)
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
@@ -471,7 +471,7 @@ fun CurrencyCalculatorScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = item.symbol.take(3),
+                                            text = symbol.take(3),
                                             fontSize = 8.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
@@ -612,7 +612,7 @@ fun CurrencyCalculatorScreen(
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    val inlineClearFocus = rememberTvFocusState(
+                                    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                                         isTv = isTv,
                                         focusedScale = 1.05f,
                                         focusedBorderWidth = 2.dp,
@@ -624,16 +624,16 @@ fun CurrencyCalculatorScreen(
                                             HapticUtils.vibrate(context, HapticType.MEDIUM)
                                             updateHistoryJson("[]")
                                         },
-                                        interactionSource = inlineClearFocus.interactionSource,
-                                        border = if (inlineClearFocus.isFocused) {
+                                        interactionSource = interactionSource,
+                                        border = if (isFocused) {
                                             BorderStroke(
-                                                inlineClearFocus.borderWidth,
-                                                inlineClearFocus.borderColor
+                                                borderWidth,
+                                                borderColor
                                             )
                                         } else {
                                             null
                                         },
-                                        modifier = Modifier.scale(inlineClearFocus.scale)
+                                        modifier = Modifier.scale(scale)
                                     ) {
                                         Text(
                                             stringResource(R.string.clear_history),

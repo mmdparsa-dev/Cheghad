@@ -58,7 +58,7 @@ val VazirFontFamily: FontFamily = FontFamily(
     )
 )
 
-fun getFontFamilyForText(text: String): FontFamily = VazirFontFamily
+fun getFontFamilyForText(): FontFamily = VazirFontFamily
 
 // Drop extra vertical padding so Persian glyphs align cleanly inside tight cards.
 val defaultPlatformStyle = PlatformTextStyle(includeFontPadding = false)

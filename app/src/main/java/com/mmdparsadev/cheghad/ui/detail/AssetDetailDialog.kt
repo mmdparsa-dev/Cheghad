@@ -135,10 +135,12 @@ fun AssetDetailDialog(
         onFetchHistory(selectedTimeRange)
     }
 
-    val points = if (historyPoints.isNotEmpty()) historyPoints else listOf(
+    val points = historyPoints.ifEmpty {
+        listOf(
         item.currentPrice,
         item.currentPrice
     )
+    }
     val isJalali = calendarType == "jalali"
     val isEnglish = LocalLocale.current.platformLocale.language == "en"
 
@@ -383,7 +385,7 @@ fun AssetDetailDialog(
 
                 Spacer(modifier = Modifier.height(adaptiveDp(14f)))
 
-                val techBtnFocus = rememberTvFocusState(
+                (val interactionSource1 = interactionSource, val isFocused1 = isFocused, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.02f,
                     focusedBorderWidth = adaptiveDp(2.5f),
@@ -392,15 +394,15 @@ fun AssetDetailDialog(
                 )
                 Surface(
                     onClick = onOpenTechnicalChart,
-                    interactionSource = techBtnFocus.interactionSource,
+                    interactionSource = interactionSource1,
                     shape = RoundedCornerShape(adaptiveDp(18f)),
-                    color = if (techBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(
+                    color = if (isFocused1) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(
                         alpha = 0.45f
                     ),
-                    border = BorderStroke(techBtnFocus.borderWidth, techBtnFocus.borderColor),
+                    border = BorderStroke(borderWidth1, borderColor1),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .scale(techBtnFocus.scale)
+                        .scale(scale1)
                 ) {
                     Row(
                         modifier = Modifier.padding(adaptiveDp(12f)),
@@ -432,13 +434,13 @@ fun AssetDetailDialog(
                                     fontSize = adaptiveSp(12f),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontFamily = getFontFamilyForText("تحلیل")
+                                    fontFamily = getFontFamilyForText()
                                 )
                                 Text(
                                     text = stringResource(R.string.technical_chart_subtitle),
                                     fontSize = adaptiveSp(10f),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
-                                    fontFamily = getFontFamilyForText("تحلیل")
+                                    fontFamily = getFontFamilyForText()
                                 )
                             }
                         }
@@ -506,7 +508,7 @@ fun AssetDetailDialog(
                                 imeAction = ImeAction.Done
                             ),
                             textStyle = LocalTextStyle.current.copy(
-                                fontFamily = getFontFamilyForText(targetPriceTextFieldValue.text),
+                                fontFamily = getFontFamilyForText(),
                                 fontWeight = FontWeight.SemiBold
                             ),
                             modifier = Modifier.fillMaxWidth(),
@@ -525,7 +527,7 @@ fun AssetDetailDialog(
 
                         Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
-                        val saveFocus = rememberTvFocusState(
+                        (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                             isTv = isTv,
                             focusedScale = 1.03f,
                             focusedBorderWidth = 2.5.dp,
@@ -548,15 +550,15 @@ fun AssetDetailDialog(
                                     onSaveAlarm(price, isAbove)
                                 }
                             },
-                            interactionSource = saveFocus.interactionSource,
-                            border = if (saveFocus.isFocused) BorderStroke(
-                                saveFocus.borderWidth,
-                                saveFocus.borderColor
+                            interactionSource = interactionSource,
+                            border = if (isFocused) BorderStroke(
+                                borderWidth,
+                                borderColor
                             ) else null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(adaptiveDp(56f))
-                                .scale(saveFocus.scale),
+                                .scale(scale),
                             shape = RoundedCornerShape(adaptiveDp(20f))
                         ) {
                             Text(stringResource(R.string.alarm_button_save))

@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
@@ -85,7 +84,7 @@ fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
             continue
         }
 
-        val taskMatch = Regex("^(\\s*)[-*+]\\s+\\[([ xX])\\]\\s+(.*)$").matchEntire(line)
+        val taskMatch = Regex("^(\\s*)[-*+]\\s+\\[([ xX])]\\s+(.*)$").matchEntire(line)
         if (taskMatch != null) {
             val depth = (taskMatch.groupValues[1].length / 2).coerceIn(0, 4)
             val isChecked = taskMatch.groupValues[2].equals("x", ignoreCase = true)
@@ -246,7 +245,7 @@ private fun AnnotatedString.Builder.parseInline(
                                 fontWeight = FontWeight.Medium
                             )
                         ),
-                        linkInteractionListener = LinkInteractionListener { annotation ->
+                        linkInteractionListener = { annotation ->
                             if (annotation is LinkAnnotation.Url) {
                                 if (onLinkClick != null) {
                                     onLinkClick(annotation.url)
@@ -411,7 +410,7 @@ private fun AnnotatedString.Builder.parseInline(
                             textDecoration = TextDecoration.Underline
                         )
                     ),
-                    linkInteractionListener = LinkInteractionListener { annotation ->
+                    linkInteractionListener = { annotation ->
                         if (annotation is LinkAnnotation.Url) {
                             if (onLinkClick != null) {
                                 onLinkClick(annotation.url)
@@ -448,7 +447,7 @@ private fun AnnotatedString.Builder.parseInline(
                             fontWeight = FontWeight.SemiBold
                         )
                     ),
-                    linkInteractionListener = LinkInteractionListener { annotation ->
+                    linkInteractionListener = { annotation ->
                         if (annotation is LinkAnnotation.Url) {
                             if (onLinkClick != null) {
                                 onLinkClick(annotation.url)

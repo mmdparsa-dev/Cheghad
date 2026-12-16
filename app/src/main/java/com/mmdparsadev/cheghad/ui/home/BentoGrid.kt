@@ -332,7 +332,7 @@ fun BentoGrid(
                 exit = fadeOut() + scaleOut(targetScale = 0.7f),
                 modifier = Modifier.align(Alignment.TopStart)
             ) {
-                val replaceFocus = rememberTvFocusState(
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.15f,
                     focusedBorderWidth = 2.dp,
@@ -342,18 +342,18 @@ fun BentoGrid(
                 )
                 Surface(
                     onClick = { replaceSlotIndex = slotIndex },
-                    interactionSource = replaceFocus.interactionSource,
+                    interactionSource = interactionSource,
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondary,
-                    border = if (replaceFocus.isFocused) BorderStroke(
-                        replaceFocus.borderWidth,
-                        replaceFocus.borderColor
+                    border = if (isFocused) BorderStroke(
+                        borderWidth,
+                        borderColor
                     ) else null,
                     modifier = Modifier
                         .padding(adaptiveDp(12f))
                         .size(if (isTv) 30.dp else adaptiveDp(24f))
-                        .zIndex(if (replaceFocus.isFocused) 4f else 0f)
-                        .scale(replaceFocus.scale)
+                        .zIndex(if (isFocused) 4f else 0f)
+                        .scale(scale)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -484,7 +484,7 @@ fun BentoGrid(
             verticalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
         ) {
             if (isTv && !isEditing && rowsConfig.isNotEmpty()) {
-                val row1 = rowsConfig.first()
+                (val isMerged1 = isMerged, val style1 = style, val isColored1 = isColored) = rowsConfig.first()
                 val row1Slots = slotIndices.getOrNull(0) ?: emptyList()
                 Row(
                     modifier = Modifier
@@ -494,7 +494,7 @@ fun BentoGrid(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AnimatedContent(
-                        targetState = row1.isMerged,
+                        targetState = isMerged1,
                         transitionSpec = {
                             (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
                                 animationSpec = motionScheme.defaultSpatialSpec(),
@@ -515,9 +515,9 @@ fun BentoGrid(
                         if (row1Merged) {
                             BentoSlotCard(
                                 slotIdx = row1Slots.getOrNull(0) ?: 0,
-                                rowStyle = row1.style,
+                                rowStyle = style1,
                                 isMerged = true,
-                                isColored = row1.isColored,
+                                isColored = isColored1,
                                 containerModifier = Modifier.fillMaxSize(),
                                 cardModifier = Modifier.fillMaxSize()
                             )
@@ -531,9 +531,9 @@ fun BentoGrid(
                                 row1Slots.forEach { slotIdx ->
                                     BentoSlotCard(
                                         slotIdx = slotIdx,
-                                        rowStyle = row1.style,
+                                        rowStyle = style1,
                                         isMerged = false,
-                                        isColored = row1.isColored,
+                                        isColored = isColored1,
                                         containerModifier = Modifier
                                             .weight(1f)
                                             .fillMaxHeight(),
@@ -550,10 +550,11 @@ fun BentoGrid(
                             .fillMaxHeight(),
                         verticalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
                     ) {
-                        rowsConfig.drop(1).forEach { subRow ->
-                            val subSlots = slotIndices.getOrNull(subRow.id - 1) ?: emptyList()
+                        rowsConfig.drop(1)
+                            .forEach { (val id, val isMerged, val style, val isColored) ->
+                                val subSlots = slotIndices.getOrNull(id - 1) ?: emptyList()
                             AnimatedContent(
-                                targetState = subRow.isMerged,
+                                targetState = isMerged,
                                 transitionSpec = {
                                     (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
                                         animationSpec = motionScheme.defaultSpatialSpec(),
@@ -566,7 +567,7 @@ fun BentoGrid(
                                             )
                                         )
                                 },
-                                label = "TvSubRowMergeTransition_${subRow.id}",
+                                label = "TvSubRowMergeTransition_$id",
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
@@ -574,9 +575,9 @@ fun BentoGrid(
                                 if (subMerged) {
                                     BentoSlotCard(
                                         slotIdx = subSlots.getOrNull(0) ?: 0,
-                                        rowStyle = subRow.style,
+                                        rowStyle = style,
                                         isMerged = true,
-                                        isColored = subRow.isColored,
+                                        isColored = isColored,
                                         containerModifier = Modifier.fillMaxSize(),
                                         cardModifier = Modifier.fillMaxSize()
                                     )
@@ -590,9 +591,9 @@ fun BentoGrid(
                                         subSlots.forEach { slotIdx ->
                                             BentoSlotCard(
                                                 slotIdx = slotIdx,
-                                                rowStyle = subRow.style,
+                                                rowStyle = style,
                                                 isMerged = false,
-                                                isColored = subRow.isColored,
+                                                isColored = isColored,
                                                 containerModifier = Modifier
                                                     .weight(1f)
                                                     .fillMaxHeight(),

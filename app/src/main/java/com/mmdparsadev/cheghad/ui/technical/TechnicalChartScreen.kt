@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -79,7 +78,6 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TechnicalChartScreen(
     initialCurrency: CurrencyItem,
@@ -342,7 +340,6 @@ fun TechnicalChartScreen(
             ) {
                 TechnicalCandlestickChart(
                     candles = candles,
-                    currency = currentCurrency,
                     timeframe = selectedTimeframe,
                     enabledEmas = enabledEmas,
                     showRsi = showRsi,
@@ -406,9 +403,9 @@ fun TechnicalChartScreen(
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
-                                fontFamily = getFontFamilyForText(errText)
+                                fontFamily = getFontFamilyForText()
                             )
-                            val retryFocus = rememberTvFocusState(
+                            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                                 isTv = isTv,
                                 focusedScale = 1.06f,
                                 focusedBorderWidth = 2.dp,
@@ -417,17 +414,17 @@ fun TechnicalChartScreen(
                             )
                             FilledTonalButton(
                                 onClick = { reloadNonce++ },
-                                interactionSource = retryFocus.interactionSource,
-                                border = if (retryFocus.isFocused) BorderStroke(
-                                    retryFocus.borderWidth,
-                                    retryFocus.borderColor
+                                interactionSource = interactionSource,
+                                border = if (isFocused) BorderStroke(
+                                    borderWidth,
+                                    borderColor
                                 ) else null,
-                                modifier = Modifier.scale(retryFocus.scale)
+                                modifier = Modifier.scale(scale)
                             ) {
                                 val retryLabel = stringResource(R.string.tech_chart_retry)
                                 Text(
                                     text = retryLabel,
-                                    fontFamily = getFontFamilyForText(retryLabel),
+                                    fontFamily = getFontFamilyForText(),
                                     fontWeight = FontWeight.Bold
                                 )
                             }

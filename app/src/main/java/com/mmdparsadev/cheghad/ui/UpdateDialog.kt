@@ -63,7 +63,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun UpdateDialog(
     release: GitHubRelease,
-    digitType: String = "fa",
     onDismiss: () -> Unit
 ) {
     if (!BuildConfig.ENABLE_SELF_UPDATE) {
@@ -218,7 +217,7 @@ fun UpdateDialog(
                 }
 
                 if (!isDownloading) {
-                    val primaryFocus = rememberTvFocusState(
+                    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                         isTv = isTv,
                         focusedScale = 1.03f,
                         focusedBorderWidth = 2.5.dp,
@@ -228,7 +227,7 @@ fun UpdateDialog(
                     )
                     Button(
                         onClick = {
-                            if (BuildConfig.ENABLE_SELF_UPDATE && apkAsset != null) {
+                            if (apkAsset != null) {
                                 isDownloading = true
                                 errorMessage = null
                                 downloadProgress = 0
@@ -265,14 +264,14 @@ fun UpdateDialog(
                                 onDismiss()
                             }
                         },
-                        interactionSource = primaryFocus.interactionSource,
-                        border = if (primaryFocus.isFocused) {
-                            BorderStroke(primaryFocus.borderWidth, primaryFocus.borderColor)
+                        interactionSource = interactionSource,
+                        border = if (isFocused) {
+                            BorderStroke(borderWidth, borderColor)
                         } else null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)
-                            .scale(primaryFocus.scale),
+                            .scale(scale),
                         shape = RoundedCornerShape(16.dp),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                     ) {
@@ -293,7 +292,7 @@ fun UpdateDialog(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    val secondaryFocus = rememberTvFocusState(
+                    (val interactionSource1 = interactionSource, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
                         isTv = isTv,
                         focusedScale = 1.03f,
                         focusedBorderWidth = 2.5.dp,
@@ -302,15 +301,15 @@ fun UpdateDialog(
                     )
                     OutlinedButton(
                         onClick = onDismiss,
-                        interactionSource = secondaryFocus.interactionSource,
+                        interactionSource = interactionSource1,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .scale(secondaryFocus.scale),
+                            .scale(scale1),
                         shape = RoundedCornerShape(16.dp),
                         border = BorderStroke(
-                            secondaryFocus.borderWidth,
-                            secondaryFocus.borderColor
+                            borderWidth1,
+                            borderColor1
                         )
                     ) {
                         Text(

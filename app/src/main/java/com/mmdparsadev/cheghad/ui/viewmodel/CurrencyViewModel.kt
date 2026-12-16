@@ -40,6 +40,7 @@ import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
 
 data class CurrencyUiState(
     val isLoading: Boolean = false,
@@ -224,12 +225,16 @@ class CurrencyViewModel(
         historyFetchJob?.cancel()
         historyFetchJob = viewModelScope.launch(exceptionHandler) {
             _uiState.update { it.copy(isHistoryLoading = true) }
-            val series = repository.fetchHistorySeries(symbol, range, currentPrice)
+            (val prices, val timestamps) = repository.fetchHistorySeries(
+                symbol,
+                range,
+                currentPrice
+            )
             _uiState.update {
                 it.copy(
                     isHistoryLoading = false,
-                    historyPoints = it.historyPoints + (symbol to series.prices),
-                    historyTimestamps = it.historyTimestamps + (symbol to series.timestamps)
+                    historyPoints = it.historyPoints + (symbol to prices),
+                    historyTimestamps = it.historyTimestamps + (symbol to timestamps)
                 )
             }
         }
@@ -253,12 +258,16 @@ class CurrencyViewModel(
         }
         viewModelScope.launch(exceptionHandler) {
             SettingsRepository(ctx).settingsFlow
-                .map { it.autoRefreshEnabled to it.autoRefreshForegroundSeconds.coerceAtLeast(30) }
+                .map { (val autoRefreshEnabled, val autoRefreshForegroundSeconds) ->
+                    autoRefreshEnabled to autoRefreshForegroundSeconds.coerceAtLeast(
+                        30
+                    )
+                }
                 .distinctUntilChanged()
                 .catch {
                     updateAutoRefreshConfig(enabled = true, foregroundSeconds = 180)
                 }
-                .collect { (enabled, seconds) ->
+                .collect { [enabled, seconds] ->
                     updateAutoRefreshConfig(enabled, seconds)
                 }
         }
@@ -273,7 +282,7 @@ class CurrencyViewModel(
             if (!enabled) {
                 if (!hasPerformedInitialFetch && _uiState.value.items.isEmpty()) {
                     hasPerformedInitialFetch = true
-                    delay(1000L)
+                    delay(1000L.milliseconds)
                     fetchData(isManualRefresh = false)
                 } else {
                     hasPerformedInitialFetch = true
@@ -283,14 +292,14 @@ class CurrencyViewModel(
 
             if (!hasPerformedInitialFetch) {
                 hasPerformedInitialFetch = true
-                delay(1000L)
+                delay(1000L.milliseconds)
                 fetchData(isManualRefresh = false)
             } else if (wasEnabled == false) {
                 fetchData(isManualRefresh = false)
             }
 
             while (isActive) {
-                delay(clampedSeconds * 1000L)
+                delay((clampedSeconds * 1000L).milliseconds)
                 fetchData(isManualRefresh = false)
             }
         }
@@ -335,12 +344,6 @@ class CurrencyViewModel(
     fun deleteAlarm(alarm: AlarmEntity) {
         viewModelScope.launch(exceptionHandler) {
             alarmRepository.deleteAlarm(alarm)
-        }
-    }
-
-    fun deleteAlarmById(id: Long) {
-        viewModelScope.launch(exceptionHandler) {
-            alarmRepository.deleteAlarmById(id)
         }
     }
 

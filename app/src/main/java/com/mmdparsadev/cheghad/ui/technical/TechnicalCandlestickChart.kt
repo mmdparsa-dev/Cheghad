@@ -38,7 +38,6 @@ import com.mmdparsadev.cheghad.data.models.CandleData
 import com.mmdparsadev.cheghad.data.models.ChartDrawing
 import com.mmdparsadev.cheghad.data.models.ChartPoint
 import com.mmdparsadev.cheghad.data.models.ChartTimeframe
-import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.DrawingToolType
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
 import kotlin.math.max
@@ -48,7 +47,6 @@ import kotlin.math.roundToInt
 @Composable
 fun TechnicalCandlestickChart(
     candles: List<CandleData>,
-    currency: CurrencyItem,
     modifier: Modifier = Modifier,
     timeframe: ChartTimeframe? = null,
     enabledEmas: Set<EmaPeriod> = setOf(EmaPeriod.EMA_200),
@@ -124,8 +122,6 @@ fun TechnicalCandlestickChart(
     }
 
     val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val upColor = bullishColor
-    val downColor = bearishColor
     val rsiColor = Color(0xFF7C4DFF)
     val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val crosshairColor = MaterialTheme.colorScheme.primary
@@ -147,7 +143,7 @@ fun TechnicalCandlestickChart(
         candles.subList(startIndex, endIndex)
     }
 
-    val (calcMinPrice, calcMaxPrice) = remember(visibleCandles, enabledEmas) {
+    val [calcMinPrice, calcMaxPrice] = remember(visibleCandles, enabledEmas) {
         if (visibleCandles.isEmpty()) {
             0.0 to 1.0
         } else {
@@ -318,8 +314,8 @@ fun TechnicalCandlestickChart(
                 isTvMode = isTvMode,
                 isLandscapeMode = isLandscapeMode,
                 isDarkTheme = isDarkTheme,
-                upColor = upColor,
-                downColor = downColor,
+                upColor = bullishColor,
+                downColor = bearishColor,
                 rsiColor = rsiColor,
                 gridColor = gridColor,
                 crosshairColor = crosshairColor
@@ -336,8 +332,8 @@ fun TechnicalCandlestickChart(
             isLandscapeMode = isLandscapeMode,
             digitType = digitType,
             calendarType = calendarType,
-            upColor = upColor,
-            downColor = downColor,
+            upColor = bullishColor,
+            downColor = bearishColor,
             rsiColor = rsiColor,
             crosshairColor = crosshairColor
         )

@@ -96,26 +96,19 @@ internal fun TechnicalExportModalSheet(
     )
 
     fun runExportAction(action: suspend (Bitmap) -> Unit) {
-        val candlesSnap = candles
-        val emasSnap = enabledEmas
-        val rsiSnap = showRsi
-        val darkSnap = isDarkTheme
-        val drawingsSnap = drawings
-        val bullSnap = bullishColor
-        val bearSnap = bearishColor
-        val digitSnap = digitType
+        val emasSnap: Set<EmaPeriod> = enabledEmas
         onDismiss()
         coroutineScope.launch {
             val bmp = withContext(Dispatchers.Default) {
                 renderChartToBitmap(
-                    candles = candlesSnap,
+                    candles = candles,
                     enabledEmas = emasSnap,
-                    showRsi = rsiSnap,
-                    isDark = darkSnap,
-                    drawings = drawingsSnap,
-                    bullishColor = bullSnap,
-                    bearishColor = bearSnap,
-                    digitType = digitSnap
+                    showRsi = showRsi,
+                    isDark = isDarkTheme,
+                    drawings = drawings,
+                    bullishColor = bullishColor,
+                    bearishColor = bearishColor,
+                    digitType = digitType
                 )
             }
             action(bmp)
@@ -183,7 +176,7 @@ internal fun TechnicalExportModalSheet(
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                fontFamily = getFontFamilyForText(exportTitle)
+                                fontFamily = getFontFamilyForText()
                             )
                             val exportTf =
                                 (selectedTimeframe ?: activeExportTimeframe).localizedTitle(
@@ -247,26 +240,22 @@ internal fun TechnicalExportModalSheet(
                             isTv = isTv,
                             onBack = { onSelectFormat(null) },
                             onShare = {
-                                val currencySnap = currentCurrency
-                                val tfSnap = activeExportTimeframe
                                 runExportAction { bmp ->
                                     TechnicalExportHelper.sharePng(
                                         context,
                                         bmp,
-                                        currencySnap,
-                                        tfSnap
+                                        currentCurrency,
+                                        activeExportTimeframe
                                     )
                                 }
                             },
                             onSave = {
-                                val currencySnap = currentCurrency
-                                val tfSnap = activeExportTimeframe
                                 runExportAction { bmp ->
                                     TechnicalExportHelper.savePngToDevice(
                                         context,
                                         bmp,
-                                        currencySnap,
-                                        tfSnap
+                                        currentCurrency,
+                                        activeExportTimeframe
                                     )
                                 }
                             }
@@ -288,38 +277,28 @@ internal fun TechnicalExportModalSheet(
                             isTv = isTv,
                             onBack = { onSelectFormat(null) },
                             onShare = {
-                                val currencySnap = currentCurrency
-                                val tfSnap = activeExportTimeframe
-                                val candlesSnap = candles
-                                val emasSnap = enabledEmas
-                                val digitSnap = digitType
                                 runExportAction { bmp ->
                                     TechnicalExportHelper.sharePdf(
                                         context,
                                         bmp,
-                                        currencySnap,
-                                        tfSnap,
-                                        candlesSnap,
-                                        emasSnap,
-                                        digitSnap
+                                        currentCurrency,
+                                        activeExportTimeframe,
+                                        candles,
+                                        enabledEmas,
+                                        digitType
                                     )
                                 }
                             },
                             onSave = {
-                                val currencySnap = currentCurrency
-                                val tfSnap = activeExportTimeframe
-                                val candlesSnap = candles
-                                val emasSnap = enabledEmas
-                                val digitSnap = digitType
                                 runExportAction { bmp ->
                                     TechnicalExportHelper.savePdfToDevice(
                                         context,
                                         bmp,
-                                        currencySnap,
-                                        tfSnap,
-                                        candlesSnap,
-                                        emasSnap,
-                                        digitSnap
+                                        currentCurrency,
+                                        activeExportTimeframe,
+                                        candles,
+                                        enabledEmas,
+                                        digitType
                                     )
                                 }
                             }
@@ -369,7 +348,7 @@ private fun ExportFormatActionsColumn(
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontFamily = getFontFamilyForText(title)
+                    fontFamily = getFontFamilyForText()
                 )
                 Text(
                     text = subtitle,
@@ -419,20 +398,20 @@ private fun ExportOptionCard(
     showTrailingChevron: Boolean = false,
     onClick: () -> Unit
 ) {
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.02f,
         unfocusedBorderColor = borderColor
     )
     Surface(
         onClick = onClick,
-        interactionSource = tvFocus.interactionSource,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(16.dp),
-        color = if (tvFocus.isFocused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else containerColor,
-        border = BorderStroke(tvFocus.borderWidth, tvFocus.borderColor),
+        color = if (isFocused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else containerColor,
+        border = BorderStroke(borderWidth, borderColor1),
         modifier = Modifier
             .fillMaxWidth()
-            .scale(tvFocus.scale)
+            .scale(scale)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -458,7 +437,7 @@ private fun ExportOptionCard(
                     fontSize = if (isTv) 15.sp else 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontFamily = getFontFamilyForText(title)
+                    fontFamily = getFontFamilyForText()
                 )
                 Text(
                     text = subtitle,

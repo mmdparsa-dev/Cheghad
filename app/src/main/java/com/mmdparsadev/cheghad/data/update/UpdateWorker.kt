@@ -23,6 +23,8 @@ import com.mmdparsadev.cheghad.BuildConfig
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.repository.dataStore
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
@@ -56,6 +58,7 @@ class UpdateWorker(
             }
             Result.success()
         } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
             Result.retry()
         }
     }

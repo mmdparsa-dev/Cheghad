@@ -32,16 +32,16 @@ class ApiClientParsingTest {
             }
         """.trimIndent()
 
-        val result = ApiClient.parseTgjuAjaxJson(sampleJson)
-        assertEquals(2928900.0, result.prices["price_dollar_rl"]!!, 0.001)
-        assertEquals(3221500.0, result.prices["price_eur"]!!, 0.001)
-        assertEquals(61695.11, result.prices["crypto-bitcoin"]!!, 0.001)
-        assertEquals(3679.72, result.prices["ons"]!!, 0.001)
+        (val prices, val percentages) = ApiClient.parseTgjuAjaxJson(sampleJson)
+        assertEquals(2928900.0, prices["price_dollar_rl"]!!, 0.001)
+        assertEquals(3221500.0, prices["price_eur"]!!, 0.001)
+        assertEquals(61695.11, prices["crypto-bitcoin"]!!, 0.001)
+        assertEquals(3679.72, prices["ons"]!!, 0.001)
 
-        assertEquals(1.25, result.percentages["price_dollar_rl"]!!, 0.001)
-        assertEquals(-0.85, result.percentages["price_eur"]!!, 0.001)
-        assertEquals(1.66, result.percentages["crypto-bitcoin"]!!, 0.001)
-        assertEquals(0.0, result.percentages["ons"]!!, 0.001)
+        assertEquals(1.25, percentages["price_dollar_rl"]!!, 0.001)
+        assertEquals(-0.85, percentages["price_eur"]!!, 0.001)
+        assertEquals(1.66, percentages["crypto-bitcoin"]!!, 0.001)
+        assertEquals(0.0, percentages["ons"]!!, 0.001)
     }
 
     @Test
@@ -67,23 +67,29 @@ class ApiClientParsingTest {
         )
         val bySymbol = items.associateBy { it.symbol }
 
-        val usd = bySymbol.getValue("USD")
-        assertEquals(100_000.0, usd.currentPrice, 0.01)
-        assertEquals(PriceDirection.Up, usd.priceDirection)
-        assertEquals(2.0, usd.changePercentage, 0.01)
+        (val currentPrice3 = currentPrice, val changePercentage1 = changePercentage, val priceDirection3 = priceDirection) = bySymbol.getValue(
+            "USD"
+        )
+        assertEquals(100_000.0, currentPrice3, 0.01)
+        assertEquals(PriceDirection.Up, priceDirection3)
+        assertEquals(2.0, changePercentage1, 0.01)
 
-        val eur = bySymbol.getValue("EUR")
-        assertEquals(110_000.0, eur.currentPrice, 0.01)
-        assertEquals(PriceDirection.Down, eur.priceDirection)
-        assertEquals(-1.5, eur.changePercentage, 0.01)
+        (val currentPrice2 = currentPrice, val changePercentage, val priceDirection2 = priceDirection) = bySymbol.getValue(
+            "EUR"
+        )
+        assertEquals(110_000.0, currentPrice2, 0.01)
+        assertEquals(PriceDirection.Down, priceDirection2)
+        assertEquals(-1.5, changePercentage, 0.01)
 
-        val btc = bySymbol.getValue("BTC")
-        assertEquals(6_000_000_000.0, btc.currentPrice, 1.0)
-        assertEquals(PriceDirection.Up, btc.priceDirection)
+        (val currentPrice1 = currentPrice, val priceDirection1 = priceDirection) = bySymbol.getValue(
+            "BTC"
+        )
+        assertEquals(6_000_000_000.0, currentPrice1, 1.0)
+        assertEquals(PriceDirection.Up, priceDirection1)
 
-        val usoon = bySymbol.getValue("USOON")
-        assertEquals(10_000_000.0, usoon.currentPrice, 1.0)
-        assertEquals(PriceDirection.Unchanged, usoon.priceDirection)
+        (val currentPrice, val priceDirection) = bySymbol.getValue("USOON")
+        assertEquals(10_000_000.0, currentPrice, 1.0)
+        assertEquals(PriceDirection.Unchanged, priceDirection)
 
         val xau = bySymbol.getValue("XAU")
         assertEquals(2_500.0, xau.currentPrice, 0.01)

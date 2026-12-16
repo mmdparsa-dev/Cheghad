@@ -300,7 +300,7 @@ fun SettingsScreen(
                 ) {
                     AppThemeColor.entries.forEach { colorOption ->
                         val isSelected = colorOption.name == colorSeedName
-                        val swatchFocus = rememberTvFocusState(
+                        (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                             isTv = isTv,
                             focusedScale = 1.12f,
                             focusedBorderWidth = 3.dp,
@@ -313,10 +313,10 @@ fun SettingsScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .padding(vertical = 4.dp)
-                                .zIndex(if (swatchFocus.isFocused) 2f else 0f)
-                                .scale(swatchFocus.scale)
+                                .zIndex(if (isFocused) 2f else 0f)
+                                .scale(scale)
                                 .clickable(
-                                    interactionSource = swatchFocus.interactionSource,
+                                    interactionSource = interactionSource,
                                     indication = null,
                                     onClick = { onColorSeedSelected(colorOption.name) }
                                 )
@@ -344,8 +344,8 @@ fun SettingsScreen(
                                         }
                                     )
                                     .border(
-                                        width = swatchFocus.borderWidth,
-                                        color = swatchFocus.borderColor,
+                                        width = borderWidth,
+                                        color = borderColor,
                                         shape = CircleShape
                                     ),
                                 contentAlignment = Alignment.Center
@@ -363,8 +363,8 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(colorOption.stringRes),
                                 fontSize = adaptiveSp(10f),
-                                fontWeight = if (isSelected || swatchFocus.isFocused) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected || swatchFocus.isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(
+                                fontWeight = if (isSelected || isFocused) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected || isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(
                                     alpha = 0.7f
                                 )
                             )
@@ -466,13 +466,13 @@ fun SettingsScreen(
                             height = adaptiveDp(40f),
                             spacing = adaptiveDp(4f)
                         ) { index, isSelected ->
-                            val item = allCurrencies[index]
-                            val title = getLocalizedTitle(item.symbol, item.title)
+                            (val symbol, val title1 = title) = allCurrencies[index]
+                            val title = getLocalizedTitle(symbol, title1)
                             Text(
                                 text = title,
                                 fontSize = adaptiveSp(12f),
                                 fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                fontFamily = getFontFamilyForText(title)
+                                fontFamily = getFontFamilyForText()
                             )
                         }
 

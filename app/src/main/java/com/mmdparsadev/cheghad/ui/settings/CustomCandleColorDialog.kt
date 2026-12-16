@@ -405,7 +405,7 @@ fun CustomCandleColorDialog(
                     quickColors.forEach { qHex ->
                         val qc = parseHexColor(qHex)
                         val isPicked = currentHex.equals(qHex, ignoreCase = true)
-                        val quickFocus = rememberTvFocusState(
+                        (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                             isTv = isTv,
                             focusedScale = 1.18f,
                             focusedBorderWidth = 2.5.dp,
@@ -417,18 +417,18 @@ fun CustomCandleColorDialog(
                         Box(
                             modifier = Modifier
                                 .padding(vertical = 3.dp)
-                                .zIndex(if (quickFocus.isFocused) 2f else 0f)
-                                .scale(quickFocus.scale)
+                                .zIndex(if (isFocused) 2f else 0f)
+                                .scale(scale)
                                 .size(adaptiveDp(30f))
                                 .clip(CircleShape)
                                 .background(qc)
                                 .border(
-                                    width = quickFocus.borderWidth,
-                                    color = quickFocus.borderColor,
+                                    width = borderWidth,
+                                    color = borderColor,
                                     shape = CircleShape
                                 )
                                 .clickable(
-                                    interactionSource = quickFocus.interactionSource,
+                                    interactionSource = interactionSource,
                                     indication = null,
                                     onClick = {
                                         HapticUtils.vibrate(context, HapticType.LIGHT)
@@ -461,7 +461,7 @@ fun CustomCandleColorDialog(
             }
         },
         confirmButton = {
-            val confirmFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.06f,
                 focusedBorderWidth = 2.dp,
@@ -473,12 +473,12 @@ fun CustomCandleColorDialog(
                     HapticUtils.vibrate(context, HapticType.SUCCESS)
                     onConfirm(currentHex.uppercase(Locale.US))
                 },
-                interactionSource = confirmFocus.interactionSource,
-                border = if (confirmFocus.isFocused) BorderStroke(
-                    confirmFocus.borderWidth,
-                    confirmFocus.borderColor
+                interactionSource = interactionSource,
+                border = if (isFocused) BorderStroke(
+                    borderWidth,
+                    borderColor
                 ) else null,
-                modifier = Modifier.scale(confirmFocus.scale)
+                modifier = Modifier.scale(scale)
             ) {
                 Text(
                     stringResource(R.string.settings_custom_color_confirm),
@@ -488,7 +488,7 @@ fun CustomCandleColorDialog(
             }
         },
         dismissButton = {
-            val cancelFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.06f,
                 focusedBorderWidth = 2.dp,
@@ -497,12 +497,12 @@ fun CustomCandleColorDialog(
             )
             TextButton(
                 onClick = onDismiss,
-                interactionSource = cancelFocus.interactionSource,
-                border = if (cancelFocus.isFocused) BorderStroke(
-                    cancelFocus.borderWidth,
-                    cancelFocus.borderColor
+                interactionSource = interactionSource,
+                border = if (isFocused) BorderStroke(
+                    borderWidth,
+                    borderColor
                 ) else null,
-                modifier = Modifier.scale(cancelFocus.scale)
+                modifier = Modifier.scale(scale)
             ) {
                 Text(
                     stringResource(R.string.settings_custom_color_cancel),

@@ -43,23 +43,6 @@ import com.mmdparsadev.cheghad.ui.theme.VazirFontFamily
 import com.mmdparsadev.cheghad.ui.theme.defaultPlatformStyle
 
 @Composable
-fun MarkdownText(
-    markdown: String,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface,
-    linkColor: Color = MaterialTheme.colorScheme.primary,
-    onLinkClick: ((String) -> Unit)? = null
-) {
-    MarkdownContent(
-        markdown = markdown,
-        modifier = modifier,
-        color = color,
-        linkColor = linkColor,
-        onLinkClick = onLinkClick
-    )
-}
-
-@Composable
 fun MarkdownContent(
     markdown: String,
     modifier: Modifier = Modifier,

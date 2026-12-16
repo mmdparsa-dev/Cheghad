@@ -135,7 +135,7 @@ internal fun CheghadMainHost(
                                     onScreenSelected = onScreenSelected
                                 )
                             }
-                            val tvRefreshFocus = rememberTvFocusState(
+                            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                                 isTv = true,
                                 focusedScale = 1.06f,
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
@@ -144,18 +144,18 @@ internal fun CheghadMainHost(
                             )
                             Surface(
                                 onClick = onRefreshData,
-                                interactionSource = tvRefreshFocus.interactionSource,
+                                interactionSource = interactionSource,
                                 shape = RoundedCornerShape(24.dp),
-                                color = if (tvRefreshFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                color = if (isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 tonalElevation = 4.dp,
                                 border = BorderStroke(
-                                    tvRefreshFocus.borderWidth,
-                                    tvRefreshFocus.borderColor
+                                    borderWidth,
+                                    borderColor
                                 ),
                                 modifier = Modifier
                                     .padding(horizontal = 16.dp)
                                     .height(44.dp)
-                                    .scale(tvRefreshFocus.scale)
+                                    .scale(scale)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(
@@ -185,7 +185,7 @@ internal fun CheghadMainHost(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        fontFamily = getFontFamilyForText(refreshText)
+                                        fontFamily = getFontFamilyForText()
                                     )
                                 }
                             }
@@ -212,7 +212,7 @@ internal fun CheghadMainHost(
                             Text(
                                 text = labelText,
                                 fontSize = 12.sp,
-                                fontFamily = getFontFamilyForText(labelText)
+                                fontFamily = getFontFamilyForText()
                             )
                         },
                         selected = currentScreen == destination.id,
@@ -295,7 +295,6 @@ internal fun CheghadMainHost(
         availableUpdateRelease?.let { release ->
             UpdateDialog(
                 release = release,
-                digitType = userSettings.digitType,
                 onDismiss = { UpdateManager.setPendingUpdate(null) }
             )
         }

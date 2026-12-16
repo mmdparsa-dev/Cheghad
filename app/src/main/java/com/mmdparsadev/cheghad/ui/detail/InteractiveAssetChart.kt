@@ -50,6 +50,7 @@ import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.utils.formatPrice
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun InteractiveAssetChart(
@@ -80,7 +81,7 @@ fun InteractiveAssetChart(
     )
     LaunchedEffect(points) {
         animationPlayed = false
-        delay(50)
+        delay(50.milliseconds)
         animationPlayed = true
     }
 

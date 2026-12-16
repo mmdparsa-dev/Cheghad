@@ -385,7 +385,7 @@ fun getLocalizedTitle(symbol: String, rawTitle: String): String {
         return englishTitles[key] ?: rawTitle
     }
     persianTitles[key]?.let { return it }
-    return persianRawTitleFallbacks.firstOrNull { (needle, _) ->
+    return persianRawTitleFallbacks.firstOrNull { [needle, _] ->
         rawTitle.contains(needle, ignoreCase = true)
     }?.second ?: rawTitle
 }
@@ -393,11 +393,11 @@ fun getLocalizedTitle(symbol: String, rawTitle: String): String {
 fun parseTargetPrice(priceStr: String): Double? {
     val normalized = buildString(priceStr.length) {
         for (ch in priceStr) {
-            when {
-                ch == ',' || ch == '،' || ch == ' ' -> Unit
-                ch == '٫' -> append('.')
-                ch in '\u06F0'..'\u06F9' -> append((ch - '\u06F0' + '0'.code).toChar())
-                ch in '\u0660'..'\u0669' -> append((ch - '\u0660' + '0'.code).toChar())
+            when (ch) {
+                ',', '،', ' ' -> Unit
+                '٫' -> append('.')
+                in '\u06F0'..'\u06F9' -> append((ch - '\u06F0' + '0'.code).toChar())
+                in '\u0660'..'\u0669' -> append((ch - '\u0660' + '0'.code).toChar())
                 else -> append(ch)
             }
         }
@@ -455,7 +455,7 @@ fun timestampToJalaliDateTime(
     timeZone: TimeZone = TimeZone.getDefault()
 ): JalaliDateTime {
     val cal = Calendar.getInstance(timeZone, Locale.US).apply { timeInMillis = timestampMillis }
-    val (jy, jm, jd) = gregorianToJalali(
+    val [jy, jm, jd] = gregorianToJalali(
         cal.get(Calendar.YEAR),
         cal.get(Calendar.MONTH) + 1,
         cal.get(Calendar.DAY_OF_MONTH)
@@ -487,13 +487,13 @@ fun formatAppLastUpdated(
     locale: Locale
 ): String {
     val datePart = if (calendarType == "jalali") {
-        val jdt = timestampToJalaliDateTime(timestampMillis)
+        (val year, val month, val day) = timestampToJalaliDateTime(timestampMillis)
         val monthName = if (locale.language == "en") {
-            jalaliMonthsEn[(jdt.month - 1).coerceIn(0, 11)]
+            jalaliMonthsEn[(month - 1).coerceIn(0, 11)]
         } else {
-            jalaliMonthsFa[(jdt.month - 1).coerceIn(0, 11)]
+            jalaliMonthsFa[(month - 1).coerceIn(0, 11)]
         }
-        "${jdt.day} $monthName ${jdt.year}"
+        "$day $monthName $year"
     } else {
         val gregLocale = if (locale.language == "en") Locale.US else locale
         SimpleDateFormat("d MMMM yyyy", gregLocale).format(Date(timestampMillis))

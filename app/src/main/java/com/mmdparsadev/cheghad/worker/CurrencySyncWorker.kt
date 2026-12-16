@@ -24,6 +24,8 @@ import com.mmdparsadev.cheghad.data.repository.NetworkResult
 import com.mmdparsadev.cheghad.data.repository.dataStore
 import com.mmdparsadev.cheghad.utils.formatPriceWithUnit
 import com.mmdparsadev.cheghad.widget.updateAllWidgets
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 
 class CurrencySyncWorker(
@@ -52,6 +54,7 @@ class CurrencySyncWorker(
                 is NetworkResult.Error -> Result.retry()
             }
         } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
             Result.failure()
         }
     }

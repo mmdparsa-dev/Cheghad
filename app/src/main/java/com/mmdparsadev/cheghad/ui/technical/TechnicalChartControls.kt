@@ -71,7 +71,7 @@ internal fun MultiEmaTogglesBar(
             } else {
                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
             }
-            val emaFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.08f,
                 focusedBorderWidth = 2.5.dp,
@@ -81,18 +81,18 @@ internal fun MultiEmaTogglesBar(
 
             Surface(
                 onClick = { onToggleEmaPeriod(period) },
-                interactionSource = emaFocus.interactionSource,
+                interactionSource = interactionSource,
                 shape = RoundedCornerShape(12.dp),
                 color = when {
-                    emaFocus.isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                    isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
                     isActive -> style.color.copy(alpha = if (isSubtleLine) 0.12f else 0.16f)
                     else -> MaterialTheme.colorScheme.surfaceContainerLow
                 },
-                border = BorderStroke(emaFocus.borderWidth, emaFocus.borderColor),
+                border = BorderStroke(borderWidth, borderColor),
                 modifier = Modifier
                     .height(if (isTv) 34.dp else 26.dp)
-                    .zIndex(if (emaFocus.isFocused) 1f else 0f)
-                    .scale(emaFocus.scale)
+                    .zIndex(if (isFocused) 1f else 0f)
+                    .scale(scale)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -106,7 +106,7 @@ internal fun MultiEmaTogglesBar(
                         )
                     ) {
                         drawLine(
-                            color = if (isActive || emaFocus.isFocused) style.color else style.color.copy(
+                            color = if (isActive || isFocused) style.color else style.color.copy(
                                 alpha = 0.4f
                             ),
                             start = Offset(0f, size.height / 2f),
@@ -124,8 +124,8 @@ internal fun MultiEmaTogglesBar(
                     Text(
                         text = period.label,
                         fontSize = if (isTv) 12.sp else 10.sp,
-                        fontWeight = if (isActive || emaFocus.isFocused) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isActive || emaFocus.isFocused) chipAccentText else MaterialTheme.colorScheme.onSurfaceVariant
+                        fontWeight = if (isActive || isFocused) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isActive || isFocused) chipAccentText else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -138,9 +138,9 @@ internal fun MultiEmaTogglesBar(
             stringResource(R.string.tech_ema_chip_all) to allEmaSet,
             stringResource(R.string.tech_ema_chip_off) to emptySet()
         )
-        for ((presetTitle, presetSet) in presets) {
+        for ([presetTitle, presetSet] in presets) {
             val matchesPreset = enabledEmas == presetSet
-            val presetFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.08f,
                 unfocusedBorderColor = if (matchesPreset) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(
@@ -149,18 +149,18 @@ internal fun MultiEmaTogglesBar(
             )
             Surface(
                 onClick = { onApplyEmaPreset(presetSet) },
-                interactionSource = presetFocus.interactionSource,
+                interactionSource = interactionSource,
                 shape = RoundedCornerShape(12.dp),
                 color = when {
-                    presetFocus.isFocused -> MaterialTheme.colorScheme.primaryContainer
+                    isFocused -> MaterialTheme.colorScheme.primaryContainer
                     matchesPreset -> MaterialTheme.colorScheme.secondaryContainer
                     else -> MaterialTheme.colorScheme.surfaceContainerLow
                 },
-                border = BorderStroke(presetFocus.borderWidth, presetFocus.borderColor),
+                border = BorderStroke(borderWidth, borderColor),
                 modifier = Modifier
                     .height(if (isTv) 34.dp else 26.dp)
-                    .zIndex(if (presetFocus.isFocused) 1f else 0f)
-                    .scale(presetFocus.scale)
+                    .zIndex(if (isFocused) 1f else 0f)
+                    .scale(scale)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -169,9 +169,9 @@ internal fun MultiEmaTogglesBar(
                     Text(
                         text = presetTitle,
                         fontSize = if (isTv) 12.sp else 9.5.sp,
-                        fontWeight = if (matchesPreset || presetFocus.isFocused) FontWeight.Bold else FontWeight.Medium,
-                        color = if (matchesPreset || presetFocus.isFocused) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontFamily = getFontFamilyForText(presetTitle)
+                        fontWeight = if (matchesPreset || isFocused) FontWeight.Bold else FontWeight.Medium,
+                        color = if (matchesPreset || isFocused) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontFamily = getFontFamilyForText()
                     )
                 }
             }
@@ -200,7 +200,7 @@ internal fun TechnicalTimeframeChipsRow(
     ) {
         ChartTimeframe.entries.forEach { tf ->
             val isSelected = selectedTimeframe == tf
-            val tfFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.08f,
                 focusedBorderWidth = 2.5.dp,
@@ -212,14 +212,14 @@ internal fun TechnicalTimeframeChipsRow(
 
             Surface(
                 onClick = { onSelectTimeframe(tf) },
-                interactionSource = tfFocus.interactionSource,
+                interactionSource = interactionSource,
                 shape = RoundedCornerShape(if (compact) 10.dp else 14.dp),
-                color = if (tfFocus.isFocused || isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(tfFocus.borderWidth, tfFocus.borderColor),
+                color = if (isFocused || isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(borderWidth, borderColor),
                 modifier = Modifier
                     .height(if (isTv) 36.dp else if (compact) 26.dp else 28.dp)
-                    .zIndex(if (tfFocus.isFocused) 1f else 0f)
-                    .scale(tfFocus.scale)
+                    .zIndex(if (isFocused) 1f else 0f)
+                    .scale(scale)
             ) {
                 Box(
                     modifier = Modifier.padding(horizontal = if (isTv) 14.dp else if (compact) 8.dp else 10.dp),
@@ -229,9 +229,9 @@ internal fun TechnicalTimeframeChipsRow(
                     Text(
                         text = tfTitle,
                         fontSize = if (isTv) 13.sp else if (compact) 10.sp else 11.sp,
-                        fontWeight = if (isSelected || tfFocus.isFocused) FontWeight.ExtraBold else FontWeight.Medium,
-                        color = if (isSelected || tfFocus.isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText(tfTitle)
+                        fontWeight = if (isSelected || isFocused) FontWeight.ExtraBold else FontWeight.Medium,
+                        color = if (isSelected || isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        fontFamily = getFontFamilyForText()
                     )
                 }
             }
@@ -262,7 +262,7 @@ internal fun TechnicalHeaderEmaAndRsiControls(
     onShowEmaMenu: (Boolean) -> Unit,
     onToggleRsi: () -> Unit
 ) {
-    val emaFocus = rememberTvFocusState(
+    (val interactionSource, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.08f,
         unfocusedBorderColor = animatedEmaBorder
@@ -270,13 +270,13 @@ internal fun TechnicalHeaderEmaAndRsiControls(
     Box {
         Surface(
             onClick = { if (openMenuFromEma) onShowEmaMenu(true) else onToggleHeaderEma() },
-            interactionSource = emaFocus.interactionSource,
+            interactionSource = interactionSource,
             shape = RoundedCornerShape(if (compact) 8.dp else 12.dp),
             color = animatedEmaBg,
-            border = BorderStroke(emaFocus.borderWidth, emaFocus.borderColor),
+            border = BorderStroke(borderWidth, borderColor),
             modifier = Modifier
                 .padding(end = 2.dp)
-                .scale(emaFocus.scale)
+                .scale(scale)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -371,20 +371,20 @@ internal fun TechnicalHeaderEmaAndRsiControls(
         }
     }
 
-    val rsiFocus = rememberTvFocusState(
+    (val interactionSource1 = interactionSource, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.08f,
         unfocusedBorderColor = animatedRsiBorder
     )
     Surface(
         onClick = onToggleRsi,
-        interactionSource = rsiFocus.interactionSource,
+        interactionSource = interactionSource1,
         shape = RoundedCornerShape(if (compact) 8.dp else 12.dp),
         color = animatedRsiBg,
-        border = BorderStroke(rsiFocus.borderWidth, rsiFocus.borderColor),
+        border = BorderStroke(borderWidth1, borderColor1),
         modifier = Modifier
             .padding(end = 2.dp)
-            .scale(rsiFocus.scale)
+            .scale(scale1)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

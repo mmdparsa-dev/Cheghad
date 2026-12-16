@@ -48,6 +48,7 @@ import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
+import kotlinx.coroutines.ensureActive
 import java.util.Locale
 import kotlin.math.abs
 
@@ -121,7 +122,7 @@ internal fun TechnicalHudBar(
                                 fontSize = if (isTv) 14.sp else 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
-                                fontFamily = getFontFamilyForText(label)
+                                fontFamily = getFontFamilyForText()
                             )
                         }
                         val currentUnitSuffix = " $currentUnitLabel"
@@ -133,7 +134,7 @@ internal fun TechnicalHudBar(
                             fontSize = if (isTv) 15.sp else 11.sp,
                             fontWeight = FontWeight.Bold,
                             defaultColor = MaterialTheme.colorScheme.primary,
-                            fontFamily = getFontFamilyForText(currentUnitSuffix)
+                            fontFamily = getFontFamilyForText()
                         )
                     }
                 }
@@ -203,6 +204,7 @@ fun AnimatedNumericText(
                 flashAnim.snapTo(1f)
                 flashAnim.animateTo(0f, animationSpec = tween(350, easing = FastOutSlowInEasing))
             } catch (_: Exception) {
+                ensureActive()
             }
         }
         previousValue = value
@@ -252,7 +254,7 @@ fun AnimatedNumericText(
         },
         modifier = modifier,
         label = "AnimatedNumericText"
-    ) { (_, text) ->
+    ) { [_, text] ->
         Text(
             text = text,
             fontSize = fontSize,
@@ -334,7 +336,7 @@ private fun HudItem(
             fontSize = if (isTv) 12.sp else 9.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium,
-            fontFamily = getFontFamilyForText(label)
+            fontFamily = getFontFamilyForText()
         )
         val formattedVal =
             if (abs(value) >= 1.0) String.format(Locale.US, "%,.1f", value) else String.format(

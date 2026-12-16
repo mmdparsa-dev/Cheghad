@@ -99,7 +99,6 @@ class TechnicalChartLandscapeTest {
                 Box(modifier = Modifier.size(width = 800.dp, height = 0.dp)) {
                     TechnicalCandlestickChart(
                         candles = candles,
-                        currency = sampleCurrency(),
                         enabledEmas = EmaPeriod.entries.toSet(),
                         showRsi = true,
                         drawings = sampleDrawings,
@@ -113,7 +112,6 @@ class TechnicalChartLandscapeTest {
                 ) {
                     TechnicalCandlestickChart(
                         candles = candles,
-                        currency = sampleCurrency(),
                         enabledEmas = EmaPeriod.entries.toSet(),
                         showRsi = true,
                         drawings = sampleDrawings,
@@ -132,7 +130,6 @@ class TechnicalChartLandscapeTest {
             MaterialTheme {
                 TechnicalCandlestickChart(
                     candles = candles,
-                    currency = sampleCurrency(),
                     timeframe = ChartTimeframe.MIN5,
                     enabledEmas = setOf(EmaPeriod.EMA_25, EmaPeriod.EMA_200),
                     showRsi = true,

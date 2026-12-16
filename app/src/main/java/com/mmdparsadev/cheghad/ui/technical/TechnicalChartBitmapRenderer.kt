@@ -117,14 +117,14 @@ fun renderChartToBitmap(
     val redPaint = Paint().apply { color = bearishColor.toArgb(); isAntiAlias = true }
 
     for (i in visibleCandles.indices) {
-        val c = visibleCandles[i]
+        (val open, val high, val low, val close) = visibleCandles[i]
         val cX = paddingLeft + (i * candleW) + (candleW / 2f)
-        val oY = toY(c.open)
-        val cY = toY(c.close)
-        val hY = toY(c.high)
-        val lY = toY(c.low)
+        val oY = toY(open)
+        val cY = toY(close)
+        val hY = toY(high)
+        val lY = toY(low)
 
-        val p = if (c.close >= c.open) greenPaint else redPaint
+        val p = if (close >= open) greenPaint else redPaint
 
         p.strokeWidth = max(1f, min(2f, candleW * 0.25f))
         canvas.drawLine(cX, hY, cX, lY, p)
@@ -318,7 +318,7 @@ fun renderChartToBitmap(
 
                     dPaint.style = Paint.Style.STROKE
                     dPaint.textSize = 14f
-                    for ((ratio, label) in fibLevels) {
+                    for ([ratio, label] in fibLevels) {
                         val lPrice = p0 + diff * ratio
                         val y = toY(lPrice)
                         dPaint.pathEffect =
@@ -338,9 +338,9 @@ fun renderChartToBitmap(
                     if (d.points.size >= 2) {
                         val path = android.graphics.Path()
                         var started = false
-                        for (pt in d.points) {
-                            val x = bmpTimeToX(pt.time)
-                            val y = toY(pt.price)
+                        for ((val time, val price) in d.points) {
+                            val x = bmpTimeToX(time)
+                            val y = toY(price)
                             if (!started) {
                                 path.moveTo(x, y); started = true
                             } else {

@@ -84,7 +84,7 @@ internal fun BentoEditRowHeader(
             horizontalArrangement = Arrangement.spacedBy(adaptiveDp(8f)),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val colorBtnFocus = rememberTvFocusState(
+            (val interactionSource1 = interactionSource, val isFocused1 = isFocused, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.06f,
                 focusedBorderWidth = 2.dp,
@@ -93,16 +93,16 @@ internal fun BentoEditRowHeader(
             )
             Surface(
                 onClick = onToggleColor,
-                interactionSource = colorBtnFocus.interactionSource,
+                interactionSource = interactionSource1,
                 shape = RoundedCornerShape(10.dp),
-                color = if (colorBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                border = if (colorBtnFocus.isFocused) BorderStroke(
-                    colorBtnFocus.borderWidth,
-                    colorBtnFocus.borderColor
+                color = if (isFocused1) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                border = if (isFocused1) BorderStroke(
+                    borderWidth1,
+                    borderColor1
                 ) else null,
                 modifier = Modifier
                     .height(if (isTv) 32.dp else adaptiveDp(28f))
-                    .scale(colorBtnFocus.scale)
+                    .scale(scale1)
             ) {
                 Row(
                     modifier = Modifier.padding(
@@ -127,7 +127,7 @@ internal fun BentoEditRowHeader(
                 }
             }
 
-            val mergeBtnFocus = rememberTvFocusState(
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                 isTv = isTv,
                 focusedScale = 1.06f,
                 focusedBorderWidth = 2.dp,
@@ -136,16 +136,16 @@ internal fun BentoEditRowHeader(
             )
             Surface(
                 onClick = onToggleMerge,
-                interactionSource = mergeBtnFocus.interactionSource,
+                interactionSource = interactionSource,
                 shape = RoundedCornerShape(10.dp),
-                color = if (mergeBtnFocus.isFocused) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                border = if (mergeBtnFocus.isFocused) BorderStroke(
-                    mergeBtnFocus.borderWidth,
-                    mergeBtnFocus.borderColor
+                color = if (isFocused) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                border = if (isFocused) BorderStroke(
+                    borderWidth,
+                    borderColor
                 ) else null,
                 modifier = Modifier
                     .height(if (isTv) 32.dp else adaptiveDp(28f))
-                    .scale(mergeBtnFocus.scale)
+                    .scale(scale)
             ) {
                 Row(
                     modifier = Modifier.padding(
@@ -180,7 +180,7 @@ internal fun ReplaceHomeSlotDialog(
     onDismiss: () -> Unit
 ) {
     val isTv = isTvDevice()
-    val dismissFocus = rememberTvFocusState(
+    (val interactionSource1 = interactionSource, val isFocused1 = isFocused, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.06f,
         focusedBorderWidth = 2.dp,
@@ -214,7 +214,7 @@ internal fun ReplaceHomeSlotDialog(
                     verticalArrangement = Arrangement.spacedBy(adaptiveDp(8f))
                 ) {
                     items(availableItems) { item ->
-                        val itemFocus = rememberTvFocusState(
+                        (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                             isTv = isTv,
                             focusedScale = 1.02f,
                             focusedBorderWidth = 2.dp,
@@ -223,23 +223,23 @@ internal fun ReplaceHomeSlotDialog(
                         )
                         Card(
                             colors = CardDefaults.cardColors(
-                                containerColor = if (itemFocus.isFocused) {
+                                containerColor = if (isFocused) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                                 } else {
                                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                 }
                             ),
-                            border = if (itemFocus.isFocused) BorderStroke(
-                                itemFocus.borderWidth,
-                                itemFocus.borderColor
+                            border = if (isFocused) BorderStroke(
+                                borderWidth,
+                                borderColor
                             ) else null,
                             shape = RoundedCornerShape(adaptiveDp(12f)),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .zIndex(if (itemFocus.isFocused) 2f else 0f)
-                                .scale(itemFocus.scale)
+                                .zIndex(if (isFocused) 2f else 0f)
+                                .scale(scale)
                                 .clickable(
-                                    interactionSource = itemFocus.interactionSource,
+                                    interactionSource = interactionSource,
                                     indication = null,
                                     onClick = { onSelect(item) }
                                 )
@@ -285,12 +285,12 @@ internal fun ReplaceHomeSlotDialog(
         confirmButton = {
             TextButton(
                 onClick = onDismiss,
-                interactionSource = dismissFocus.interactionSource,
-                border = if (dismissFocus.isFocused) BorderStroke(
-                    dismissFocus.borderWidth,
-                    dismissFocus.borderColor
+                interactionSource = interactionSource1,
+                border = if (isFocused1) BorderStroke(
+                    borderWidth1,
+                    borderColor1
                 ) else null,
-                modifier = Modifier.scale(dismissFocus.scale)
+                modifier = Modifier.scale(scale1)
             ) {
                 Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.error)
             }

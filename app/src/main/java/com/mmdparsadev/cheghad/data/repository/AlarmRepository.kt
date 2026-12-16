@@ -15,5 +15,4 @@ class AlarmRepository(private val alarmDao: AlarmDao) {
 
     suspend fun deleteAlarm(alarm: AlarmEntity) = alarmDao.deleteAlarm(alarm)
 
-    suspend fun deleteAlarmById(id: Long) = alarmDao.deleteAlarmById(id)
 }

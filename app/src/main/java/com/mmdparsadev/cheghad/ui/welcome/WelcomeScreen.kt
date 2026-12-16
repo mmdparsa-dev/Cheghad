@@ -126,7 +126,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                         fontSize = adaptiveSp(28f),
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText("چقد")
+                        fontFamily = getFontFamilyForText()
                     )
 
                     Spacer(modifier = Modifier.height(adaptiveDp(6f)))
@@ -137,7 +137,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                         fontSize = adaptiveSp(16f),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
-                        fontFamily = getFontFamilyForText(welcomeTitle)
+                        fontFamily = getFontFamilyForText()
                     )
 
                     Spacer(modifier = Modifier.height(adaptiveDp(6f)))
@@ -148,7 +148,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                         fontSize = adaptiveSp(13f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        fontFamily = getFontFamilyForText(welcomeDesc)
+                        fontFamily = getFontFamilyForText()
                     )
 
                     Spacer(modifier = Modifier.height(if (isTv) 10.dp else adaptiveDp(28f)))
@@ -261,7 +261,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                     Spacer(modifier = Modifier.height(if (isTv) 12.dp else adaptiveDp(28f)))
 
                     val continueLabel = stringResource(R.string.continue_btn)
-                    val continueFocus = rememberTvFocusState(
+                    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                         isTv = isTv,
                         focusedScale = 1.03f,
                         focusedBorderWidth = 2.5.dp,
@@ -274,18 +274,18 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                             HapticUtils.vibrate(context, HapticType.LIGHT)
                             onComplete(selectedLang, selectedTheme)
                         },
-                        interactionSource = continueFocus.interactionSource,
-                        border = if (continueFocus.isFocused) BorderStroke(
-                            continueFocus.borderWidth,
-                            continueFocus.borderColor
+                        interactionSource = interactionSource,
+                        border = if (isFocused) BorderStroke(
+                            borderWidth,
+                            borderColor
                         ) else null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(adaptiveDp(52f))
-                            .zIndex(if (continueFocus.isFocused) 2f else 0f)
+                            .zIndex(if (isFocused) 2f else 0f)
                             .graphicsLayer {
-                                scaleX = continueFocus.scale
-                                scaleY = continueFocus.scale
+                                scaleX = scale
+                                scaleY = scale
                             },
                         shape = RoundedCornerShape(adaptiveDp(20f)),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = adaptiveDp(2f))
@@ -298,7 +298,7 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
                                 text = continueLabel,
                                 fontSize = adaptiveSp(16f),
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = getFontFamilyForText(continueLabel)
+                                fontFamily = getFontFamilyForText()
                             )
                             Spacer(modifier = Modifier.width(adaptiveDp(8f)))
                             Icon(
@@ -324,7 +324,7 @@ private fun LanguageOptionCard(
     modifier: Modifier = Modifier
 ) {
     val isTv = isTvDevice()
-    val cardFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.03f,
         focusedBorderWidth = 2.5.dp,
@@ -335,22 +335,22 @@ private fun LanguageOptionCard(
     )
     Card(
         onClick = onSelect,
-        interactionSource = cardFocus.interactionSource,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(adaptiveDp(24f)),
         colors = CardDefaults.cardColors(
             containerColor = when {
-                cardFocus.isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                 selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                 else -> Color.Transparent
             }
         ),
-        border = BorderStroke(cardFocus.borderWidth, cardFocus.borderColor),
+        border = BorderStroke(borderWidth, borderColor),
         modifier = modifier
             .fillMaxWidth()
-            .zIndex(if (cardFocus.isFocused) 2f else 0f)
+            .zIndex(if (isFocused) 2f else 0f)
             .graphicsLayer {
-                scaleX = cardFocus.scale
-                scaleY = cardFocus.scale
+                scaleX = scale
+                scaleY = scale
             }
     ) {
         Row(
@@ -369,13 +369,13 @@ private fun LanguageOptionCard(
                         fontSize = adaptiveSp(16f),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText(title)
+                        fontFamily = getFontFamilyForText()
                     )
                     Text(
                         text = subtitle,
                         fontSize = adaptiveSp(12f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontFamily = getFontFamilyForText(subtitle)
+                        fontFamily = getFontFamilyForText()
                     )
                 }
             }

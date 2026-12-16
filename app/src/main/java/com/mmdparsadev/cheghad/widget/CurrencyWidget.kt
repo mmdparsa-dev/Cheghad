@@ -22,12 +22,10 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
@@ -51,6 +49,9 @@ import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.worker.CurrencySyncWorker
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.min
@@ -62,6 +63,9 @@ suspend fun updateAllWidgets(context: Context) {
         MinimalBadgeWidget().updateAll(context)
         PriceDeltaWidget().updateAll(context)
     } catch (e: Exception) {
+        if (e is CancellationException) {
+            currentCoroutineContext().ensureActive()
+        }
     }
 }
 
@@ -90,16 +94,6 @@ class CurrencyWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-class RefreshActionCallback : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters
-    ) {
-        enqueueCurrencyWidgetSync(context, replaceExisting = true)
-    }
-}
-
 internal fun resolveWidgetLanguage(context: Context, digitType: String?): Boolean {
     if (digitType == "en") return true
     if (digitType == "fa") return false
@@ -109,52 +103,52 @@ internal fun resolveWidgetLanguage(context: Context, digitType: String?): Boolea
 fun getWidgetLocalizedTitle(symbol: String, rawTitle: String, isEnglish: Boolean): String {
     val s = symbol.uppercase()
     if (isEnglish) {
-        return when {
-            s == "USD" || s == "USDT" -> "US Dollar"
-            s == "EUR" -> "Euro"
-            s == "GBP" -> "British Pound"
-            s == "CAD" -> "Canadian Dollar"
-            s == "AUD" -> "Australian Dollar"
-            s == "AED" -> "UAE Dirham"
-            s == "TRY" -> "Turkish Lira"
-            s == "CHF" -> "Swiss Franc"
-            s == "CNY" -> "Chinese Yuan"
-            s == "IQD" -> "Iraqi Dinar"
-            s == "SEK" -> "Swedish Krona"
-            s == "SAR" -> "Saudi Riyal"
-            s == "QAR" -> "Qatari Riyal"
-            s == "OMR" -> "Omani Rial"
-            s == "RUB" -> "Russian Ruble"
-            s == "BTC" -> "Bitcoin"
-            s == "ETH" -> "Ethereum"
-            s == "SOL" -> "Solana"
-            s == "BNB" -> "Binance Coin"
-            s == "XRP" -> "Ripple"
-            s == "DOGE" -> "Dogecoin"
-            s == "ADA" -> "Cardano"
-            s == "TRX" -> "TRON"
-            s == "AVAX" -> "Avalanche"
-            s == "DOT" -> "Polkadot"
-            s == "LINK" -> "Chainlink"
-            s == "MATIC" || s == "POL" -> "Polygon"
-            s == "LTC" -> "Litecoin"
-            s == "SHIB" -> "Shiba Inu"
-            s == "TON" -> "Toncoin"
-            s == "NEAR" -> "NEAR Protocol"
-            s == "PEPE" -> "Pepe"
-            s == "SUI" -> "Sui"
-            s == "UNI" -> "Uniswap"
-            s == "USOON" -> "Ondo US Oil"
-            s == "GOLD" || s == "PAXG" -> "Emami Gold Coin"
-            s == "XAU" -> "Gold Ounce"
-            s == "BAHAR" -> "Bahar Azadi Coin"
-            s == "NIM" -> "Half Gold Coin"
-            s == "RAB" -> "Quarter Gold Coin"
-            s == "GERAMI" -> "Gerami Gold Coin"
-            s == "18AYAR" || s == "GOLD18K" -> "18K Gold (Gram)"
-            s == "MESGHAL" -> "Gold Mesghal"
-            s == "BRENT" -> "Brent Crude Oil"
-            s == "BOURSE" -> "TSE Bourse Index"
+        return when (s) {
+            "USD", "USDT" -> "US Dollar"
+            "EUR" -> "Euro"
+            "GBP" -> "British Pound"
+            "CAD" -> "Canadian Dollar"
+            "AUD" -> "Australian Dollar"
+            "AED" -> "UAE Dirham"
+            "TRY" -> "Turkish Lira"
+            "CHF" -> "Swiss Franc"
+            "CNY" -> "Chinese Yuan"
+            "IQD" -> "Iraqi Dinar"
+            "SEK" -> "Swedish Krona"
+            "SAR" -> "Saudi Riyal"
+            "QAR" -> "Qatari Riyal"
+            "OMR" -> "Omani Rial"
+            "RUB" -> "Russian Ruble"
+            "BTC" -> "Bitcoin"
+            "ETH" -> "Ethereum"
+            "SOL" -> "Solana"
+            "BNB" -> "Binance Coin"
+            "XRP" -> "Ripple"
+            "DOGE" -> "Dogecoin"
+            "ADA" -> "Cardano"
+            "TRX" -> "TRON"
+            "AVAX" -> "Avalanche"
+            "DOT" -> "Polkadot"
+            "LINK" -> "Chainlink"
+            "MATIC", "POL" -> "Polygon"
+            "LTC" -> "Litecoin"
+            "SHIB" -> "Shiba Inu"
+            "TON" -> "Toncoin"
+            "NEAR" -> "NEAR Protocol"
+            "PEPE" -> "Pepe"
+            "SUI" -> "Sui"
+            "UNI" -> "Uniswap"
+            "USOON" -> "Ondo US Oil"
+            "GOLD", "PAXG" -> "Emami Gold Coin"
+            "XAU" -> "Gold Ounce"
+            "BAHAR" -> "Bahar Azadi Coin"
+            "NIM" -> "Half Gold Coin"
+            "RAB" -> "Quarter Gold Coin"
+            "GERAMI" -> "Gerami Gold Coin"
+            "18AYAR", "GOLD18K" -> "18K Gold (Gram)"
+            "MESGHAL" -> "Gold Mesghal"
+            "BRENT" -> "Brent Crude Oil"
+            "BOURSE" -> "TSE Bourse Index"
             else -> rawTitle
         }
     } else {
@@ -245,7 +239,7 @@ fun renderWidgetBitmap(
 
     val vazirTypeface: Typeface? = try {
         ResourcesCompat.getFont(context, R.font.google_sans_vazirmatn_rounded)
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         Typeface.DEFAULT
     }
 
@@ -346,8 +340,7 @@ fun renderWidgetBitmap(
         typeface = vazirTypeface
     }
 
-    val topY = padding
-    val badgeY = topY + badgeRadius
+    val badgeY = padding + badgeRadius
     val availableTitleWidth = w - (padding * 2.2f) - (badgeRadius * 2) - (padding * 0.5f)
 
     while (titlePaint.measureText(localizedTitle) > availableTitleWidth && titlePaint.textSize > squareSide * 0.04f) {
@@ -363,12 +356,11 @@ fun renderWidgetBitmap(
         titlePaint.textAlign = Paint.Align.LEFT
         symbolPaint.textAlign = Paint.Align.LEFT
 
-        val titleX = padding
-        val titleBaselineY = topY + titlePaint.textSize
-        canvas.drawText(localizedTitle, titleX, titleBaselineY, titlePaint)
+        val titleBaselineY = padding + titlePaint.textSize
+        canvas.drawText(localizedTitle, padding, titleBaselineY, titlePaint)
 
         val symbolBaselineY = titleBaselineY + symbolPaint.textSize + (squareSide * 0.02f)
-        canvas.drawText(item.symbol.uppercase(), titleX, symbolBaselineY, symbolPaint)
+        canvas.drawText(item.symbol.uppercase(), padding, symbolBaselineY, symbolPaint)
     } else {
         val badgeX = padding + badgeRadius
         canvas.drawCircle(badgeX, badgeY, badgeRadius, badgeBgPaint)
@@ -379,7 +371,7 @@ fun renderWidgetBitmap(
         symbolPaint.textAlign = Paint.Align.RIGHT
 
         val titleX = w - padding
-        val titleBaselineY = topY + titlePaint.textSize
+        val titleBaselineY = padding + titlePaint.textSize
         canvas.drawText(localizedTitle, titleX, titleBaselineY, titlePaint)
 
         val symbolBaselineY = titleBaselineY + symbolPaint.textSize + (squareSide * 0.02f)
@@ -418,11 +410,10 @@ fun renderWidgetBitmap(
         unitPaint.textAlign = Paint.Align.LEFT
         percentPaint.textAlign = Paint.Align.RIGHT
 
-        val priceX = padding
-        canvas.drawText(formattedPrice, priceX, bottomBaselineY, pricePaint)
+        canvas.drawText(formattedPrice, padding, bottomBaselineY, pricePaint)
 
         val priceWidth = pricePaint.measureText(formattedPrice)
-        val unitX = priceX + priceWidth + (squareSide * 0.025f)
+        val unitX = padding + priceWidth + (squareSide * 0.025f)
         canvas.drawText(unitText, unitX, bottomBaselineY, unitPaint)
 
         val percentX = w - padding
@@ -432,8 +423,7 @@ fun renderWidgetBitmap(
         unitPaint.textAlign = Paint.Align.RIGHT
         percentPaint.textAlign = Paint.Align.LEFT
 
-        val percentX = padding
-        canvas.drawText(formattedPercent, percentX, bottomBaselineY, percentPaint)
+        canvas.drawText(formattedPercent, padding, bottomBaselineY, percentPaint)
 
         val priceX = w - padding
         canvas.drawText(formattedPrice, priceX, bottomBaselineY, pricePaint)

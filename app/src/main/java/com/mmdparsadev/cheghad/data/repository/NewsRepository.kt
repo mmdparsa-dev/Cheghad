@@ -170,7 +170,7 @@ class NewsRepository {
                 "voa",
                 "صدای آمریکا",
                 "VOA Persian",
-                "https://ir.voanews.com/api/z\$g_pve-v_",
+                $$"https://ir.voanews.com/api/z$g_pve-v_",
                 "https://ir.voanews.com",
                 0xFF1A5276
             ),
@@ -243,7 +243,7 @@ class NewsRepository {
             "yyyy-MM-dd'T'HH:mm:ssXXX" to false,
             "yyyy-MM-dd HH:mm:ss" to false
         )
-        for ((pattern, isUtc) in patterns) {
+        for ([pattern, isUtc] in patterns) {
             try {
                 val sdf = SimpleDateFormat(pattern, Locale.US)
                 if (isUtc) sdf.timeZone = TimeZone.getTimeZone("UTC")

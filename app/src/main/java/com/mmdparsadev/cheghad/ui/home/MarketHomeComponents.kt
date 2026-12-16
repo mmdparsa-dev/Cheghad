@@ -10,7 +10,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -100,7 +99,7 @@ internal fun SortOrderMenu(
     )
     val isSortActive = bottomListSortOrder != "default"
     val isTv = isTvDevice()
-    val sortFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.05f,
         focusedBorderWidth = 2.dp,
@@ -136,17 +135,17 @@ internal fun SortOrderMenu(
         Box {
             Surface(
                 onClick = { isSortMenuExpanded = true },
-                interactionSource = sortFocus.interactionSource,
+                interactionSource = interactionSource,
                 shape = CircleShape,
                 color = when {
-                    sortFocus.isFocused -> MaterialTheme.colorScheme.primaryContainer
+                    isFocused -> MaterialTheme.colorScheme.primaryContainer
                     isSortActive -> MaterialTheme.colorScheme.primaryContainer
                     else -> MaterialTheme.colorScheme.surfaceContainerHigh
                 },
-                contentColor = if (isSortActive || sortFocus.isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                contentColor = if (isSortActive || isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
                 tonalElevation = 2.dp,
-                border = BorderStroke(sortFocus.borderWidth, sortFocus.borderColor),
-                modifier = Modifier.scale(sortFocus.scale)
+                border = BorderStroke(borderWidth, borderColor),
+                modifier = Modifier.scale(scale)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -163,8 +162,8 @@ internal fun SortOrderMenu(
                         text = currentSortText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSortActive || sortFocus.isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText(currentSortText)
+                        color = if (isSortActive || isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        fontFamily = getFontFamilyForText()
                     )
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
@@ -192,7 +191,7 @@ internal fun SortOrderMenu(
                         "profitable" to R.string.sort_profitable,
                         "loss-making" to R.string.sort_loss_making,
                         "custom" to R.string.sort_custom
-                    ).forEach { (mode, stringRes) ->
+                    ).forEach { [mode, stringRes] ->
                         val isSelected = bottomListSortOrder == mode
                         val itemText = stringResource(stringRes)
                         DropdownMenuItem(
@@ -202,7 +201,7 @@ internal fun SortOrderMenu(
                                     fontSize = 13.sp,
                                     fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                    fontFamily = getFontFamilyForText(itemText)
+                                    fontFamily = getFontFamilyForText()
                                 )
                             },
                             onClick = {
@@ -269,7 +268,7 @@ fun MarketTopAppBar(
                 fontSize = adaptiveSp(20f),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
-                fontFamily = getFontFamilyForText(appTitle)
+                fontFamily = getFontFamilyForText()
             )
             val timeDisplay = when {
                 resolvedTimestampMs > 0L -> stringResource(
@@ -295,7 +294,7 @@ fun MarketTopAppBar(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
                 letterSpacing = 1.sp,
-                fontFamily = getFontFamilyForText(timeDisplay)
+                fontFamily = getFontFamilyForText()
             )
         }
 
@@ -309,7 +308,7 @@ fun MarketTopAppBar(
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "EditBgColorAnim"
         )
-        val editFocus = rememberTvFocusState(
+        (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
             isTv = isTvDevice(),
             focusedScale = 1.08f,
             focusedBorderWidth = 2.dp,
@@ -320,24 +319,24 @@ fun MarketTopAppBar(
         Box(
             modifier = Modifier
                 .size(adaptiveDp(44f))
-                .zIndex(if (editFocus.isFocused) 2f else 0f)
+                .zIndex(if (isFocused) 2f else 0f)
                 .graphicsLayer {
-                    scaleX = editFocus.scale
-                    scaleY = editFocus.scale
+                    scaleX = scale
+                    scaleY = scale
                 }
                 .clip(RoundedCornerShape(editCornerRadius))
                 .background(editBgColor)
                 .then(
-                    if (editFocus.isFocused) {
+                    if (isFocused) {
                         Modifier.border(
-                            editFocus.borderWidth,
-                            editFocus.borderColor,
+                            borderWidth,
+                            borderColor,
                             RoundedCornerShape(editCornerRadius)
                         )
                     } else Modifier
                 )
                 .clickable(
-                    interactionSource = editFocus.interactionSource,
+                    interactionSource = interactionSource,
                     indication = ripple(bounded = true),
                     onClick = onEditHome
                 ),
@@ -401,7 +400,7 @@ fun CategoryChips(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+
 @Composable
 fun AssetListItem(
     item: CurrencyItem,
@@ -418,7 +417,7 @@ fun AssetListItem(
 ) {
     val context = LocalContext.current
     val isTv = isTvDevice()
-    val tvFocus = rememberTvFocusState(
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
         focusedScale = 1.02f,
         focusedBorderWidth = adaptiveDp(2.5f),
@@ -428,21 +427,21 @@ fun AssetListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .zIndex(if (tvFocus.isFocused) 4f else 0f)
+            .zIndex(if (isFocused) 4f else 0f)
             .graphicsLayer {
-                scaleX = tvFocus.scale
-                scaleY = tvFocus.scale
+                scaleX = scale
+                scaleY = scale
             }
             .clip(CircleShape)
             .background(
-                if (tvFocus.isFocused) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                if (isFocused) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                 else MaterialTheme.colorScheme.surface
             )
-            .border(tvFocus.borderWidth, tvFocus.borderColor, CircleShape)
+            .border(borderWidth, borderColor, CircleShape)
             .then(
                 if (!isReordering) {
                     Modifier.combinedClickable(
-                        interactionSource = tvFocus.interactionSource,
+                        interactionSource = interactionSource,
                         indication = ripple(bounded = true),
                         onClick = {
                             HapticUtils.vibrate(context, HapticType.LIGHT)

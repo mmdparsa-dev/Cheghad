@@ -7,18 +7,17 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.core.content.ContextCompat
 
 object HapticUtils {
 
     fun vibrate(context: Context, type: HapticType) {
         try {
             val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val manager =
-                    context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                val manager = ContextCompat.getSystemService(context, VibratorManager::class.java)
                 manager?.defaultVibrator
             } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                ContextCompat.getSystemService(context, Vibrator::class.java)
             }
 
             if (vibrator == null || !vibrator.hasVibrator()) return

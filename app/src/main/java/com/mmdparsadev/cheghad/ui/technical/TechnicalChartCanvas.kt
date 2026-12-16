@@ -60,18 +60,15 @@ internal fun DrawScope.drawCandlestickCanvas(
 
     val rsiHeight = usablePlotHeight * 0.24f * rsiAnimProgress
     val mainHeight = (usablePlotHeight - rsiHeight).coerceAtLeast(0f)
-    val separatorY = mainHeight
 
     if (visibleCandles.isEmpty() || totalWidth <= 0f || totalHeight <= 0f || chartWidth <= 12f || mainHeight <= 12f) {
         return
     }
 
-    val minPrice = calcMinPrice
-    val maxPrice = calcMaxPrice
-    val priceRange = if (maxPrice > minPrice) maxPrice - minPrice else 1.0
+    val priceRange = if (calcMaxPrice > calcMinPrice) calcMaxPrice - calcMinPrice else 1.0
 
     fun priceToY(price: Double): Float {
-        val ratio = (price - minPrice) / priceRange
+        val ratio = (price - calcMinPrice) / priceRange
         return (mainHeight - (ratio * mainHeight)).toFloat()
     }
 
@@ -86,7 +83,7 @@ internal fun DrawScope.drawCandlestickCanvas(
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
         )
 
-        val priceAtY = maxPrice - ((priceRange / gridSteps) * i)
+        val priceAtY = calcMaxPrice - ((priceRange / gridSteps) * i)
         val priceText = formatPriceShort(priceAtY, digitType)
         drawContext.canvas.nativeCanvas.drawText(
             priceText,
@@ -112,15 +109,15 @@ internal fun DrawScope.drawCandlestickCanvas(
     val bodyWidth = (candleWidth * 0.78f).coerceAtLeast(1.2f).coerceAtMost(candleWidth)
 
     for (i in visibleCandles.indices) {
-        val c = visibleCandles[i]
+        (val open, val high, val low, val close) = visibleCandles[i]
         val centerX = (i * candleWidth) + (candleWidth / 2f)
 
-        val openY = priceToY(c.open)
-        val closeY = priceToY(c.close)
-        val highY = priceToY(c.high)
-        val lowY = priceToY(c.low)
+        val openY = priceToY(open)
+        val closeY = priceToY(close)
+        val highY = priceToY(high)
+        val lowY = priceToY(low)
 
-        val isUp = c.close >= c.open
+        val isUp = close >= open
         val candleColor = if (isUp) upColor else downColor
 
         drawLine(
@@ -185,14 +182,14 @@ internal fun DrawScope.drawCandlestickCanvas(
 
     if (rsiAnimProgress > 0.01f && rsiHeight > 2.dp.toPx()) {
         val rsiAlpha = rsiAnimProgress.coerceIn(0f, 1f)
-        val rsiTop = separatorY + 4.dp.toPx()
+        val rsiTop = mainHeight + 4.dp.toPx()
         val rsiBottom = usablePlotHeight - 2.dp.toPx()
         val rsiPlotHeight = (rsiBottom - rsiTop).coerceAtLeast(1f)
 
         drawLine(
             color = gridColor.copy(alpha = gridColor.alpha * rsiAlpha),
-            start = Offset(0f, separatorY),
-            end = Offset(totalWidth, separatorY),
+            start = Offset(0f, mainHeight),
+            end = Offset(totalWidth, mainHeight),
             strokeWidth = 1.dp.toPx()
         )
 
@@ -292,9 +289,9 @@ internal fun DrawScope.drawCandlestickCanvas(
     hoveredIndex?.let { hIdx ->
         val localIdx = hIdx - startIndex
         if (localIdx in visibleCandles.indices) {
-            val candle = visibleCandles[localIdx]
+            (val time, val close) = visibleCandles[localIdx]
             val crossX = (localIdx * candleWidth) + (candleWidth / 2f)
-            val crossY = priceToY(candle.close)
+            val crossY = priceToY(close)
 
             drawLine(
                 color = crosshairColor.copy(alpha = 0.7f),
@@ -318,7 +315,7 @@ internal fun DrawScope.drawCandlestickCanvas(
                 center = Offset(crossX, crossY)
             )
 
-            val crossPriceText = formatPriceShort(candle.close, digitType)
+            val crossPriceText = formatPriceShort(close, digitType)
             val crossPricePaint = Paint().apply {
                 color = android.graphics.Color.WHITE
                 textSize = if (isTvMode) 12.sp.toPx() else 8.sp.toPx()
@@ -359,7 +356,7 @@ internal fun DrawScope.drawCandlestickCanvas(
                 )
             }
 
-            val crossTimeText = formatCandleDateTime(candle.time, digitType, calendarType)
+            val crossTimeText = formatCandleDateTime(time, digitType, calendarType)
             val crossTimePaint = Paint().apply {
                 color = android.graphics.Color.WHITE
                 textSize = if (isTvMode) 11.5.sp.toPx() else 8.sp.toPx()
@@ -399,11 +396,10 @@ internal fun DrawScope.drawCandlestickCanvas(
         }
     }
 
-    val timeAxisTop = usablePlotHeight
     drawLine(
         color = gridColor.copy(alpha = 0.5f),
-        start = Offset(0f, timeAxisTop),
-        end = Offset(totalWidth, timeAxisTop),
+        start = Offset(0f, usablePlotHeight),
+        end = Offset(totalWidth, usablePlotHeight),
         strokeWidth = 1.dp.toPx()
     )
 
@@ -425,8 +421,8 @@ internal fun DrawScope.drawCandlestickCanvas(
 
         drawLine(
             color = gridColor.copy(alpha = 0.6f),
-            start = Offset(cX, timeAxisTop),
-            end = Offset(cX, timeAxisTop + 3.dp.toPx()),
+            start = Offset(cX, usablePlotHeight),
+            end = Offset(cX, usablePlotHeight + 3.dp.toPx()),
             strokeWidth = 1.dp.toPx()
         )
 
@@ -438,7 +434,7 @@ internal fun DrawScope.drawCandlestickCanvas(
         drawContext.canvas.nativeCanvas.drawText(
             label,
             labelX,
-            timeAxisTop + (if (isTvMode) 18.dp.toPx() else 12.dp.toPx()),
+            usablePlotHeight + (if (isTvMode) 18.dp.toPx() else 12.dp.toPx()),
             timePaint
         )
     }

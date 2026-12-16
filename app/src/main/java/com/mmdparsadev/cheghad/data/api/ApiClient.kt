@@ -217,7 +217,7 @@ object ApiClient {
         val tgjuSlug = TgjuSymbolMapper.findTgjuSymbol(symbol)
             ?: return errorResponse(request, 503, "Unsupported symbol: $symbol")
 
-        val (windowSeconds, primaryResolution) = mapRangeToTgjuParams(range)
+        val [windowSeconds, primaryResolution] = mapRangeToTgjuParams(range)
         val toTs = System.currentTimeMillis() / 1000L
         val fromTs = (toTs - windowSeconds).coerceAtLeast(0L)
 
@@ -363,11 +363,11 @@ object ApiClient {
 
         val validPairs = closes.indices
             .map { i -> timestamps[i] to closes[i] }
-            .filter { (ts, price) -> ts <= toTs && price > 0.0 && !price.isNaN() && !price.isInfinite() }
+            .filter { [ts, price] -> ts <= toTs && price > 0.0 && !price.isNaN() && !price.isInfinite() }
             .sortedBy { it.first }
         if (validPairs.isEmpty()) return emptyList()
 
-        val inWindow = validPairs.filter { (ts, _) -> ts >= fromTs }
+        val inWindow = validPairs.filter { [ts, _] -> ts >= fromTs }
         val latestTs = validPairs.last().first
         val isRecentEnough = latestTs >= toTs - (windowSeconds / 4L)
         val result = if (inWindow.size >= 2 && (isRecentEnough || inWindow.size >= 6)) {
@@ -375,7 +375,7 @@ object ApiClient {
         } else {
             // Anchor window at the last real candle when markets are closed (weekends/holidays/off-hours).
             val anchorStart = (latestTs - windowSeconds).coerceAtLeast(0L)
-            validPairs.filter { (ts, _) -> ts >= anchorStart }
+            validPairs.filter { [ts, _] -> ts >= anchorStart }
         }
         return if (result.size >= 2 || validPairs.size < 2) {
             result
@@ -418,7 +418,7 @@ object ApiClient {
             JsonConfig.parseToJsonElement(body).jsonObject["current"]?.jsonObject
         }.getOrNull() ?: return TgjuAjaxResult(prices, percentages)
 
-        for ((slug, element) in currentObj) {
+        for ([slug, element] in currentObj) {
             val entry = element as? JsonObject ?: continue
             val price = parseTgjuNumber(entry["p"]?.jsonPrimitive?.contentOrNull)
             if (price != null && price > 0.0) {

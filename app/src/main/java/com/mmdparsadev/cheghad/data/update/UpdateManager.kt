@@ -101,12 +101,12 @@ object UpdateManager {
             val candidates = if (downloadBeta) {
                 releases
             } else {
-                releases.filter { release ->
-                    !release.prerelease &&
-                            !(release.name?.contains("beta", ignoreCase = true) ?: false) &&
-                            !(release.name?.contains("alpha", ignoreCase = true) ?: false) &&
-                            !release.tagName.contains("beta", ignoreCase = true) &&
-                            !release.tagName.contains("alpha", ignoreCase = true)
+                releases.filter { (val tagName, val name, val prerelease) ->
+                    !prerelease &&
+                            !(name?.contains("beta", ignoreCase = true) ?: false) &&
+                            !(name?.contains("alpha", ignoreCase = true) ?: false) &&
+                            !tagName.contains("beta", ignoreCase = true) &&
+                            !tagName.contains("alpha", ignoreCase = true)
                 }
             }
 

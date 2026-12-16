@@ -9,6 +9,8 @@ import com.mmdparsadev.cheghad.data.repository.CurrencyRepository
 import com.mmdparsadev.cheghad.data.repository.NetworkResult
 import com.mmdparsadev.cheghad.data.repository.SettingsRepository
 import com.mmdparsadev.cheghad.notifications.LivePriceNotificationManager
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 
 class LiveCurrencyNotificationWorker(
@@ -41,6 +43,7 @@ class LiveCurrencyNotificationWorker(
                 is NetworkResult.Error -> Result.retry()
             }
         } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
             Result.failure()
         }
     }
