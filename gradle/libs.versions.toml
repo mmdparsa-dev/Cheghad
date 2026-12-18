@@ -1,5 +1,5 @@
 [versions]
-activityCompose = "1.13.0"
+activityCompose = "1.13.1"
 agp = "9.5.3"
 androidx-adaptive-navigation-suite = "1.5.0"
 appcompat = "1.8.0"
