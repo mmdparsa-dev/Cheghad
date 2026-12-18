@@ -175,10 +175,12 @@ class TechnicalChartLandscapeTest {
         // Landscape single-row bar keeps inline timeframes and hides DrawingToolbar until toggled
         composeTestRule.onNodeWithContentDescription(exportDesc).assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription(drawToolsDesc).assertIsDisplayed()
-        composeTestRule.onAllNodesWithContentDescription(trendToolLabel).let { nodes ->
-            assert(nodes.fetchSemanticsNodes().isEmpty()) {
-                "Expected DrawingToolbar collapsed by default in landscape"
-            }
+        assert(
+            composeTestRule.onAllNodesWithContentDescription(trendToolLabel)
+                .fetchSemanticsNodes()
+                .isEmpty()
+        ) {
+            "Expected DrawingToolbar collapsed by default in landscape"
         }
 
         // Expanding drawing tools on demand works cleanly

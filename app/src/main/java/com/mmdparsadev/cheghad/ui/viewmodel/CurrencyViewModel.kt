@@ -219,8 +219,7 @@ class CurrencyViewModel(
     fun fetchHistory(
         symbol: String,
         range: String,
-        currentPrice: Double? = null,
-        @Suppress("UNUSED_PARAMETER") changePercentage: Double? = null
+        currentPrice: Double? = null
     ) {
         historyFetchJob?.cancel()
         historyFetchJob = viewModelScope.launch(exceptionHandler) {

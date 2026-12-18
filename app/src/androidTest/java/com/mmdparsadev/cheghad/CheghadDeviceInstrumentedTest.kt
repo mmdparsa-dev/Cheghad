@@ -127,7 +127,6 @@ class CheghadDeviceInstrumentedTest {
 
     @Test
     fun technicalChart_rendersMultiEmaIndicatorsOnDevice() {
-        val currency = sampleCurrency()
         val nowMs = System.currentTimeMillis()
         val candles = (1..220).map { i ->
             val p = 100_000.0 + i * 50.0

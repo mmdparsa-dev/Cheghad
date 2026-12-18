@@ -43,7 +43,7 @@ import com.mmdparsadev.cheghad.ui.home.AssetListItem
 import com.mmdparsadev.cheghad.ui.home.BentoGrid
 import com.mmdparsadev.cheghad.ui.settings.AutoRefreshSettingsCard
 import com.mmdparsadev.cheghad.ui.settings.SettingsScreen
-import com.mmdparsadev.cheghad.ui.settings.SettingsSwitchRow
+import com.mmdparsadev.cheghad.ui.settings.SegmentedSwitchListItem
 import com.mmdparsadev.cheghad.ui.settings.TimeRangeReorderSection
 import com.mmdparsadev.cheghad.ui.technical.TechnicalCandlestickChart
 import com.mmdparsadev.cheghad.ui.welcome.WelcomeScreen
@@ -124,9 +124,11 @@ class TvOptimizationRobolectricTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                SettingsSwitchRow(
+                SegmentedSwitchListItem(
                     title = "Economic News",
                     isChecked = checked,
+                    index = 0,
+                    count = 1,
                     onCheckedChange = { checked = it }
                 )
             }

@@ -9,9 +9,7 @@ import com.mmdparsadev.cheghad.data.models.TgjuSymbolMapper
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -142,16 +140,7 @@ object ApiClient {
 
         when {
             path.endsWith("/api/currencies") -> handleCurrenciesRequest(request)
-            path.endsWith("/api/currencies/history_series") -> handleHistoryRequest(
-                request,
-                includeTimestamps = true
-            )
-
-            path.endsWith("/api/currencies/history") -> handleHistoryRequest(
-                request,
-                includeTimestamps = false
-            )
-
+            path.endsWith("/api/currencies/history_series") -> handleHistoryRequest(request)
             else -> chain.proceed(request)
         }
     }
@@ -176,7 +165,6 @@ object ApiClient {
         if (ajaxResult == null || ajaxResult.prices.isEmpty() || liveUsdToman == null || liveUsdToman <= 0.0) {
             return errorResponse(
                 request,
-                503,
                 "Service Unavailable - Live TGJU USD rate unreachable"
             )
         }
@@ -210,12 +198,12 @@ object ApiClient {
         return jsonResponse(request, 200, "OK", payload)
     }
 
-    private fun handleHistoryRequest(request: Request, includeTimestamps: Boolean): Response {
+    private fun handleHistoryRequest(request: Request): Response {
         val symbol = request.url.queryParameter("symbol") ?: "USD"
         val range = request.url.queryParameter("range") ?: "DAY"
 
         val tgjuSlug = TgjuSymbolMapper.findTgjuSymbol(symbol)
-            ?: return errorResponse(request, 503, "Unsupported symbol: $symbol")
+            ?: return errorResponse(request, "Unsupported symbol: $symbol")
 
         val [windowSeconds, primaryResolution] = mapRangeToTgjuParams(range)
         val toTs = System.currentTimeMillis() / 1000L
@@ -261,32 +249,27 @@ object ApiClient {
         }
 
         if (history == null || history.closePrices.isNullOrEmpty()) {
-            return errorResponse(request, 503, "TGJU history unavailable for $symbol ($range)")
+            return errorResponse(request, "TGJU history unavailable for $symbol ($range)")
         }
         if (windowedPairs.isEmpty()) {
-            return errorResponse(request, 503, "Empty TGJU history window for $symbol ($range)")
+            return errorResponse(request, "Empty TGJU history window for $symbol ($range)")
         }
 
         val converted =
             convertHistoryCloses(symbol, windowedPairs.map { it.second }) { getLiveUsdTomanRate() }
                 ?: return errorResponse(
                     request,
-                    503,
                     "Live TGJU USD rate unavailable for $symbol conversion"
                 )
 
         val roundedPrices = converted.map { roundValue(it) }
-        val jsonBody = if (includeTimestamps) {
-            val timestampsMs = windowedPairs.map { it.first * 1000L }
-            JsonConfig.encodeToString(
-                HistorySeriesResponse(
-                    prices = roundedPrices,
-                    timestamps = timestampsMs
-                )
+        val timestampsMs = windowedPairs.map { it.first * 1000L }
+        val jsonBody = JsonConfig.encodeToString(
+            HistorySeriesResponse(
+                prices = roundedPrices,
+                timestamps = timestampsMs
             )
-        } else {
-            JsonConfig.encodeToString(JsonArray(roundedPrices.map { JsonPrimitive(it) }))
-        }
+        )
         return jsonResponse(request, 200, "OK", jsonBody)
     }
 
@@ -535,9 +518,9 @@ object ApiClient {
             .build()
     }
 
-    private fun errorResponse(request: Request, code: Int, message: String): Response {
+    private fun errorResponse(request: Request, message: String): Response {
         val errorBody = buildJsonObject { put("error", message) }.toString()
-        return jsonResponse(request, code, message, errorBody)
+        return jsonResponse(request, 503, message, errorBody)
     }
 
     private const val USER_AGENT =

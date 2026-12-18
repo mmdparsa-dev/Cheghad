@@ -124,27 +124,6 @@ fun SettingsCard(
 }
 
 @Composable
-fun SettingsSwitchRow(
-    title: String,
-    isChecked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    description: String? = null,
-    badgeColor: Color? = null
-) {
-    SegmentedSwitchListItem(
-        title = title,
-        isChecked = isChecked,
-        index = 0,
-        count = 1,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        description = description,
-        badgeColor = badgeColor
-    )
-}
-
-@Composable
 internal fun SegmentedSwitchListItem(
     title: String,
     isChecked: Boolean,

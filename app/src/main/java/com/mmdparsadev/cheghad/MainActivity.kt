@@ -598,12 +598,11 @@ class MainActivity : AppCompatActivity() {
                             selectedAlarmForEdit = selectedAlarmForEdit,
                             availableUpdateRelease = availableUpdateRelease,
                             onRefreshData = { viewModel.refreshData() },
-                            onFetchHistory = { (val symbol, val currentPrice, val changePercentage), range ->
+                            onFetchHistory = { (val symbol, val currentPrice), range ->
                                 viewModel.fetchHistory(
                                     symbol,
                                     range.id,
-                                    currentPrice,
-                                    changePercentage
+                                    currentPrice
                                 )
                             },
                             onDismissItemDetail = { selectedItemForDetail = null },

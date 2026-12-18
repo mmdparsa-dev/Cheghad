@@ -182,7 +182,6 @@ fun buildMarkdownAnnotatedString(
     return buildAnnotatedString {
         parseInline(
             text = text,
-            start = 0,
             end = text.length,
             primaryColor = primaryColor,
             linkColor = linkColor,
@@ -196,7 +195,6 @@ fun buildMarkdownAnnotatedString(
 
 private fun AnnotatedString.Builder.parseInline(
     text: String,
-    start: Int,
     end: Int,
     primaryColor: Color,
     linkColor: Color,
@@ -205,7 +203,7 @@ private fun AnnotatedString.Builder.parseInline(
     onLinkClick: ((String) -> Unit)?,
     uriHandler: UriHandler?
 ) {
-    var index = start
+    var index = 0
     while (index < end) {
         val ch = text[index]
 
@@ -262,7 +260,6 @@ private fun AnnotatedString.Builder.parseInline(
                     pushLink(linkAnnotation)
                     parseInline(
                         text = label,
-                        start = 0,
                         end = label.length,
                         primaryColor = primaryColor,
                         linkColor = linkColor,
@@ -284,7 +281,6 @@ private fun AnnotatedString.Builder.parseInline(
                 pushStyle(SpanStyle(textDecoration = TextDecoration.LineThrough))
                 parseInline(
                     text = text.substring(index + 2, closeIndex),
-                    start = 0,
                     end = closeIndex - (index + 2),
                     primaryColor = primaryColor,
                     linkColor = linkColor,
@@ -306,7 +302,6 @@ private fun AnnotatedString.Builder.parseInline(
                 pushStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic))
                 parseInline(
                     text = text.substring(index + 3, closeIndex),
-                    start = 0,
                     end = closeIndex - (index + 3),
                     primaryColor = primaryColor,
                     linkColor = linkColor,
@@ -328,7 +323,6 @@ private fun AnnotatedString.Builder.parseInline(
                 pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
                 parseInline(
                     text = text.substring(index + 2, closeIndex),
-                    start = 0,
                     end = closeIndex - (index + 2),
                     primaryColor = primaryColor,
                     linkColor = linkColor,
@@ -349,7 +343,6 @@ private fun AnnotatedString.Builder.parseInline(
                 pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
                 parseInline(
                     text = text.substring(index + 1, closeIndex),
-                    start = 0,
                     end = closeIndex - (index + 1),
                     primaryColor = primaryColor,
                     linkColor = linkColor,
@@ -365,7 +358,7 @@ private fun AnnotatedString.Builder.parseInline(
         }
 
         if (ch == '_') {
-            val isStartOfWord = index == start || text[index - 1].isWhitespace()
+            val isStartOfWord = index == 0 || text[index - 1].isWhitespace()
             if (isStartOfWord) {
                 val closeIndex = text.indexOf('_', index + 1)
                 if (closeIndex in (index + 1) until end) {
@@ -375,7 +368,6 @@ private fun AnnotatedString.Builder.parseInline(
                         pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
                         parseInline(
                             text = text.substring(index + 1, closeIndex),
-                            start = 0,
                             end = closeIndex - (index + 1),
                             primaryColor = primaryColor,
                             linkColor = linkColor,
@@ -431,7 +423,7 @@ private fun AnnotatedString.Builder.parseInline(
             }
         }
 
-        if (ch == '@' && (index == start || text[index - 1].isWhitespace() || text[index - 1] in "([<")) {
+        if (ch == '@' && (index == 0 || text[index - 1].isWhitespace() || text[index - 1] in "([<")) {
             var mentionEnd = index + 1
             while (mentionEnd < end && (text[mentionEnd].isLetterOrDigit() || text[mentionEnd] == '-' || text[mentionEnd] == '_')) {
                 mentionEnd++
@@ -468,7 +460,7 @@ private fun AnnotatedString.Builder.parseInline(
             }
         }
 
-        if (ch == '#' && (index == start || text[index - 1].isWhitespace() || text[index - 1] in "([<")) {
+        if (ch == '#' && (index == 0 || text[index - 1].isWhitespace() || text[index - 1] in "([<")) {
             var issueEnd = index + 1
             while (issueEnd < end && text[issueEnd].isDigit()) {
                 issueEnd++

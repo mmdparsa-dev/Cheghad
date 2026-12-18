@@ -9,12 +9,6 @@ interface CheghadApi {
     @GET("api/currencies")
     suspend fun getLivePrices(): CurrencyResponse
 
-    @GET("api/currencies/history")
-    suspend fun getHistory(
-        @Query("symbol") symbol: String,
-        @Query("range") range: String
-    ): List<Double>
-
     @GET("api/currencies/history_series")
     suspend fun getHistorySeries(
         @Query("symbol") symbol: String,

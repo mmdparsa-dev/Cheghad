@@ -76,7 +76,7 @@ class CurrencyRepository(
             is IOException -> R.string.error_network
             else -> R.string.error_server
         }
-        return NetworkResult.Error(resId, error)
+        return NetworkResult.Error(resId)
     }
 
     suspend fun fetchHistorySeries(
@@ -121,11 +121,4 @@ class CurrencyRepository(
             }
         }
     }
-
-    suspend fun fetchHistory(
-        symbol: String,
-        range: String,
-        currentPrice: Double? = null,
-        @Suppress("UNUSED_PARAMETER") changePercentage: Double? = null
-    ): List<Double> = fetchHistorySeries(symbol, range, currentPrice).prices
 }
