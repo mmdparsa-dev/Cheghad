@@ -169,3 +169,5 @@ git clone https://github.com/mmdparsa-dev/Cheghad.git
 ## لایسنس
 
 این پروژه به صورت دوگانه تحت لایسنس‌های MIT ([LICENSE](LICENSE)) و WTFPL ([LICENSE-WTFPL](LICENSE-WTFPL)) منتشر شده؛ می‌تونی تحت شرایط هر کدوم که راحتی ازش استفاده کنی.
+
+</div>
