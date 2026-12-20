@@ -31,6 +31,7 @@ import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.color.ColorProvider as GlanceColorProvider
 import androidx.glance.unit.ColorProvider
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
@@ -45,8 +46,8 @@ import kotlin.math.abs
 import kotlin.math.min
 import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
 
-private fun fixedColorProvider(color: Color): ColorProvider = object : ColorProvider {
-}
+private fun fixedColorProvider(color: Color): ColorProvider =
+    GlanceColorProvider(day = color, night = color)
 
 class MinimalBadgeWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MinimalBadgeWidget()
