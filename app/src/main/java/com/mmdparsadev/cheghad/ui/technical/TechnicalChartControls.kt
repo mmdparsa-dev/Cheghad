@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -23,6 +25,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +36,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,8 +46,11 @@ import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.ChartTimeframe
 import com.mmdparsadev.cheghad.data.models.EmaPeriod
+import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.rememberTvFocusState
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
+import com.mmdparsadev.cheghad.utils.HapticType
+import com.mmdparsadev.cheghad.utils.HapticUtils
 import com.mmdparsadev.cheghad.utils.toLocalizedDigits
 
 @Composable
@@ -52,81 +61,100 @@ internal fun MultiEmaTogglesBar(
     onToggleEmaPeriod: (EmaPeriod) -> Unit,
     onApplyEmaPreset: (Set<EmaPeriod>) -> Unit
 ) {
+    val context = LocalContext.current
+    val buttonHeight = if (isTv) 38.dp else 32.dp
+    val hPadding = if (isTv) 12.dp else 9.dp
+    val periods = EmaPeriod.entries
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 10.dp, vertical = if (isTv) 5.dp else 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(if (isTv) 8.dp else 6.dp),
+            .padding(horizontal = 10.dp, vertical = if (isTv) 5.dp else 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (isTv) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        for (period in EmaPeriod.entries) {
-            val isActive = period in enabledEmas
-            val style = emaVisualStyle(period, isDarkTheme)
-            val isSubtleLine = period == EmaPeriod.EMA_50 || period == EmaPeriod.EMA_100
-            val chipAccentText =
-                if (isSubtleLine) MaterialTheme.colorScheme.onSurface else style.color
-            val unfocusedBorder = if (isActive) {
-                if (isSubtleLine) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f) else style.color
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-            }
-            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
-                isTv = isTv,
-                focusedScale = 1.08f,
-                focusedBorderWidth = 2.5.dp,
-                unfocusedBorderWidth = if (isActive) 1.3.dp else 1.dp,
-                unfocusedBorderColor = unfocusedBorder
-            )
+        // Multi-select connected ButtonGroup for individual EMA periods
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            periods.forEachIndexed { index, period ->
+                val isActive = period in enabledEmas
+                val style = emaVisualStyle(period, isDarkTheme)
+                val isSubtleLine = period == EmaPeriod.EMA_50 || period == EmaPeriod.EMA_100
+                val chipAccentText =
+                    if (isSubtleLine) MaterialTheme.colorScheme.onSurface else style.color
+                val shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    periods.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                }
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
+                    isTv = isTv,
+                    focusedScale = 1.06f,
+                    focusedBorderWidth = 2.dp,
+                    unfocusedBorderWidth = 0.dp,
+                    unfocusedBorderColor = Color.Transparent
+                )
 
-            Surface(
-                onClick = { onToggleEmaPeriod(period) },
-                interactionSource = interactionSource,
-                shape = RoundedCornerShape(12.dp),
-                color = when {
-                    isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                    isActive -> style.color.copy(alpha = if (isSubtleLine) 0.12f else 0.16f)
-                    else -> MaterialTheme.colorScheme.surfaceContainerLow
-                },
-                border = BorderStroke(borderWidth, borderColor),
-                modifier = Modifier
-                    .height(if (isTv) 34.dp else 26.dp)
-                    .zIndex(if (isFocused) 1f else 0f)
-                    .scale(scale)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    modifier = Modifier.padding(horizontal = if (isTv) 10.dp else 8.dp)
-                ) {
-                    Canvas(
-                        modifier = Modifier.size(
-                            width = if (isTv) 16.dp else 14.dp,
-                            height = 6.dp
+                ToggleButton(
+                    checked = isActive,
+                    onCheckedChange = {
+                        HapticUtils.vibrate(
+                            context,
+                            if (isActive) HapticType.LIGHT else HapticType.MEDIUM
                         )
+                        onToggleEmaPeriod(period)
+                    },
+                    shapes = shapes,
+                    colors = ToggleButtonDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        checkedContainerColor = style.color.copy(alpha = if (isSubtleLine) 0.16f else 0.2f),
+                        checkedContentColor = chipAccentText
+                    ),
+                    interactionSource = interactionSource,
+                    border = if (isFocused) BorderStroke(borderWidth, borderColor) else null,
+                    contentPadding = PaddingValues(horizontal = hPadding, vertical = 0.dp),
+                    modifier = Modifier
+                        .height(buttonHeight)
+                        .zIndex(if (isFocused) 1f else 0f)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        drawLine(
-                            color = if (isActive || isFocused) style.color else style.color.copy(
-                                alpha = 0.4f
-                            ),
-                            start = Offset(0f, size.height / 2f),
-                            end = Offset(size.width, size.height / 2f),
-                            strokeWidth = style.strokeWidthDp.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            pathEffect = style.dashIntervals?.let {
-                                PathEffect.dashPathEffect(
-                                    it,
-                                    0f
-                                )
-                            }
+                        Canvas(
+                            modifier = Modifier.size(
+                                width = if (isTv) 16.dp else 13.dp,
+                                height = 6.dp
+                            )
+                        ) {
+                            drawLine(
+                                color = if (isActive || isFocused) style.color else style.color.copy(
+                                    alpha = 0.45f
+                                ),
+                                start = Offset(0f, size.height / 2f),
+                                end = Offset(size.width, size.height / 2f),
+                                strokeWidth = style.strokeWidthDp.dp.toPx(),
+                                cap = StrokeCap.Round,
+                                pathEffect = style.dashIntervals?.let {
+                                    PathEffect.dashPathEffect(it, 0f)
+                                }
+                            )
+                        }
+                        Text(
+                            text = period.label,
+                            fontSize = if (isTv) 12.sp else 10.sp,
+                            fontWeight = if (isActive || isFocused) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1
                         )
                     }
-                    Text(
-                        text = period.label,
-                        fontSize = if (isTv) 12.sp else 10.sp,
-                        fontWeight = if (isActive || isFocused) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isActive || isFocused) chipAccentText else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
@@ -138,40 +166,58 @@ internal fun MultiEmaTogglesBar(
             stringResource(R.string.tech_ema_chip_all) to allEmaSet,
             stringResource(R.string.tech_ema_chip_off) to emptySet()
         )
-        for ([presetTitle, presetSet] in presets) {
-            val matchesPreset = enabledEmas == presetSet
-            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
-                isTv = isTv,
-                focusedScale = 1.08f,
-                unfocusedBorderColor = if (matchesPreset) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(
-                    alpha = 0.3f
+        // Connected ButtonGroup without nested horizontalScroll (outer Row already scrolls).
+        val presetHorizontalPadding = if (isTv) 12.dp else 10.dp
+        val selectedPresetIndex = presets.indexOfFirst { enabledEmas == it.second }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            presets.forEachIndexed { index, [presetTitle, presetSet] ->
+                val isSelected = index == selectedPresetIndex
+                val shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                }
+                (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
+                    isTv = isTv,
+                    focusedScale = 1.06f,
+                    focusedBorderWidth = 2.dp,
+                    unfocusedBorderWidth = 0.dp,
+                    unfocusedBorderColor = Color.Transparent
                 )
-            )
-            Surface(
-                onClick = { onApplyEmaPreset(presetSet) },
-                interactionSource = interactionSource,
-                shape = RoundedCornerShape(12.dp),
-                color = when {
-                    isFocused -> MaterialTheme.colorScheme.primaryContainer
-                    matchesPreset -> MaterialTheme.colorScheme.secondaryContainer
-                    else -> MaterialTheme.colorScheme.surfaceContainerLow
-                },
-                border = BorderStroke(borderWidth, borderColor),
-                modifier = Modifier
-                    .height(if (isTv) 34.dp else 26.dp)
-                    .zIndex(if (isFocused) 1f else 0f)
-                    .scale(scale)
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(horizontal = if (isTv) 12.dp else 8.dp)
+
+                ToggleButton(
+                    checked = isSelected,
+                    onCheckedChange = {
+                        HapticUtils.vibrate(context, HapticType.MEDIUM)
+                        onApplyEmaPreset(presetSet)
+                    },
+                    shapes = shapes,
+                    colors = ToggleButtonDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
+                    interactionSource = interactionSource,
+                    border = if (isFocused) BorderStroke(borderWidth, borderColor) else null,
+                    contentPadding = PaddingValues(horizontal = presetHorizontalPadding, vertical = 0.dp),
+                    modifier = Modifier
+                        .height(buttonHeight)
+                        .zIndex(if (isFocused) 1f else 0f)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
                 ) {
                     Text(
                         text = presetTitle,
-                        fontSize = if (isTv) 12.sp else 9.5.sp,
-                        fontWeight = if (matchesPreset || isFocused) FontWeight.Bold else FontWeight.Medium,
-                        color = if (matchesPreset || isFocused) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontFamily = getFontFamilyForText()
+                        fontSize = if (isTv) 12.sp else 10.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        fontFamily = getFontFamilyForText(),
+                        maxLines = 1
                     )
                 }
             }
@@ -188,54 +234,38 @@ internal fun TechnicalTimeframeChipsRow(
     onSelectTimeframe: (ChartTimeframe) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(
-                horizontal = if (compact) 4.dp else 10.dp,
-                vertical = if (isTv) 5.dp else if (compact) 2.dp else 3.dp
-            ),
-        horizontalArrangement = Arrangement.spacedBy(if (isTv) 8.dp else if (compact) 4.dp else 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ChartTimeframe.entries.forEach { tf ->
-            val isSelected = selectedTimeframe == tf
-            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
-                isTv = isTv,
-                focusedScale = 1.08f,
-                focusedBorderWidth = 2.5.dp,
-                unfocusedBorderWidth = 1.dp,
-                unfocusedBorderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
-                    alpha = 0.4f
-                )
-            )
+    val context = LocalContext.current
+    val timeframes = ChartTimeframe.entries
+    val selectedIndex = selectedTimeframe?.let { timeframes.indexOf(it) } ?: -1
 
-            Surface(
-                onClick = { onSelectTimeframe(tf) },
-                interactionSource = interactionSource,
-                shape = RoundedCornerShape(if (compact) 10.dp else 14.dp),
-                color = if (isFocused || isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(borderWidth, borderColor),
-                modifier = Modifier
-                    .height(if (isTv) 36.dp else if (compact) 26.dp else 28.dp)
-                    .zIndex(if (isFocused) 1f else 0f)
-                    .scale(scale)
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = if (isTv) 14.dp else if (compact) 8.dp else 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val tfTitle = tf.localizedTitle(isEnglish)
-                    Text(
-                        text = tfTitle,
-                        fontSize = if (isTv) 13.sp else if (compact) 10.sp else 11.sp,
-                        fontWeight = if (isSelected || isFocused) FontWeight.ExtraBold else FontWeight.Medium,
-                        color = if (isSelected || isFocused) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText()
-                    )
-                }
-            }
+    ExpressiveConnectedButtonGroup(
+        modifier = modifier.padding(
+            horizontal = if (compact) 4.dp else 10.dp,
+            vertical = if (isTv) 5.dp else if (compact) 2.dp else 3.dp
+        ),
+        itemsCount = timeframes.size,
+        selectedIndex = selectedIndex,
+        height = if (isTv) 38.dp else if (compact) 30.dp else 34.dp,
+        scrollable = true,
+        horizontalContentPadding = if (isTv) 14.dp else if (compact) 9.dp else 12.dp,
+        colors = ToggleButtonDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
+        onSelect = { index ->
+            HapticUtils.vibrate(context, HapticType.LIGHT)
+            onSelectTimeframe(timeframes[index])
         }
+    ) { index, isSelected ->
+        Text(
+            text = timeframes[index].localizedTitle(isEnglish),
+            fontSize = if (isTv) 13.sp else if (compact) 10.sp else 11.sp,
+            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+            fontFamily = getFontFamilyForText(),
+            maxLines = 1
+        )
     }
 }
 

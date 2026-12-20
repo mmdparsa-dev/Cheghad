@@ -147,6 +147,7 @@ fun ExpressiveConnectedButtonGroup(
     spacing: Dp = ButtonGroupDefaults.ConnectedSpaceBetween,
     height: Dp = 44.dp,
     scrollable: Boolean = false,
+    horizontalContentPadding: Dp? = null,
     colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
     content: @Composable (index: Int, isSelected: Boolean) -> Unit
 ) {
@@ -211,7 +212,8 @@ fun ExpressiveConnectedButtonGroup(
                 } else null,
                 modifier = itemModifier,
                 contentPadding = PaddingValues(
-                    horizontal = if (scrollable) (if (isTv) 18.dp else 16.dp) else 4.dp,
+                    horizontal = horizontalContentPadding
+                        ?: if (scrollable) (if (isTv) 18.dp else 16.dp) else 4.dp,
                     vertical = 0.dp
                 )
             ) {

@@ -13,7 +13,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
@@ -38,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -55,7 +54,10 @@ import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.EmaAssetAnalysis
 import com.mmdparsadev.cheghad.data.models.EmaTouchStatus
+import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
+import com.mmdparsadev.cheghad.utils.HapticType
+import com.mmdparsadev.cheghad.utils.HapticUtils
 import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import kotlin.math.abs
 
@@ -94,79 +96,50 @@ internal fun TechnicalCarouselsPanel(
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
             ) {
-                Row(
+                val context = LocalContext.current
+                val tabs = listOf(
+                    stringResource(R.string.tech_tab_currencies),
+                    stringResource(R.string.tech_tab_gold),
+                    stringResource(R.string.tech_tab_crypto),
+                    stringResource(R.string.tech_tab_commodities),
+                    stringResource(R.string.tech_tab_ema_status)
+                )
+                val isEmaStatusSelected = selectedCarouselTab == 4
+                ExpressiveConnectedButtonGroup(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 8.dp, vertical = if (isTv) 5.dp else 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(if (isTv) 6.dp else 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val tabs = listOf(
-                        stringResource(R.string.tech_tab_currencies),
-                        stringResource(R.string.tech_tab_gold),
-                        stringResource(R.string.tech_tab_crypto),
-                        stringResource(R.string.tech_tab_commodities),
-                        stringResource(R.string.tech_tab_ema_status)
-                    )
-                    tabs.forEachIndexed { index, tabTitle ->
-                        val isTabSelected = selectedCarouselTab == index
-                        val tabInteraction = remember { MutableInteractionSource() }
-                        val isTabFocused by tabInteraction.collectIsFocusedAsState()
-                        val tabScale by animateFloatAsState(
-                            targetValue = if (isTv && isTabFocused) 1.08f else 1.0f,
-                            label = "tabScale"
-                        )
-
-                        Surface(
-                            onClick = { onTabSelected(index) },
-                            interactionSource = tabInteraction,
-                            shape = RoundedCornerShape(12.dp),
-                            color = when {
-                                isTv && isTabFocused -> MaterialTheme.colorScheme.primaryContainer
-                                isTabSelected -> {
-                                    if (index == 4) Color(0xFFFFB300).copy(alpha = 0.25f)
-                                    else MaterialTheme.colorScheme.primaryContainer
-                                }
-
-                                else -> MaterialTheme.colorScheme.surfaceContainerLow
-                            },
-                            border = BorderStroke(
-                                if (isTv && isTabFocused) 2.5.dp else 1.dp,
-                                when {
-                                    isTv && isTabFocused -> MaterialTheme.colorScheme.primary
-                                    isTabSelected -> {
-                                        if (index == 4) Color(0xFFFFB300)
-                                        else MaterialTheme.colorScheme.primary
-                                    }
-
-                                    else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                                }
-                            ),
-                            modifier = Modifier
-                                .height(if (isTv) 36.dp else 28.dp)
-                                .zIndex(if (isTv && isTabFocused) 1f else 0f)
-                                .scale(tabScale)
-                        ) {
-                            Box(
-                                modifier = Modifier.padding(horizontal = if (isTv) 14.dp else 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = tabTitle,
-                                    fontSize = if (isTv) 13.sp else 11.sp,
-                                    fontWeight = if (isTabSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isTabSelected || (isTv && isTabFocused)) {
-                                        if (index == 4) Color(0xFFFFB300)
-                                        else MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    fontFamily = getFontFamilyForText()
-                                )
-                            }
+                        .padding(horizontal = 8.dp, vertical = if (isTv) 5.dp else 3.dp),
+                    itemsCount = tabs.size,
+                    selectedIndex = selectedCarouselTab,
+                    height = if (isTv) 38.dp else 34.dp,
+                    scrollable = true,
+                    horizontalContentPadding = if (isTv) 14.dp else 11.dp,
+                    colors = ToggleButtonDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        checkedContainerColor = if (isEmaStatusSelected) {
+                            Color(0xFFFFB300).copy(alpha = 0.25f)
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        },
+                        checkedContentColor = if (isEmaStatusSelected) {
+                            Color(0xFFFFB300)
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
                         }
+                    ),
+                    onSelect = { index ->
+                        HapticUtils.vibrate(context, HapticType.LIGHT)
+                        onTabSelected(index)
                     }
+                ) { index, isSelected ->
+                    Text(
+                        text = tabs[index],
+                        fontSize = if (isTv) 13.sp else 11.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        fontFamily = getFontFamilyForText(),
+                        maxLines = 1
+                    )
                 }
 
                 AnimatedContent(

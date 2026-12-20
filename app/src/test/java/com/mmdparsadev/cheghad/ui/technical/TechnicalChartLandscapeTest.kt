@@ -188,4 +188,30 @@ class TechnicalChartLandscapeTest {
         composeTestRule.waitForIdle()
         composeTestRule.onAllNodesWithText(trendToolLabel).onFirst().assertIsDisplayed()
     }
+
+    @Test
+    fun multiEmaTogglesBar_rendersAndAppliesPresetWithoutNestedScrollCrash() {
+        var appliedPreset: Set<EmaPeriod>? = null
+        val allLabel = appContext.getString(R.string.tech_ema_chip_all)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.width(360.dp)) {
+                    MultiEmaTogglesBar(
+                        enabledEmas = setOf(EmaPeriod.EMA_200),
+                        isDarkTheme = false,
+                        isTv = false,
+                        onToggleEmaPeriod = {},
+                        onApplyEmaPreset = { appliedPreset = it }
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onAllNodesWithText("EMA 25", substring = true).onFirst().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText(allLabel).onFirst().performClick()
+        composeTestRule.waitForIdle()
+        assert(appliedPreset == EmaPeriod.entries.toSet())
+    }
 }

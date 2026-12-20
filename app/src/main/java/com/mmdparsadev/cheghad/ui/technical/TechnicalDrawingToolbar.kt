@@ -52,9 +52,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -73,10 +74,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.DrawingToolType
+import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.TvFocusableIconButton
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.rememberTvFocusState
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
+import com.mmdparsadev.cheghad.utils.HapticType
+import com.mmdparsadev.cheghad.utils.HapticUtils
 import kotlinx.coroutines.launch
 
 @Composable
@@ -92,6 +96,7 @@ fun DrawingToolbar(
     modifier: Modifier = Modifier
 ) {
     val toolbarScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val isTv = isTvDevice()
     val undoRotation = remember { Animatable(0f) }
     val undoScale = remember { Animatable(1f) }
@@ -119,10 +124,8 @@ fun DrawingToolbar(
     ) {
         Column(modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp)) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val tools = listOf(
@@ -140,81 +143,43 @@ fun DrawingToolbar(
                     DrawingToolType.TEXT to (Icons.Default.TextFields to stringResource(R.string.tech_tool_text))
                 )
 
-                tools.forEach { [tool, iconAndName] ->
-                    val [icon, title] = iconAndName
-                    val isSelected = activeTool == tool
-
-                    val animatedBg by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
-                        animationSpec = tween(240, easing = FastOutSlowInEasing),
-                        label = "toolBg"
-                    )
-                    val animatedBorderColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
-                            alpha = 0.35f
-                        ),
-                        animationSpec = tween(240, easing = FastOutSlowInEasing),
-                        label = "toolBorder"
-                    )
-                    val animatedContentColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        animationSpec = tween(240, easing = FastOutSlowInEasing),
-                        label = "toolContent"
-                    )
-                    val animatedScale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.05f else 1.0f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        ),
-                        label = "toolScale"
-                    )
-                    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
-                        isTv = isTv,
-                        focusedScale = 1.08f,
-                        focusedBorderWidth = 2.dp,
-                        unfocusedBorderWidth = 1.dp,
-                        unfocusedBorderColor = animatedBorderColor
-                    )
-
-                    Surface(
-                        onClick = { onToolSelected(tool) },
-                        interactionSource = interactionSource,
-                        shape = RoundedCornerShape(12.dp),
-                        color = animatedBg,
-                        border = BorderStroke(borderWidth, borderColor),
-                        modifier = Modifier
-                            .height(32.dp)
-                            .zIndex(if (isFocused) 2f else 0f)
-                            .graphicsLayer {
-                                val s = animatedScale * scale
-                                scaleX = s
-                                scaleY = s
-                            }
+                ExpressiveConnectedButtonGroup(
+                    modifier = Modifier.weight(1f),
+                    itemsCount = tools.size,
+                    selectedIndex = tools.indexOfFirst { it.first == activeTool },
+                    height = if (isTv) 38.dp else 34.dp,
+                    scrollable = true,
+                    horizontalContentPadding = if (isTv) 12.dp else 10.dp,
+                    colors = ToggleButtonDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        checkedContainerColor = MaterialTheme.colorScheme.primary,
+                        checkedContentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    onSelect = { index ->
+                        HapticUtils.vibrate(context, HapticType.LIGHT)
+                        onToolSelected(tools[index].first)
+                    }
+                ) { index, isSelected ->
+                    val [icon, title] = tools[index].second
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = title,
-                                modifier = Modifier.size(15.dp),
-                                tint = animatedContentColor
-                            )
-                            Text(
-                                text = title,
-                                fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = animatedContentColor,
-                                fontFamily = getFontFamilyForText()
-                            )
-                        }
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = title,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = title,
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            fontFamily = getFontFamilyForText(),
+                            maxLines = 1
+                        )
                     }
                 }
-
-                Spacer(modifier = Modifier.width(4.dp))
 
                 TvFocusableIconButton(
                     onClick = {
