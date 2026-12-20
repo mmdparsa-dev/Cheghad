@@ -45,9 +45,6 @@ import com.mmdparsadev.cheghad.ui.components.adaptiveDp
 import com.mmdparsadev.cheghad.ui.components.adaptiveSp
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
-import com.mmdparsadev.cheghad.utils.toLocalizedDigits
-
-val LIVE_NOTIFICATION_INTERVAL_OPTIONS = listOf(15, 30, 45, 60, 120)
 
 @Composable
 fun LiveNotificationSettingsCard(
@@ -55,8 +52,6 @@ fun LiveNotificationSettingsCard(
     onEnabledChanged: (Boolean) -> Unit,
     selectedCurrencySymbol: String,
     onCurrencySelected: (String) -> Unit,
-    intervalMinutes: Int,
-    onIntervalChanged: (Int) -> Unit,
     showOnLockscreen: Boolean,
     onShowOnLockscreenChanged: (Boolean) -> Unit,
     onRefreshNotification: () -> Unit,
@@ -194,45 +189,6 @@ fun LiveNotificationSettingsCard(
 
                         Spacer(modifier = Modifier.height(adaptiveDp(16f)))
                     }
-
-                    Text(
-                        text = stringResource(R.string.settings_live_notification_interval),
-                        fontSize = adaptiveSp(13f),
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(adaptiveDp(2f)))
-                    Text(
-                        text = stringResource(R.string.settings_live_notification_interval_note),
-                        fontSize = adaptiveSp(11f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.padding(bottom = adaptiveDp(8f))
-                    )
-
-                    val selectedIntervalIndex =
-                        LIVE_NOTIFICATION_INTERVAL_OPTIONS.indexOf(intervalMinutes)
-                            .let { if (it >= 0) it else 0 }
-
-                    ExpressiveConnectedButtonGroup(
-                        itemsCount = LIVE_NOTIFICATION_INTERVAL_OPTIONS.size,
-                        selectedIndex = selectedIntervalIndex,
-                        onSelect = { index ->
-                            onIntervalChanged(LIVE_NOTIFICATION_INTERVAL_OPTIONS[index])
-                        }
-                    ) { index, isSelected ->
-                        val minutes = LIVE_NOTIFICATION_INTERVAL_OPTIONS[index]
-                        val label = stringResource(
-                            R.string.settings_live_notification_interval_chip,
-                            minutes.toString().toLocalizedDigits(digitType)
-                        )
-                        Text(
-                            text = label,
-                            fontSize = adaptiveSp(12f),
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(adaptiveDp(16f)))
 
                     SegmentedSwitchListItem(
                         title = stringResource(R.string.settings_live_notification_lockscreen),

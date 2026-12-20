@@ -325,9 +325,6 @@
     <string name="settings_live_notification_enable">Show live price in status bar</string>
     <string name="settings_live_notification_enable_desc">Uses Android 16 Live Updates with periodic background sync</string>
     <string name="settings_live_notification_currency">Tracked currency</string>
-    <string name="settings_live_notification_interval">Refresh interval</string>
-    <string name="settings_live_notification_interval_note">Minimum 15 minutes due to Android background work limits</string>
-    <string name="settings_live_notification_interval_chip">%1$sm</string>
     <string name="settings_live_notification_lockscreen">Show on lock screen</string>
     <string name="settings_live_notification_lockscreen_desc">Display live price content on the secure lock screen</string>
     <string name="settings_live_notification_permission_missing">Notification permission is required to show Live Updates</string>

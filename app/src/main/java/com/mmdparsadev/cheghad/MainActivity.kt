@@ -565,9 +565,6 @@ class MainActivity : AppCompatActivity() {
                                 onLiveNotificationCurrencySelected = {
                                     settingsViewModel.setLiveNotificationCurrencySymbol(it)
                                 },
-                                onLiveNotificationIntervalChanged = {
-                                    settingsViewModel.setLiveNotificationIntervalMinutes(it)
-                                },
                                 onLiveNotificationShowOnLockscreenChanged = {
                                     settingsViewModel.setLiveNotificationShowOnLockscreen(it)
                                 },

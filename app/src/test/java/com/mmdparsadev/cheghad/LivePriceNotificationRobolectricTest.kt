@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -86,7 +85,6 @@ class LivePriceNotificationRobolectricTest {
     private fun sampleSettings(
         enabled: Boolean = true,
         symbol: String = "BTC",
-        intervalMinutes: Int = 15,
         showOnLockscreen: Boolean = true,
         digitType: String = "en"
     ): UserSettings = UserSettings(
@@ -97,7 +95,6 @@ class LivePriceNotificationRobolectricTest {
         colorSchemeMode = "standard",
         liveNotificationEnabled = enabled,
         liveNotificationCurrencySymbol = symbol,
-        liveNotificationIntervalMinutes = intervalMinutes,
         liveNotificationShowOnLockscreen = showOnLockscreen,
         isLoaded = true
     )
@@ -182,29 +179,22 @@ class LivePriceNotificationRobolectricTest {
     }
 
     @Test
-    fun settingsRepository_persistsLiveNotificationOptionsAndClampsMinInterval() = runBlocking {
+    fun settingsRepository_persistsLiveNotificationOptions() = runBlocking {
         val repository = SettingsRepository(appContext)
         repository.updateLiveNotificationEnabled(true)
         repository.updateLiveNotificationCurrencySymbol("BTC")
-        repository.updateLiveNotificationIntervalMinutes(5)
         repository.updateLiveNotificationShowOnLockscreen(false)
 
-        (val liveNotificationEnabled, val liveNotificationCurrencySymbol, val liveNotificationIntervalMinutes, val liveNotificationShowOnLockscreen) = repository.settingsFlow.first()
+        (val liveNotificationEnabled, val liveNotificationCurrencySymbol, val liveNotificationShowOnLockscreen) = repository.settingsFlow.first()
         assertTrue(liveNotificationEnabled)
         assertEquals("BTC", liveNotificationCurrencySymbol)
-        assertEquals(15, liveNotificationIntervalMinutes)
         assertFalse(liveNotificationShowOnLockscreen)
-
-        repository.updateLiveNotificationIntervalMinutes(60)
-        val updated = repository.settingsFlow.first()
-        assertEquals(60, updated.liveNotificationIntervalMinutes)
     }
 
     @Test
     fun liveNotificationSettingsCard_showsSubSettingsOnlyWhenEnabledAndFiresCallbacks() {
         var enabled by mutableStateOf(false)
         var selectedCurrency by mutableStateOf("USD")
-        var interval by mutableIntStateOf(15)
         var showOnLockscreen by mutableStateOf(true)
 
         val currencies = listOf(
@@ -220,8 +210,6 @@ class LivePriceNotificationRobolectricTest {
                         onEnabledChanged = { enabled = it },
                         selectedCurrencySymbol = selectedCurrency,
                         onCurrencySelected = { selectedCurrency = it },
-                        intervalMinutes = interval,
-                        onIntervalChanged = { interval = it },
                         showOnLockscreen = showOnLockscreen,
                         onShowOnLockscreenChanged = { showOnLockscreen = it },
                         onRefreshNotification = {},
@@ -232,20 +220,16 @@ class LivePriceNotificationRobolectricTest {
             }
         }
 
-        val intervalTitle = appContext.getString(R.string.settings_live_notification_interval)
         val lockscreenTitle = appContext.getString(R.string.settings_live_notification_lockscreen)
         val enableTitle = appContext.getString(R.string.settings_live_notification_enable)
 
-        composeTestRule.onAllNodesWithText(intervalTitle).assertCountEquals(0)
+        composeTestRule.onAllNodesWithText(lockscreenTitle).assertCountEquals(0)
         composeTestRule.onNodeWithText(enableTitle).performScrollTo().performClick()
         assertTrue(enabled)
 
-        composeTestRule.onNodeWithText(intervalTitle).assertIsDisplayed()
+        composeTestRule.onNodeWithText(lockscreenTitle).assertIsDisplayed()
         composeTestRule.onNodeWithText("Bitcoin").performScrollTo().performClick()
         assertEquals("BTC", selectedCurrency)
-
-        composeTestRule.onNodeWithText("60m").performScrollTo().performClick()
-        assertEquals(60, interval)
 
         composeTestRule.onNodeWithText(lockscreenTitle).performScrollTo().performClick()
         assertFalse(showOnLockscreen)

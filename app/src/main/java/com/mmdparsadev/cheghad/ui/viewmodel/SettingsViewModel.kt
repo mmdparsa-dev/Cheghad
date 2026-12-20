@@ -137,19 +137,6 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
         }
     }
 
-    fun setLiveNotificationIntervalMinutes(minutes: Int) {
-        viewModelScope.launch {
-            repository.updateLiveNotificationIntervalMinutes(minutes)
-            val updated = repository.settingsFlow.first()
-            LivePriceNotificationManager.syncSchedule(
-                repository.context,
-                updated,
-                replaceExisting = true
-            )
-            LivePriceNotificationManager.refreshFromCacheOrScheduleFetch(repository.context)
-        }
-    }
-
     fun setLiveNotificationShowOnLockscreen(show: Boolean) {
         viewModelScope.launch {
             repository.updateLiveNotificationShowOnLockscreen(show)
@@ -185,11 +172,16 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setAutoRefreshBackgroundMinutes(minutes: Int) {
         viewModelScope.launch {
             repository.updateAutoRefreshBackgroundMinutes(minutes)
-            (val autoRefreshEnabled, val autoRefreshBackgroundMinutes) = repository.settingsFlow.first()
+            val updated = repository.settingsFlow.first()
             BackgroundSyncScheduler.syncSchedule(
                 repository.context,
-                autoRefreshEnabled,
-                autoRefreshBackgroundMinutes,
+                updated.autoRefreshEnabled,
+                updated.autoRefreshBackgroundMinutes,
+                replaceExisting = true
+            )
+            LivePriceNotificationManager.syncSchedule(
+                repository.context,
+                updated,
                 replaceExisting = true
             )
         }

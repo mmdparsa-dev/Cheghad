@@ -255,7 +255,7 @@ object LivePriceNotificationManager {
             }
 
             val intervalMinutes =
-                settings.liveNotificationIntervalMinutes.coerceAtLeast(MIN_INTERVAL_MINUTES)
+                settings.autoRefreshBackgroundMinutes.coerceAtLeast(MIN_INTERVAL_MINUTES)
                     .toLong()
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)

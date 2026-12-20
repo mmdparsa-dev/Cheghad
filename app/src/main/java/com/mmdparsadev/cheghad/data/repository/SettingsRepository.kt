@@ -33,8 +33,6 @@ class SettingsRepository(val context: Context) {
         val LIVE_NOTIFICATION_ENABLED = booleanPreferencesKey("live_notification_enabled")
         val LIVE_NOTIFICATION_CURRENCY_SYMBOL =
             stringPreferencesKey("live_notification_currency_symbol")
-        val LIVE_NOTIFICATION_INTERVAL_MINUTES =
-            intPreferencesKey("live_notification_interval_minutes")
         val LIVE_NOTIFICATION_SHOW_ON_LOCKSCREEN =
             booleanPreferencesKey("live_notification_show_on_lockscreen")
         val AUTO_REFRESH_ENABLED = booleanPreferencesKey("auto_refresh_enabled")
@@ -71,9 +69,6 @@ class SettingsRepository(val context: Context) {
                 preferences[PreferencesKeys.LIVE_NOTIFICATION_ENABLED] ?: false
             val liveNotificationCurrencySymbol =
                 preferences[PreferencesKeys.LIVE_NOTIFICATION_CURRENCY_SYMBOL] ?: "USD"
-            val liveNotificationIntervalMinutes =
-                (preferences[PreferencesKeys.LIVE_NOTIFICATION_INTERVAL_MINUTES] ?: 15)
-                    .coerceAtLeast(15)
             val liveNotificationShowOnLockscreen =
                 preferences[PreferencesKeys.LIVE_NOTIFICATION_SHOW_ON_LOCKSCREEN] ?: true
             val autoRefreshEnabled =
@@ -100,7 +95,6 @@ class SettingsRepository(val context: Context) {
                 assetClickAction = assetClickAction,
                 liveNotificationEnabled = liveNotificationEnabled,
                 liveNotificationCurrencySymbol = liveNotificationCurrencySymbol,
-                liveNotificationIntervalMinutes = liveNotificationIntervalMinutes,
                 liveNotificationShowOnLockscreen = liveNotificationShowOnLockscreen,
                 autoRefreshEnabled = autoRefreshEnabled,
                 autoRefreshForegroundSeconds = autoRefreshForegroundSeconds,
@@ -193,13 +187,6 @@ class SettingsRepository(val context: Context) {
         }
     }
 
-    suspend fun updateLiveNotificationIntervalMinutes(minutes: Int) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.LIVE_NOTIFICATION_INTERVAL_MINUTES] =
-                minutes.coerceAtLeast(15)
-        }
-    }
-
     suspend fun updateLiveNotificationShowOnLockscreen(show: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.LIVE_NOTIFICATION_SHOW_ON_LOCKSCREEN] = show
@@ -240,7 +227,6 @@ data class UserSettings(
     val assetClickAction: String = "simple",
     val liveNotificationEnabled: Boolean = false,
     val liveNotificationCurrencySymbol: String = "USD",
-    val liveNotificationIntervalMinutes: Int = 15,
     val liveNotificationShowOnLockscreen: Boolean = true,
     val autoRefreshEnabled: Boolean = true,
     val autoRefreshForegroundSeconds: Int = 180,

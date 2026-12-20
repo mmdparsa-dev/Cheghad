@@ -325,9 +325,6 @@
     <string name="settings_live_notification_enable">نمایش زنده قیمت در نوار وضعیت</string>
     <string name="settings_live_notification_enable_desc">به‌روزرسانی زنده با API رسمی Live Updates اندروید ۱۶</string>
     <string name="settings_live_notification_currency">ارز نمایشی اعلان</string>
-    <string name="settings_live_notification_interval">بازه به‌روزرسانی</string>
-    <string name="settings_live_notification_interval_note">حداقل ۱۵ دقیقه به دلیل محدودیت زمان‌بندی پس‌زمینه اندروید</string>
-    <string name="settings_live_notification_interval_chip">%1$s دق</string>
     <string name="settings_live_notification_lockscreen">نمایش در صفحه قفل</string>
     <string name="settings_live_notification_lockscreen_desc">نمایش جزئیات قیمت زنده روی صفحه قفل گوشی</string>
     <string name="settings_live_notification_permission_missing">برای نمایش اعلان زنده نیاز به مجوز اعلان‌ها دارید</string>
