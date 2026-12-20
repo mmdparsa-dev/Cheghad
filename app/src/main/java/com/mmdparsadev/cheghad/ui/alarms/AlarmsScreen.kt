@@ -3,6 +3,7 @@ package com.mmdparsadev.cheghad.ui.alarms
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,12 +21,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.CandlestickChart
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -34,9 +37,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,16 +48,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -78,8 +87,178 @@ import com.mmdparsadev.cheghad.utils.formatPrice
 import com.mmdparsadev.cheghad.utils.formatPriceInput
 import com.mmdparsadev.cheghad.utils.formatPriceTextFieldValue
 import com.mmdparsadev.cheghad.utils.formatTargetPrice
+import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
 import com.mmdparsadev.cheghad.utils.parseTargetPrice
+
+@Composable
+fun AlarmPriceSegmentedInput(
+    state: TextFieldState,
+    digitType: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    unitLabel: String? = null,
+    index: Int = 0,
+    count: Int = 1
+) {
+    val isTv = isTvDevice()
+    val fontFamily = getFontFamilyForText()
+    val focusRequester = remember { FocusRequester() }
+    val itemShapes = ListItemDefaults.segmentedShapes(index = index, count = count)
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
+        isTv = isTv,
+        focusedScale = 1.02f,
+        focusedBorderWidth = 2.5.dp,
+        unfocusedBorderWidth = 0.dp,
+        unfocusedBorderColor = Color.Transparent
+    )
+    var isInputFocused by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state, digitType) {
+        var lastValue = TextFieldValue(state.text.toString(), state.selection)
+        val initialFormatted = formatPriceInput(lastValue.text, digitType)
+        if (initialFormatted != lastValue.text) {
+            state.setTextAndPlaceCursorAtEnd(initialFormatted)
+            lastValue = TextFieldValue(initialFormatted, TextRange(initialFormatted.length))
+        }
+        snapshotFlow { state.text.toString() to state.selection }.collect { [rawText, sel] ->
+            val current = TextFieldValue(rawText, sel)
+            if (current == lastValue) return@collect
+            val formatted = formatPriceTextFieldValue(lastValue, current, digitType)
+            lastValue = formatted
+            if (formatted.text != rawText || formatted.selection != sel) {
+                state.edit {
+                    if (formatted.text != originalText.toString()) {
+                        replace(0, length, formatted.text)
+                    }
+                    selection = TextRange(
+                        formatted.selection.start.coerceIn(0, length),
+                        formatted.selection.end.coerceIn(0, length)
+                    )
+                }
+            }
+        }
+    }
+
+    SegmentedListItem(
+        onClick = { focusRequester.requestFocus() },
+        shapes = itemShapes,
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = if (isFocused || isInputFocused) {
+                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            overlineContentColor = if (isInputFocused) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        ),
+        interactionSource = if (isTv) interactionSource else null,
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (isTv) {
+                    Modifier
+                        .zIndex(if (isFocused) 2f else 0f)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .then(
+                            if (isFocused) {
+                                Modifier.border(
+                                    width = borderWidth,
+                                    color = borderColor,
+                                    shape = itemShapes.focusedShape
+                                )
+                            } else {
+                                Modifier
+                            }
+                        )
+                } else {
+                    Modifier
+                }
+            ),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isInputFocused) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.secondaryContainer
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = null,
+                    tint = if (isInputFocused) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        },
+        overlineContent = {
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = fontFamily
+            )
+        },
+        trailingContent = if (!unitLabel.isNullOrBlank()) {
+            {
+                Text(
+                    text = unitLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = fontFamily
+                )
+            }
+        } else {
+            null
+        },
+        content = {
+            BasicTextField(
+                state = state,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done
+                ),
+                textStyle = TextStyle(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontFamily = fontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { isInputFocused = it.isFocused },
+                decorator = { innerTextField ->
+                    if (state.text.isEmpty()) {
+                        Text(
+                            text = "0",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                            fontFamily = fontFamily
+                        )
+                    }
+                    innerTextField()
+                }
+            )
+        }
+    )
+}
 
 @Composable
 fun AlarmConditionSelector(
@@ -137,24 +316,11 @@ fun EditAlarmDialog(
     val context = LocalContext.current
     val resources = LocalResources.current
     val isTv = isTvDevice()
-    var targetPriceTextFieldValue by remember(alarm.id) {
+    val targetPriceState = remember(alarm.id) {
         val initialText = formatTargetPrice(alarm.targetPrice, digitType)
-        mutableStateOf(
-            TextFieldValue(
-                text = initialText,
-                selection = TextRange(initialText.length)
-            )
-        )
+        TextFieldState(initialText, TextRange(initialText.length))
     }
     var isAbove by remember { mutableStateOf(alarm.isAbove) }
-
-    LaunchedEffect(digitType) {
-        val currentFormatted = formatPriceInput(targetPriceTextFieldValue.text, digitType)
-        targetPriceTextFieldValue = TextFieldValue(
-            text = currentFormatted,
-            selection = TextRange(currentFormatted.length)
-        )
-    }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -197,27 +363,11 @@ fun EditAlarmDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                OutlinedTextField(
-                    value = targetPriceTextFieldValue,
-                    onValueChange = { newValue ->
-                        targetPriceTextFieldValue = formatPriceTextFieldValue(
-                            targetPriceTextFieldValue,
-                            newValue,
-                            digitType
-                        )
-                    },
-                    label = { Text(stringResource(R.string.alarm_target_price)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    textStyle = LocalTextStyle.current.copy(
-                        fontFamily = getFontFamilyForText(),
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp)
+                AlarmPriceSegmentedInput(
+                    state = targetPriceState,
+                    digitType = digitType,
+                    label = stringResource(R.string.alarm_target_price),
+                    unitLabel = getAssetUnitLabel(context, alarm.symbol)
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -242,7 +392,7 @@ fun EditAlarmDialog(
                 )
                 Button(
                     onClick = {
-                        val price = parseTargetPrice(targetPriceTextFieldValue.text)
+                        val price = parseTargetPrice(targetPriceState.text.toString())
                         if (price == null || price <= 0.0) {
                             Toast.makeText(
                                 context,
@@ -283,8 +433,7 @@ fun AlarmsScreen(
     innerPadding: PaddingValues,
     digitType: String = "fa",
     onDeleteAlarm: (AlarmEntity) -> Unit,
-    onEditAlarm: (AlarmEntity) -> Unit,
-    onOpenTechnicalChart: () -> Unit = {}
+    onEditAlarm: (AlarmEntity) -> Unit
 ) {
     val isTv = isTvDevice()
     Box(
@@ -308,86 +457,15 @@ fun AlarmsScreen(
                 text = stringResource(R.string.nav_portfolio),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
+                fontFamily = getFontFamilyForText()
             )
             Text(
                 text = stringResource(R.string.alerts_subtitle),
                 fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                fontFamily = getFontFamilyForText()
             )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
-                isTv = isTv,
-                focusedScale = 1.02f,
-                focusedBorderWidth = 2.5.dp,
-                unfocusedBorderWidth = 1.dp,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            )
-            Surface(
-                onClick = onOpenTechnicalChart,
-                interactionSource = interactionSource,
-                shape = RoundedCornerShape(20.dp),
-                color = if (isFocused) MaterialTheme.colorScheme.primaryContainer.copy(
-                    alpha = 0.7f
-                ) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(borderWidth, borderColor),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .zIndex(if (isFocused) 2f else 0f)
-                    .scale(scale)
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CandlestickChart,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column {
-                            Text(
-                                text = stringResource(R.string.technical_chart_alarms_card),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontFamily = getFontFamilyForText()
-                            )
-                            Text(
-                                text = stringResource(R.string.technical_chart_alarms_desc),
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontFamily = getFontFamilyForText()
-                            )
-                        }
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .rotate(180f)
-                    )
-                }
-            }
-
             Spacer(modifier = Modifier.height(16.dp))
 
             if (alarms.isEmpty()) {
@@ -432,7 +510,9 @@ fun AlarmsScreen(
                     val useTwoColumns = isTv && maxWidth >= 680.dp
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(
+                            if (useTwoColumns) 12.dp else ListItemDefaults.SegmentedGap
+                        )
                     ) {
                         if (useTwoColumns) {
                             val tvRows = alarms.chunked(2)
@@ -450,6 +530,8 @@ fun AlarmsScreen(
                                             AlarmItemCard(
                                                 alarm = alarm,
                                                 digitType = digitType,
+                                                index = 0,
+                                                count = 1,
                                                 onDelete = { onDeleteAlarm(alarm) },
                                                 onEdit = { onEditAlarm(alarm) }
                                             )
@@ -470,6 +552,8 @@ fun AlarmsScreen(
                                     modifier = Modifier.animateItem(),
                                     alarm = alarm,
                                     digitType = digitType,
+                                    index = index,
+                                    count = alarms.size,
                                     onDelete = { onDeleteAlarm(alarm) },
                                     onEdit = { onEditAlarm(alarm) }
                                 )
@@ -488,56 +572,92 @@ fun AlarmItemCard(
     modifier: Modifier = Modifier,
     alarm: AlarmEntity,
     digitType: String = "fa",
+    index: Int = 0,
+    count: Int = 1,
     onDelete: () -> Unit,
     onEdit: () -> Unit
 ) {
     val context = LocalContext.current
+    val isTv = isTvDevice()
+    val fontFamily = getFontFamilyForText()
     val formattedPrice = formatPrice(alarm.targetPrice, digitType, alarm.symbol)
+    val itemShapes = ListItemDefaults.segmentedShapes(index = index, count = count)
+    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
+        isTv = isTv,
+        focusedScale = 1.02f,
+        focusedBorderWidth = 2.5.dp,
+        unfocusedBorderWidth = 0.dp,
+        unfocusedBorderColor = Color.Transparent
+    )
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = alarm.symbol.take(3),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+    val statusText =
+        stringResource(if (alarm.isActive) R.string.alarm_active else R.string.alarm_inactive)
+    val statusColor = if (alarm.isActive) Color(0xFF4CAF50) else Color.Gray
+    val conditionText = stringResource(
+        if (alarm.isAbove) R.string.alarm_condition_above else R.string.alarm_condition_below
+    )
+    val tomanUnit = stringResource(R.string.currency_toman)
+
+    SegmentedListItem(
+        onClick = {
+            HapticUtils.vibrate(context, HapticType.LIGHT)
+            onEdit()
+        },
+        shapes = itemShapes,
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = if (isFocused) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        interactionSource = if (isTv) interactionSource else null,
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (isTv) {
+                    Modifier
+                        .zIndex(if (isFocused) 2f else 0f)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .then(
+                            if (isFocused) {
+                                Modifier.border(
+                                    width = borderWidth,
+                                    color = borderColor,
+                                    shape = itemShapes.focusedShape
+                                )
+                            } else {
+                                Modifier
+                            }
                         )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = getLocalizedTitle(alarm.symbol, alarm.title),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "(${alarm.symbol})",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
-                    )
+                } else {
+                    Modifier
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+            ),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = alarm.symbol.take(3),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fontFamily = fontFamily
+                )
+            }
+        },
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = if (alarm.isAbove) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
@@ -546,39 +666,32 @@ fun AlarmItemCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    val conditionText = stringResource(
-                        if (alarm.isAbove) R.string.alarm_condition_above else R.string.alarm_condition_below
-                    )
-                    val tomanUnit = stringResource(R.string.currency_toman)
                     Text(
                         text = "$conditionText: $formattedPrice $tomanUnit",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontFamily = fontFamily
                     )
                 }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val statusText =
-                    stringResource(if (alarm.isActive) R.string.alarm_active else R.string.alarm_inactive)
-                val statusColor = if (alarm.isActive) Color(0xFF4CAF50) else Color.Gray
-
                 Surface(
-                    color = statusColor.copy(alpha = 0.15f),
+                    color = statusColor.copy(alpha = 0.14f),
                     shape = CircleShape,
-                    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.4f)),
-                    modifier = Modifier.padding(end = 8.dp)
+                    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.38f))
                 ) {
                     Text(
                         text = statusText,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = statusColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        fontFamily = fontFamily,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
-
+            }
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 TvFocusableIconButton(
                     onClick = {
                         HapticUtils.vibrate(context, HapticType.LIGHT)
@@ -609,6 +722,24 @@ fun AlarmItemCard(
                     )
                 }
             }
+        },
+        content = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = getLocalizedTitle(alarm.symbol, alarm.title),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontFamily = fontFamily
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "(${alarm.symbol})",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = fontFamily
+                )
+            }
         }
-    }
+    )
 }

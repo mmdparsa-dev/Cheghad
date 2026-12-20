@@ -361,8 +361,7 @@ internal fun CheghadAppContent(
     selectedTechnicalSymbol: String?,
     onBackFromTechnical: () -> Unit,
     onDeleteAlarm: (AlarmEntity) -> Unit,
-    onEditAlarm: (AlarmEntity) -> Unit,
-    onOpenTechnicalChart: () -> Unit
+    onEditAlarm: (AlarmEntity) -> Unit
 ) {
     AnimatedContent(
         targetState = currentScreen,
@@ -542,8 +541,7 @@ internal fun CheghadAppContent(
                 innerPadding = innerPadding,
                 digitType = userSettings.digitType,
                 onDeleteAlarm = onDeleteAlarm,
-                onEditAlarm = onEditAlarm,
-                onOpenTechnicalChart = onOpenTechnicalChart
+                onEditAlarm = onEditAlarm
             )
         }
     }

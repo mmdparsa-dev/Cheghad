@@ -587,8 +587,7 @@ class MainActivity : AppCompatActivity() {
                                 selectedTechnicalSymbol = selectedTechnicalSymbol,
                                 onBackFromTechnical = { currentScreen = "home" },
                                 onDeleteAlarm = { viewModel.deleteAlarm(it) },
-                                onEditAlarm = { selectedAlarmForEdit = it },
-                                onOpenTechnicalChart = { openTechnicalChart(uiState.items.firstOrNull()) }
+                                onEditAlarm = { selectedAlarmForEdit = it }
                             )
                         }
 

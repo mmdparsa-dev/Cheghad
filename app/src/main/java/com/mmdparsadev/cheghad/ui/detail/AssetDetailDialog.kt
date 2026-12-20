@@ -9,6 +9,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,10 +25,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.filled.CandlestickChart
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Notifications
@@ -37,12 +38,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -54,18 +54,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
@@ -73,6 +71,7 @@ import com.mmdparsadev.cheghad.data.models.TimeRange
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.TvFocusableIconButton
 import com.mmdparsadev.cheghad.ui.alarms.AlarmConditionSelector
+import com.mmdparsadev.cheghad.ui.alarms.AlarmPriceSegmentedInput
 import com.mmdparsadev.cheghad.ui.components.adaptiveDp
 import com.mmdparsadev.cheghad.ui.components.adaptiveSp
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
@@ -82,8 +81,6 @@ import com.mmdparsadev.cheghad.utils.HapticType
 import com.mmdparsadev.cheghad.utils.HapticUtils
 import com.mmdparsadev.cheghad.utils.formatPercent
 import com.mmdparsadev.cheghad.utils.formatPrice
-import com.mmdparsadev.cheghad.utils.formatPriceInput
-import com.mmdparsadev.cheghad.utils.formatPriceTextFieldValue
 import com.mmdparsadev.cheghad.utils.formatTargetPrice
 import com.mmdparsadev.cheghad.utils.getAssetUnitLabel
 import com.mmdparsadev.cheghad.utils.getLocalizedTitle
@@ -111,25 +108,12 @@ fun AssetDetailDialog(
     val context = LocalContext.current
     val resources = LocalResources.current
     val motionScheme = MaterialTheme.motionScheme
-    var targetPriceTextFieldValue by remember(item.symbol) {
+    val targetPriceState = remember(item.symbol) {
         val initialText = formatTargetPrice(item.currentPrice, digitType)
-        mutableStateOf(
-            TextFieldValue(
-                text = initialText,
-                selection = TextRange(initialText.length)
-            )
-        )
+        TextFieldState(initialText, TextRange(initialText.length))
     }
     var isAbove by remember { mutableStateOf(true) }
     var selectedTimeRange by remember { mutableStateOf(TimeRange.DAY) }
-
-    LaunchedEffect(digitType) {
-        val currentFormatted = formatPriceInput(targetPriceTextFieldValue.text, digitType)
-        targetPriceTextFieldValue = TextFieldValue(
-            text = currentFormatted,
-            selection = TextRange(currentFormatted.length)
-        )
-    }
 
     LaunchedEffect(item.symbol, selectedTimeRange) {
         onFetchHistory(selectedTimeRange)
@@ -385,75 +369,93 @@ fun AssetDetailDialog(
 
                 Spacer(modifier = Modifier.height(adaptiveDp(14f)))
 
-                (val interactionSource1 = interactionSource, val isFocused1 = isFocused, val scale1 = scale, val borderWidth1 = borderWidth, val borderColor1 = borderColor) = rememberTvFocusState(
+                val techItemShapes = ListItemDefaults.segmentedShapes(index = 0, count = 1)
+                (val techInteractionSource = interactionSource, val isTechFocused = isFocused, val techScale = scale, val techBorderWidth = borderWidth, val techBorderColor = borderColor) = rememberTvFocusState(
                     isTv = isTv,
                     focusedScale = 1.02f,
                     focusedBorderWidth = adaptiveDp(2.5f),
-                    unfocusedBorderWidth = adaptiveDp(1f),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                    unfocusedBorderWidth = 0.dp,
+                    unfocusedBorderColor = Color.Transparent
                 )
-                Surface(
+                SegmentedListItem(
                     onClick = onOpenTechnicalChart,
-                    interactionSource = interactionSource1,
-                    shape = RoundedCornerShape(adaptiveDp(18f)),
-                    color = if (isFocused1) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(
-                        alpha = 0.45f
+                    shapes = techItemShapes,
+                    colors = ListItemDefaults.segmentedColors(
+                        containerColor = if (isTechFocused) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                        },
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        supportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        trailingContentColor = MaterialTheme.colorScheme.primary
                     ),
-                    border = BorderStroke(borderWidth1, borderColor1),
+                    interactionSource = if (isTv) techInteractionSource else null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .scale(scale1)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(adaptiveDp(12f)),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
+                        .then(
+                            if (isTv) {
+                                Modifier
+                                    .zIndex(if (isTechFocused) 2f else 0f)
+                                    .graphicsLayer {
+                                        scaleX = techScale
+                                        scaleY = techScale
+                                    }
+                                    .then(
+                                        if (isTechFocused) {
+                                            Modifier.border(
+                                                width = techBorderWidth,
+                                                color = techBorderColor,
+                                                shape = techItemShapes.focusedShape
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    leadingContent = {
+                        Box(
+                            modifier = Modifier
+                                .size(adaptiveDp(38f))
+                                .clip(RoundedCornerShape(adaptiveDp(10f)))
+                                .background(MaterialTheme.colorScheme.primary),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(adaptiveDp(38f))
-                                    .clip(RoundedCornerShape(adaptiveDp(10f)))
-                                    .background(MaterialTheme.colorScheme.primary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CandlestickChart,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(adaptiveDp(22f))
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(adaptiveDp(12f)))
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.technical_chart_open_btn),
-                                    fontSize = adaptiveSp(12f),
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontFamily = getFontFamilyForText()
-                                )
-                                Text(
-                                    text = stringResource(R.string.technical_chart_subtitle),
-                                    fontSize = adaptiveSp(10f),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
-                                    fontFamily = getFontFamilyForText()
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.CandlestickChart,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(adaptiveDp(22f))
+                            )
                         }
+                    },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(R.string.technical_chart_subtitle),
+                            fontSize = adaptiveSp(10f),
+                            fontFamily = getFontFamilyForText()
+                        )
+                    },
+                    trailingContent = {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .size(adaptiveDp(18f))
-                                .rotate(180f)
+                            modifier = Modifier.size(adaptiveDp(18f))
+                        )
+                    },
+                    content = {
+                        Text(
+                            text = stringResource(R.string.technical_chart_open_btn),
+                            fontSize = adaptiveSp(12f),
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = getFontFamilyForText()
                         )
                     }
-                }
+                )
 
                 Spacer(modifier = Modifier.height(adaptiveDp(18f)))
 
@@ -492,27 +494,11 @@ fun AssetDetailDialog(
                         }
                         Spacer(modifier = Modifier.height(adaptiveDp(12f)))
 
-                        OutlinedTextField(
-                            value = targetPriceTextFieldValue,
-                            onValueChange = { newValue ->
-                                targetPriceTextFieldValue = formatPriceTextFieldValue(
-                                    targetPriceTextFieldValue,
-                                    newValue,
-                                    digitType
-                                )
-                            },
-                            label = { Text(stringResource(R.string.alarm_target_price)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Done
-                            ),
-                            textStyle = LocalTextStyle.current.copy(
-                                fontFamily = getFontFamilyForText(),
-                                fontWeight = FontWeight.SemiBold
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(adaptiveDp(24f))
+                        AlarmPriceSegmentedInput(
+                            state = targetPriceState,
+                            digitType = digitType,
+                            label = stringResource(R.string.alarm_target_price),
+                            unitLabel = unitLabel
                         )
 
                         Spacer(modifier = Modifier.height(adaptiveDp(12f)))
@@ -537,7 +523,7 @@ fun AssetDetailDialog(
                         )
                         Button(
                             onClick = {
-                                val price = parseTargetPrice(targetPriceTextFieldValue.text)
+                                val price = parseTargetPrice(targetPriceState.text.toString())
                                 if (price == null || price <= 0.0) {
                                     HapticUtils.vibrate(context, HapticType.ERROR)
                                     Toast.makeText(
