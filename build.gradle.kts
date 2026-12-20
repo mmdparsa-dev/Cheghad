@@ -6,4 +6,4 @@ plugins {
 }
 
 group = "com.mmdparsadev.cheghad"
-version = "1.1.6"
+version = "1.1.7 - Stable"
