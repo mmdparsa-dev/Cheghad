@@ -1,3 +1,54 @@
+## [v1.1.7 - Stable] - 2026-12-20
+
+# 🚀 نسسسسسخه جدیییییدددددد!
+## تغییرات:
+
+- بازطراحی کامل صفحه‌ی خوش‌آمدگویی در ۴ مرحله با نوار پیشرفت نرم و طراحی مدرن Material 3 Expressive، جوری که از همون لحظه‌ی اول حس خیلی روان‌تر و تمیزتری بده
+- امکان انتخاب زبان (فارسی / انگلیسی) با فهرست‌های یکپارچه و شکیل (`SegmentedListItem`) و تغییر لحظه‌ای زبان و جهت صفحه (راست‌به‌چپ / چپ‌به‌راست) بدون نیاز به ری‌استارت کردن اپ
+- اضافه شدن اسلایدر (Carousel) چنداندازه‌ی معرفی امکانات اپ در صفحه‌ی خوش‌آمدگویی؛ با اسکرول کردن کارت‌ها، سایزشون نرم تغییر می‌کنه و تیتر و توضیح بالای صفحه هم هماهنگ با کارت عوض می‌شن
+- اضافه شدن بخش شخصی‌سازی سریع در صفحه‌ی خوش‌آمدگویی برای انتخاب همزمان تم (سیستم / تاریک / روشن با پیش‌نمایش زنده)، نوع تقویم (شمسی / میلادی) و فعال یا غیرفعال کردن بخش اخبار با دکمه‌های متصل (`ButtonGroup`)
+- پشتیبانی کامل‌تر از Android TV در جریان خوش‌آمدگویی، دکمه‌ها و کنترل‌های صفحه‌ی اصلی و تکنیکال با نمایش واضح فوکوس کنترل تلویزیون
+- یکپارچه‌سازی ظاهر لیست هشدارهای ارز در صفحه‌ی هشدارها با `SegmentedListItem` رسمی Material 3 و مرتب‌تر شدن نمایش وضعیت فعال/غیرفعال و دکمه‌های ویرایش و حذف
+- بازطراحی فیلد وارد کردن و ویرایش قیمت هشدار با `SegmentedListItem` و ورودی عددی مدرن‌تر؛ حالا با لمس هر جای کادر فوکوس می‌شه، واحد ارز واضح نمایش داده می‌شه و حذف هوشمند کاماها هم مثل قبل عالی کار می‌کنه
+- تبدیل دکمه‌ی ورود به تحلیل تکنیکال داخل باتم‌شیت جزئیات ارز به `SegmentedListItem` شکیل‌تر و حذف میانبر اضافی ورود به نمودار تکنیکال از صفحه‌ی هشدارها برای خلوت‌تر و تمرکزیافته‌تر شدن این صفحه
+- نوسازی کامل ردیف‌های دکمه‌ای نمودار تکنیکال با `ButtonGroup` / `ToggleButton` متصل Material 3: دکمه‌های بازه‌ی زمانی، دکمه‌های چندانتخابی `EMA` و میانبرهای آماده (`۲۵ + ۲۰۰`، `همه`، `خاموش`)، ابزارهای رسم و تب‌های ۱ تا ۵ بازارها
+- ثابت موندن دکمه‌های «بازگردانی (Undo)» و «پاک کردن (Clear)» در نوار ابزار رسم نمودار تکنیکال، تا حتی موقع اسکرول کردن بین ابزارها همیشه جلوی دست باشن
+- رفع کرش هنگام باز کردن برنامه و صفحه‌ی نمودار تکنیکال (مربوط به تداخل اسکرول افقی در نوار دکمه‌های `EMA`) و اطمینان از اجرای روان روی گوشی واقعی
+- ساده‌سازی تنظیمات «اعلان زنده» با حذف بخش تکراری بازه‌ی به‌روزرسانی پس‌زمینه؛ از این به بعد اعلان زنده دقیقاً از همون بازه‌ی زمانی تنظیم‌شده در بخش «به‌روزرسانی خودکار» استفاده می‌کنه
+- ارتقای اساسی ویبره و بازخورد لمسی (Haptics) در کل اپ! حالا گوشی‌هایی که موتور ویبره‌ی متغیر (LRA) دارن دیگه یک ویبره‌ی خشک و یکنواخت حس نمی‌کنن و هر حرکت حس خاص خودش رو داره
+- تقویت محسوس شدت ویبره و متمایز شدن بازخوردها بر اساس نوع کار: تیک ملایم برای جابه‌جایی بین تب‌ها و خاموش کردن، کلیک قوی برای روشن کردن سوئیچ‌ها و دکمه‌ی «بعدی»، ضربه‌ی سنگین برای حذف هشدار و شروع درگ، الگوی سه‌ضربه‌ای شاد برای ثبت موفق و الگوی هشدار واضح برای قیمت نامعتبر
+- حفظ کامل کیفیت نمایش فونت پیش‌فرض اپ (`Google Sans Vazirmatn Rounded`) و وزن‌های مختلفش در صفحه‌ی خوش‌آمدگویی و بخش‌های جدید
+- به‌روزرسانی تنظیمات بسته‌بندی زبان در App Bundle تا حتی در نصب از استور هم تغییر لحظه‌ای فارسی و انگلیسی بدون کمبود ترجمه انجام بشه
+- پاک‌سازی کامل کدهای بلااستفاده، حذف رشته‌ها و مسیرهای قدیمی، بهبود خوانایی کدها و رفع وارنینگ‌های کامپایلر و Lint در کل پروژه و تست‌ها
+- به‌روزرسانی وابستگی‌های اصلی پروژه (`activityCompose`، `coreKtx` و `KSP`) و بهبود تنظیمات Gradle و NDK برای بیلد و خروجی پایدارتر
+- به‌روزرسانی راهنماها (`README`، `README.fa.md` و `CHANGELOG.md`) و تنظیمات پایپ‌لاین بررسی لایسنس‌ها
+
+-----
+
+# NEEEWWW VEERRRSSSIIIIOOONNNNNNNN🚀
+## The Changes:
+
+- Completely redesigned the Welcome experience into a smooth 4-step Material 3 Expressive flow with an animated top progress bar, making first launch feel way cleaner and more modern
+- Added a clean language picker (`SegmentedListItem`) for Persian and English with instant live switching of both text and layout direction (`RTL` / `LTR`) — no restart required
+- Added a multi-browse Carousel (`HorizontalMultiBrowseCarousel`) in the Welcome flow that smoothly resizes feature cards as you scroll while dynamically updating the header title and description
+- Added a quick customization step on first launch using connected `ButtonGroup` controls for Theme (Device / Dark / Light with live preview), Calendar (Gregorian / Jalali), and turning News on or off
+- Improved Android TV support across the Welcome flow and updated controls, keeping D-pad focus highlights clear and navigation effortless
+- Upgraded the currency alerts list in the Alarms screen to official Material 3 `SegmentedListItem` cards with cleaner placement for active/inactive badges and edit/delete actions
+- Replaced the target price input field in both alert creation and editing with a sleek `SegmentedListItem` powered by Compose's modern `TextFieldState` input — tap anywhere on the row to type, see the asset unit clearly, and keep smart comma-backspace editing
+- Updated the Technical Chart button inside the asset detail bottom sheet to `SegmentedListItem`, and removed the redundant technical chart shortcut from the Alarms screen to keep Alerts focused and uncluttered
+- Modernized all major button rows in the Technical Chart with connected Material 3 `ButtonGroup` / `ToggleButton` components: timeframes, multi-select `EMA` indicators and presets (`25 + 200`, `All`, `Off`), drawing tools, and market tabs (`1`–`5`)
+- Pinned the `Undo` and `Clear` buttons at the end of the drawing toolbar so they stay visible and reachable while scrolling through drawing tools
+- Fixed a crash on launch / technical chart caused by nested horizontal scrolling in the `EMA` controls bar, verified directly on a real device (`SM_S711B`) with zero crashes
+- Simplified Live Notification settings by removing the duplicate background refresh interval picker; Live Updates now cleanly follow your single background interval under Auto-Update
+- Major haptic feedback upgrade across the entire app! Devices with linear/variable haptic motors now get crisp, native hardware primitives (`Composition` APIs on Android 11+/12+) instead of a single flat buzz
+- Boosted haptic strength and differentiated feedback by context: subtle tick for tab switches and turning toggles off, crisp click for turning toggles on and moving forward, weighty thud for deleting alarms and starting drags, ascending celebration for saves/completions, and a distinct alert pattern for invalid input
+- Kept the default app font (`Google Sans Vazirmatn Rounded`) and expressive weight hierarchy consistent across the redesigned Welcome flow and updated screens
+- Disabled App Bundle language splitting so both Persian and English resources are always available for instant in-app language switching
+- Removed dead code, unused endpoints and strings, cleaned up formatting, and cleared Kotlin compiler and Android Lint warnings across the app and test suites
+- Updated core dependencies (`activityCompose`, `coreKtx`, and `KSP`) along with Gradle/NDK configuration for smoother and cleaner builds
+- Refreshed documentation (`README`, `README.fa.md`, and `CHANGELOG.md`) and updated the license-check CI workflow
+
+
 ## [v1.1.6 - Stable] - 2026-12-15
 
 # 🚀 نسسسسسخه جدیییییدددددد!
