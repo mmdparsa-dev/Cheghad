@@ -394,12 +394,14 @@ fun EditAlarmDialog(
                     onClick = {
                         val price = parseTargetPrice(targetPriceState.text.toString())
                         if (price == null || price <= 0.0) {
+                            HapticUtils.vibrate(context, HapticType.ERROR)
                             Toast.makeText(
                                 context,
                                 resources.getString(R.string.alarm_invalid_price),
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
+                            HapticUtils.vibrate(context, HapticType.SUCCESS)
                             onSaveAlarm(
                                 alarm.copy(
                                     targetPrice = price,
@@ -694,7 +696,7 @@ fun AlarmItemCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TvFocusableIconButton(
                     onClick = {
-                        HapticUtils.vibrate(context, HapticType.LIGHT)
+                        HapticUtils.vibrate(context, HapticType.MEDIUM)
                         onEdit()
                     },
                     modifier = Modifier.size(36.dp)
@@ -709,7 +711,7 @@ fun AlarmItemCard(
 
                 TvFocusableIconButton(
                     onClick = {
-                        HapticUtils.vibrate(context, HapticType.LIGHT)
+                        HapticUtils.vibrate(context, HapticType.HEAVY)
                         onDelete()
                     },
                     modifier = Modifier.size(36.dp)

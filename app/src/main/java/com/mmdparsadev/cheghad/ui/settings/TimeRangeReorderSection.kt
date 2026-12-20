@@ -187,7 +187,7 @@ fun TimeRangeReorderSection(
                                                     activeDragY = yAnim.value
                                                     draggedId = range.id
                                                     lastMovedId = range.id
-                                                    HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                                    HapticUtils.vibrate(context, HapticType.HEAVY)
                                                 },
                                                 onDrag = { change, dragAmount ->
                                                     change.consume()

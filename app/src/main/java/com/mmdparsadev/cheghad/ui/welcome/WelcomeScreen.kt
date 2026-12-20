@@ -277,10 +277,11 @@ fun WelcomeScreen(
                             currentStep = 3
                         },
                         onNext = {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
                             if (currentStep < TOTAL_STEPS - 1) {
+                                HapticUtils.vibrate(context, HapticType.MEDIUM)
                                 currentStep++
                             } else {
+                                HapticUtils.vibrate(context, HapticType.SUCCESS)
                                 onComplete(
                                     selectedLang,
                                     selectedTheme,

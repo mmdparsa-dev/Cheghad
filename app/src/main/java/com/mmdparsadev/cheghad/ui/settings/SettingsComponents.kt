@@ -173,7 +173,7 @@ internal fun SegmentedSwitchListItem(
     SegmentedListItem(
         checked = isChecked,
         onCheckedChange = { checked ->
-            HapticUtils.vibrate(context, HapticType.LIGHT)
+            HapticUtils.vibrate(context, if (checked) HapticType.MEDIUM else HapticType.LIGHT)
             onCheckedChange(checked)
         },
         shapes = itemShapes,

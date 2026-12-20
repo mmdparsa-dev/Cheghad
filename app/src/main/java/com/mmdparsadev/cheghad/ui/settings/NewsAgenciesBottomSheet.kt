@@ -125,7 +125,7 @@ fun NewsAgenciesBottomSheet(
                         buttonGroupContent = {
                             FilledTonalButton(
                                 onClick = {
-                                    HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                    HapticUtils.vibrate(context, HapticType.SUCCESS)
                                     onDisabledNewsAgenciesChanged(emptySet())
                                 },
                                 interactionSource = interactionSource,
@@ -159,7 +159,7 @@ fun NewsAgenciesBottomSheet(
                             DropdownMenuItem(
                                 text = { Text(enableAllLabel) },
                                 onClick = {
-                                    HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                    HapticUtils.vibrate(context, HapticType.SUCCESS)
                                     onDisabledNewsAgenciesChanged(emptySet())
                                     state.dismiss()
                                 }
@@ -170,7 +170,7 @@ fun NewsAgenciesBottomSheet(
                         buttonGroupContent = {
                             FilledTonalButton(
                                 onClick = {
-                                    HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                    HapticUtils.vibrate(context, HapticType.HEAVY)
                                     onDisabledNewsAgenciesChanged(agencies.map { it.id }.toSet())
                                 },
                                 interactionSource = interactionSource1,
@@ -210,7 +210,7 @@ fun NewsAgenciesBottomSheet(
                             DropdownMenuItem(
                                 text = { Text(disableAllLabel) },
                                 onClick = {
-                                    HapticUtils.vibrate(context, HapticType.MEDIUM)
+                                    HapticUtils.vibrate(context, HapticType.HEAVY)
                                     onDisabledNewsAgenciesChanged(agencies.map { it.id }.toSet())
                                     state.dismiss()
                                 }

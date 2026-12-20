@@ -621,11 +621,11 @@ fun BentoGrid(
                             rowConfig = rowConfig,
                             isTv = isTv,
                             onToggleColor = {
-                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                HapticUtils.vibrate(context, HapticType.MEDIUM)
                                 onRowColorToggled(rowConfig.id, !rowConfig.isColored)
                             },
                             onToggleMerge = {
-                                HapticUtils.vibrate(context, HapticType.LIGHT)
+                                HapticUtils.vibrate(context, HapticType.MEDIUM)
                                 onRowMergeToggled(rowConfig.id, !rowConfig.isMerged)
                             }
                         )
