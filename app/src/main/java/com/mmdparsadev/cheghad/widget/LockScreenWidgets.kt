@@ -46,7 +46,6 @@ import kotlin.math.min
 import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
 
 private fun fixedColorProvider(color: Color): ColorProvider = object : ColorProvider {
-    override fun getColor(context: Context): Color = color
 }
 
 class MinimalBadgeWidgetReceiver : GlanceAppWidgetReceiver() {
