@@ -1,60 +1,63 @@
 package com.mmdparsadev.cheghad.ui.welcome
 
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.SettingsSuggest
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults.drawStopIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
-import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
 import com.mmdparsadev.cheghad.ui.components.adaptiveDp
 import com.mmdparsadev.cheghad.ui.components.adaptiveSp
 import com.mmdparsadev.cheghad.ui.components.isTvDevice
@@ -62,252 +65,231 @@ import com.mmdparsadev.cheghad.ui.rememberTvFocusState
 import com.mmdparsadev.cheghad.ui.theme.getFontFamilyForText
 import com.mmdparsadev.cheghad.utils.HapticType
 import com.mmdparsadev.cheghad.utils.HapticUtils
+import java.util.Locale
+
+private const val TOTAL_STEPS = 4
+
+internal data class WelcomeStrings(
+    val langHeading: String,
+    val langPersian: String,
+    val langEnglish: String,
+    val featurePricesTitle: String,
+    val featurePricesDesc: String,
+    val featureChartsTitle: String,
+    val featureChartsDesc: String,
+    val featureAlertsTitle: String,
+    val featureAlertsDesc: String,
+    val featureNewsTitle: String,
+    val featureNewsDesc: String,
+    val customizeTitle: String,
+    val themeTitle: String,
+    val themeDevice: String,
+    val themeDark: String,
+    val themeLight: String,
+    val calendarTitle: String,
+    val calendarGregorian: String,
+    val calendarJalali: String,
+    val newsTitle: String,
+    val yes: String,
+    val noThanks: String,
+    val readyTitle: String,
+    val next: String,
+    val back: String,
+    val skip: String,
+    val finish: String
+)
 
 @Composable
-fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
+private fun rememberWelcomeStrings(langCode: String): WelcomeStrings {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration, langCode) {
+        val localizedConfig = Configuration(configuration).apply {
+            setLocale(Locale.forLanguageTag(langCode))
+        }
+        val res = context.createConfigurationContext(localizedConfig).resources
+        WelcomeStrings(
+            langHeading = res.getString(R.string.welcome_lang_heading),
+            langPersian = res.getString(R.string.persian),
+            langEnglish = res.getString(R.string.english),
+            featurePricesTitle = res.getString(R.string.welcome_feature_prices_title),
+            featurePricesDesc = res.getString(R.string.welcome_feature_prices_desc),
+            featureChartsTitle = res.getString(R.string.welcome_feature_charts_title),
+            featureChartsDesc = res.getString(R.string.welcome_feature_charts_desc),
+            featureAlertsTitle = res.getString(R.string.welcome_feature_alerts_title),
+            featureAlertsDesc = res.getString(R.string.welcome_feature_alerts_desc),
+            featureNewsTitle = res.getString(R.string.welcome_feature_news_title),
+            featureNewsDesc = res.getString(R.string.welcome_feature_news_desc),
+            customizeTitle = res.getString(R.string.welcome_customize_title),
+            themeTitle = res.getString(R.string.welcome_theme_title),
+            themeDevice = res.getString(R.string.welcome_theme_device),
+            themeDark = res.getString(R.string.welcome_theme_dark),
+            themeLight = res.getString(R.string.welcome_theme_light),
+            calendarTitle = res.getString(R.string.welcome_calendar_title),
+            calendarGregorian = res.getString(R.string.calendar_gregorian),
+            calendarJalali = res.getString(R.string.calendar_jalali),
+            newsTitle = res.getString(R.string.welcome_news_title),
+            yes = res.getString(R.string.welcome_yes),
+            noThanks = res.getString(R.string.welcome_no_thanks),
+            readyTitle = res.getString(R.string.welcome_ready_title),
+            next = res.getString(R.string.welcome_next),
+            back = res.getString(R.string.welcome_back),
+            skip = res.getString(R.string.welcome_skip),
+            finish = res.getString(R.string.welcome_finish)
+        )
+    }
+}
+
+@Composable
+fun WelcomeScreen(
+    onComplete: (
+        lang: String,
+        theme: String,
+        calendarType: String,
+        newsEnabled: Boolean
+    ) -> Unit,
+    onThemePreview: ((String) -> Unit)? = null
+) {
     val context = LocalContext.current
     val isTv = isTvDevice()
-    var selectedLang by remember { mutableStateOf("fa") }
-    var selectedTheme by remember { mutableStateOf("system") }
-    val scrollState = rememberScrollState()
+    val motionScheme = MaterialTheme.motionScheme
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .then(if (!isTv) Modifier.navigationBarsPadding() else Modifier),
-            contentAlignment = Alignment.Center
-        ) {
-            val cardMaxHeight = maxHeight - adaptiveDp(if (isTv) 16f else 32f)
-            Card(
+    var currentStep by rememberSaveable { mutableIntStateOf(0) }
+    var selectedLang by rememberSaveable { mutableStateOf("fa") }
+    var selectedTheme by rememberSaveable { mutableStateOf("system") }
+    var selectedCalendar by rememberSaveable { mutableStateOf("jalali") }
+    var newsEnabled by rememberSaveable { mutableStateOf(true) }
+
+    val strings = rememberWelcomeStrings(selectedLang)
+    val layoutDirection = if (selectedLang == "fa") LayoutDirection.Rtl else LayoutDirection.Ltr
+
+    val targetProgress = when (currentStep) {
+        0 -> 0.02f
+        1 -> 1f / 3f
+        2 -> 2f / 3f
+        else -> 1f
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "welcomeProgress"
+    )
+
+    BackHandler(enabled = currentStep > 0) {
+        currentStep = (currentStep - 1).coerceAtLeast(0)
+    }
+
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background
+        ) { innerPadding ->
+            Box(
                 modifier = Modifier
-                    .then(
-                        if (isTv) Modifier
-                            .widthIn(max = 580.dp)
-                            .fillMaxWidth(0.75f)
-                        else Modifier.fillMaxWidth(0.92f)
-                    )
-                    .heightIn(max = cardMaxHeight)
-                    .padding(if (isTv) 8.dp else adaptiveDp(16f)),
-                shape = RoundedCornerShape(adaptiveDp(32f)),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = adaptiveDp(6f)),
-                border = BorderStroke(adaptiveDp(1f), MaterialTheme.colorScheme.outlineVariant)
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .then(if (!isTv) Modifier.navigationBarsPadding() else Modifier),
+                contentAlignment = Alignment.Center
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                        .padding(if (isTv) 20.dp else adaptiveDp(28f)),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .fillMaxSize()
+                        .then(if (isTv) Modifier.widthIn(max = 760.dp) else Modifier)
+                        .padding(
+                            horizontal = if (isTv) 48.dp else adaptiveDp(24f),
+                            vertical = if (isTv) 20.dp else adaptiveDp(16f)
+                        )
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(if (isTv) 52.dp else adaptiveDp(80f))
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(if (isTv) 28.dp else adaptiveDp(44f))
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(if (isTv) 10.dp else adaptiveDp(20f)))
-
-                    Text(
-                        text = "چقد",
-                        fontSize = adaptiveSp(28f),
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText()
-                    )
-
-                    Spacer(modifier = Modifier.height(adaptiveDp(6f)))
-
-                    val welcomeTitle = stringResource(R.string.welcome_title)
-                    Text(
-                        text = welcomeTitle,
-                        fontSize = adaptiveSp(16f),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontFamily = getFontFamilyForText()
-                    )
-
-                    Spacer(modifier = Modifier.height(adaptiveDp(6f)))
-
-                    val welcomeDesc = stringResource(R.string.welcome_desc)
-                    Text(
-                        text = welcomeDesc,
-                        fontSize = adaptiveSp(13f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        fontFamily = getFontFamilyForText()
-                    )
-
-                    Spacer(modifier = Modifier.height(if (isTv) 10.dp else adaptiveDp(28f)))
-
-                    Text(
-                        text = "زبان مورد نظر خود را انتخاب کنید / Select Language",
-                        fontSize = adaptiveSp(12f),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                    )
-
-                    Spacer(modifier = Modifier.height(if (isTv) 8.dp else adaptiveDp(12f)))
-
-                    if (isTv) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            LanguageOptionCard(
-                                flag = "🇮🇷",
-                                title = stringResource(R.string.persian),
-                                subtitle = "فارسی",
-                                selected = selectedLang == "fa",
-                                onSelect = {
-                                    HapticUtils.vibrate(context, HapticType.LIGHT)
-                                    selectedLang = "fa"
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                            LanguageOptionCard(
-                                flag = "🇬🇧",
-                                title = stringResource(R.string.english),
-                                subtitle = "English",
-                                selected = selectedLang == "en",
-                                onSelect = {
-                                    HapticUtils.vibrate(context, HapticType.LIGHT)
-                                    selectedLang = "en"
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    } else {
-                        LanguageOptionCard(
-                            flag = "🇮🇷",
-                            title = stringResource(R.string.persian),
-                            subtitle = "فارسی",
-                            selected = selectedLang == "fa",
-                            onSelect = {
-                                HapticUtils.vibrate(context, HapticType.LIGHT)
-                                selectedLang = "fa"
-                            }
-                        )
-
-                        Spacer(modifier = Modifier.height(adaptiveDp(12f)))
-
-                        LanguageOptionCard(
-                            flag = "🇬🇧",
-                            title = stringResource(R.string.english),
-                            subtitle = "English",
-                            selected = selectedLang == "en",
-                            onSelect = {
-                                HapticUtils.vibrate(context, HapticType.LIGHT)
-                                selectedLang = "en"
-                            }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(adaptiveDp(20f)))
-                    Text(
-                        text = "پوسته / Theme",
-                        fontSize = adaptiveSp(12f),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                    )
-                    Spacer(modifier = Modifier.height(adaptiveDp(12f)))
-
-                    val themeOptions =
-                        listOf("system" to "سیستم", "light" to "روشن", "dark" to "تاریک")
-                    val themeIcons = listOf(
-                        Icons.Default.SettingsSuggest,
-                        Icons.Default.LightMode,
-                        Icons.Default.DarkMode
-                    )
-
-                    ExpressiveConnectedButtonGroup(
-                        itemsCount = themeOptions.size,
-                        selectedIndex = themeOptions.indexOfFirst { it.first == selectedTheme }
-                            .coerceAtLeast(0),
-                        onSelect = { selectedTheme = themeOptions[it].first }
-                    ) { index, isSelected ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = themeIcons[index],
-                                contentDescription = null,
-                                tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(adaptiveDp(16f))
-                            )
-                            Spacer(modifier = Modifier.width(adaptiveDp(6f)))
-                            Text(
-                                text = themeOptions[index].second,
-                                fontSize = adaptiveSp(12f),
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(if (isTv) 12.dp else adaptiveDp(28f)))
-
-                    val continueLabel = stringResource(R.string.continue_btn)
-                    (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
-                        isTv = isTv,
-                        focusedScale = 1.03f,
-                        focusedBorderWidth = 2.5.dp,
-                        unfocusedBorderWidth = 0.dp,
-                        focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
-                        unfocusedBorderColor = Color.Transparent
-                    )
-                    Button(
-                        onClick = {
-                            HapticUtils.vibrate(context, HapticType.LIGHT)
-                            onComplete(selectedLang, selectedTheme)
-                        },
-                        interactionSource = interactionSource,
-                        border = if (isFocused) BorderStroke(
-                            borderWidth,
-                            borderColor
-                        ) else null,
+                    val primaryColor = MaterialTheme.colorScheme.primary
+                    val progressTrackHeight = adaptiveDp(4f)
+                    val progressGapSize = if (currentStep == TOTAL_STEPS - 1) 0.dp else adaptiveDp(4f)
+                    LinearProgressIndicator(
+                        progress = { animatedProgress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(adaptiveDp(52f))
-                            .zIndex(if (isFocused) 2f else 0f)
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            },
-                        shape = RoundedCornerShape(adaptiveDp(20f)),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = adaptiveDp(2f))
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = continueLabel,
-                                fontSize = adaptiveSp(16f),
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = getFontFamilyForText()
+                            .padding(top = adaptiveDp(8f), bottom = if (isTv) 12.dp else adaptiveDp(20f))
+                            .height(progressTrackHeight),
+                        color = primaryColor,
+                        trackColor = MaterialTheme.colorScheme.primaryContainer,
+                        strokeCap = StrokeCap.Round,
+                        gapSize = progressGapSize,
+                        drawStopIndicator = {
+                            if (currentStep < TOTAL_STEPS - 1) {
+                                drawStopIndicator(
+                                    drawScope = this,
+                                    stopSize = progressTrackHeight,
+                                    color = primaryColor,
+                                    strokeCap = StrokeCap.Round
+                                )
+                            }
+                        }
+                    )
+
+                    AnimatedContent(
+                        targetState = currentStep,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        transitionSpec = {
+                            val dir = if (targetState > initialState) 1 else -1
+                            (slideInHorizontally(motionScheme.defaultSpatialSpec()) { it / 4 * dir } +
+                                fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                                (slideOutHorizontally(motionScheme.fastSpatialSpec()) { -it / 4 * dir } +
+                                    fadeOut(motionScheme.fastEffectsSpec()))
+                        },
+                        label = "welcomeStepTransition"
+                    ) { step ->
+                        when (step) {
+                            0 -> WelcomeLanguageStep(
+                                strings = strings,
+                                selectedLang = selectedLang,
+                                onLanguageSelected = { lang ->
+                                    selectedLang = lang
+                                    selectedCalendar = if (lang == "fa") "jalali" else "gregorian"
+                                }
                             )
-                            Spacer(modifier = Modifier.width(adaptiveDp(8f)))
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                modifier = Modifier.size(adaptiveDp(20f))
+                            1 -> WelcomeFeaturesStep(strings = strings)
+                            2 -> WelcomeCustomizeStep(
+                                strings = strings,
+                                selectedTheme = selectedTheme,
+                                selectedCalendar = selectedCalendar,
+                                newsEnabled = newsEnabled,
+                                onThemeSelected = { mode ->
+                                    selectedTheme = mode
+                                    onThemePreview?.invoke(mode)
+                                },
+                                onCalendarSelected = { selectedCalendar = it },
+                                onNewsEnabledSelected = { newsEnabled = it }
                             )
+                            else -> WelcomeReadyStep(strings = strings)
                         }
                     }
+
+                    WelcomeBottomBar(
+                        currentStep = currentStep,
+                        strings = strings,
+                        isTv = isTv,
+                        onBack = {
+                            HapticUtils.vibrate(context, HapticType.LIGHT)
+                            currentStep = (currentStep - 1).coerceAtLeast(0)
+                        },
+                        onSkip = {
+                            HapticUtils.vibrate(context, HapticType.LIGHT)
+                            currentStep = 3
+                        },
+                        onNext = {
+                            HapticUtils.vibrate(context, HapticType.LIGHT)
+                            if (currentStep < TOTAL_STEPS - 1) {
+                                currentStep++
+                            } else {
+                                onComplete(
+                                    selectedLang,
+                                    selectedTheme,
+                                    selectedCalendar,
+                                    newsEnabled
+                                )
+                            }
+                        }
+                    )
                 }
             }
         }
@@ -315,75 +297,122 @@ fun WelcomeScreen(onComplete: (lang: String, theme: String) -> Unit) {
 }
 
 @Composable
-private fun LanguageOptionCard(
-    flag: String,
-    title: String,
-    subtitle: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
+private fun WelcomeBottomBar(
+    currentStep: Int,
+    strings: WelcomeStrings,
+    isTv: Boolean,
+    onBack: () -> Unit,
+    onSkip: () -> Unit,
+    onNext: () -> Unit
 ) {
-    val isTv = isTvDevice()
+    val fontFamily = getFontFamilyForText()
+    val actionLabel = if (currentStep == TOTAL_STEPS - 1) strings.finish else strings.next
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = adaptiveDp(12f), bottom = if (isTv) 4.dp else adaptiveDp(8f)),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        if (currentStep > 0) {
+            WelcomeTextAction(
+                label = strings.back,
+                isTv = isTv,
+                onClick = onBack
+            )
+        } else {
+            Spacer(modifier = Modifier.width(1.dp))
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(adaptiveDp(6f))
+        ) {
+            if (currentStep == 2) {
+                WelcomeTextAction(
+                    label = strings.skip,
+                    isTv = isTv,
+                    onClick = onSkip
+                )
+            }
+
+            (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
+                isTv = isTv,
+                focusedScale = 1.05f,
+                focusedBorderWidth = 2.5.dp,
+                unfocusedBorderWidth = 0.dp,
+                focusedBorderColor = MaterialTheme.colorScheme.inversePrimary,
+                unfocusedBorderColor = Color.Transparent
+            )
+
+            Button(
+                onClick = onNext,
+                interactionSource = interactionSource,
+                shape = CircleShape,
+                border = if (isFocused) BorderStroke(borderWidth, borderColor) else null,
+                contentPadding = PaddingValues(
+                    horizontal = if (isTv) 22.dp else adaptiveDp(20f),
+                    vertical = if (isTv) 12.dp else adaptiveDp(12f)
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+                modifier = Modifier
+                    .zIndex(if (isFocused) 2f else 0f)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(if (isTv) 20.dp else adaptiveDp(18f))
+                )
+                Spacer(modifier = Modifier.width(adaptiveDp(8f)))
+                Text(
+                    text = actionLabel,
+                    fontSize = if (isTv) 15.sp else adaptiveSp(14f),
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = fontFamily,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WelcomeTextAction(
+    label: String,
+    isTv: Boolean,
+    onClick: () -> Unit
+) {
     (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
         isTv = isTv,
-        focusedScale = 1.03f,
-        focusedBorderWidth = 2.5.dp,
-        unfocusedBorderWidth = if (selected) adaptiveDp(2f) else adaptiveDp(1f),
-        unfocusedBorderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(
-            alpha = 0.5f
-        )
+        focusedScale = 1.05f,
+        focusedBorderWidth = 2.dp,
+        unfocusedBorderWidth = 0.dp,
+        unfocusedBorderColor = Color.Transparent
     )
-    Card(
-        onClick = onSelect,
+    TextButton(
+        onClick = onClick,
         interactionSource = interactionSource,
-        shape = RoundedCornerShape(adaptiveDp(24f)),
-        colors = CardDefaults.cardColors(
-            containerColor = when {
-                isFocused -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                else -> Color.Transparent
-            }
-        ),
-        border = BorderStroke(borderWidth, borderColor),
-        modifier = modifier
-            .fillMaxWidth()
+        shape = CircleShape,
+        border = if (isFocused) BorderStroke(borderWidth, borderColor) else null,
+        modifier = Modifier
             .zIndex(if (isFocused) 2f else 0f)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveDp(18f), vertical = adaptiveDp(12f)),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(flag, fontSize = adaptiveSp(22f))
-                Spacer(modifier = Modifier.width(adaptiveDp(14f)))
-                Column {
-                    Text(
-                        text = title,
-                        fontSize = adaptiveSp(16f),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = getFontFamilyForText()
-                    )
-                    Text(
-                        text = subtitle,
-                        fontSize = adaptiveSp(12f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontFamily = getFontFamilyForText()
-                    )
-                }
-            }
-            RadioButton(
-                selected = selected,
-                onClick = null,
-                colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
-            )
-        }
+        Text(
+            text = label,
+            fontSize = if (isTv) 15.sp else adaptiveSp(14f),
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            fontFamily = getFontFamilyForText(),
+            maxLines = 1
+        )
     }
 }

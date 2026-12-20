@@ -249,25 +249,52 @@ class TvOptimizationRobolectricTest {
     fun welcomeScreen_selectsLanguageAndCompletesInTvMode() {
         var completedLang: String? = null
         var completedTheme: String? = null
+        var completedCalendar: String? = null
+        var completedNews: Boolean? = null
         val englishLabel = appContext.getString(R.string.english)
-        val continueLabel = appContext.getString(R.string.continue_btn)
+        val nextLabel = appContext.getString(R.string.welcome_next)
+        val finishLabel = appContext.getString(R.string.welcome_finish)
+        val darkLabel = appContext.getString(R.string.welcome_theme_dark)
+        val noThanksLabel = appContext.getString(R.string.welcome_no_thanks)
 
         composeTestRule.setContent {
             MaterialTheme {
-                WelcomeScreen(onComplete = { lang, theme ->
+                WelcomeScreen(onComplete = { lang, theme, calendar, newsEnabled ->
                     completedLang = lang
                     completedTheme = theme
+                    completedCalendar = calendar
+                    completedNews = newsEnabled
                 })
             }
         }
         composeTestRule.waitForIdle()
 
+        // Step 1: pick English -> strings switch live to English
         composeTestRule.onNodeWithText(englishLabel).performScrollTo().performClick()
-        composeTestRule.onNodeWithText(continueLabel).performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(nextLabel).performClick()
+        composeTestRule.waitForIdle()
+
+        // Step 2: carousel step shows active feature header and advances
+        composeTestRule.onNodeWithText(appContext.getString(R.string.welcome_feature_prices_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(nextLabel).performClick()
+        composeTestRule.waitForIdle()
+
+        // Step 3: customize theme & news
+        composeTestRule.onNodeWithText(darkLabel).performScrollTo().performClick()
+        composeTestRule.onNodeWithText(noThanksLabel).performScrollTo().performClick()
+        composeTestRule.onNodeWithText(nextLabel).performClick()
+        composeTestRule.waitForIdle()
+
+        // Step 4: ready -> finish
+        composeTestRule.onNodeWithText(finishLabel).performClick()
         composeTestRule.waitForIdle()
 
         assertEquals("en", completedLang)
-        assertEquals("system", completedTheme)
+        assertEquals("dark", completedTheme)
+        assertEquals("gregorian", completedCalendar)
+        assertEquals(false, completedNews)
     }
 
     @Test

@@ -94,6 +94,13 @@ android {
         noCompress.add("ttf")
     }
 
+    bundle {
+        language {
+            @Suppress("UnstableApiUsage")
+            enableSplit = false
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

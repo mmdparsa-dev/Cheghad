@@ -347,9 +347,14 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     if (isFirstLaunch) {
                         WelcomeScreen(
-                            onComplete = { langCode, theme ->
+                            onThemePreview = { theme ->
+                                settingsViewModel.setThemeMode(theme)
+                            },
+                            onComplete = { langCode, theme, calendarType, newsEnabled ->
                                 settingsViewModel.setDigitType(if (langCode == "en") "en" else "fa")
                                 settingsViewModel.setThemeMode(theme)
+                                settingsViewModel.setCalendarType(calendarType)
+                                settingsViewModel.setNewsEnabled(newsEnabled)
                                 AppCompatDelegate.setApplicationLocales(
                                     LocaleListCompat.forLanguageTags(
                                         langCode

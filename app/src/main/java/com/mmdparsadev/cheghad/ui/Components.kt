@@ -34,6 +34,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonColors
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -145,6 +147,7 @@ fun ExpressiveConnectedButtonGroup(
     spacing: Dp = ButtonGroupDefaults.ConnectedSpaceBetween,
     height: Dp = 44.dp,
     scrollable: Boolean = false,
+    colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
     content: @Composable (index: Int, isSelected: Boolean) -> Unit
 ) {
     val isTv = isTvDevice()
@@ -201,6 +204,7 @@ fun ExpressiveConnectedButtonGroup(
                 checked = isSelected,
                 onCheckedChange = { onSelect(index) },
                 shapes = buttonShapes,
+                colors = colors,
                 interactionSource = interactionSource,
                 border = if (isFocused) {
                     BorderStroke(borderWidth, borderColor)
