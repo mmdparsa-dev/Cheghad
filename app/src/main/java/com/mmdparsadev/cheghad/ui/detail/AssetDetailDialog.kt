@@ -57,7 +57,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
@@ -65,6 +64,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.TimeRange
@@ -121,9 +121,9 @@ fun AssetDetailDialog(
 
     val points = historyPoints.ifEmpty {
         listOf(
-        item.currentPrice,
-        item.currentPrice
-    )
+            item.currentPrice,
+            item.currentPrice
+        )
     }
     val isJalali = calendarType == "jalali"
     val isEnglish = LocalLocale.current.platformLocale.language == "en"
@@ -387,7 +387,9 @@ fun AssetDetailDialog(
                             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         },
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        supportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        supportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                            alpha = 0.78f
+                        ),
                         trailingContentColor = MaterialTheme.colorScheme.primary
                     ),
                     interactionSource = if (isTv) techInteractionSource else null,

@@ -203,7 +203,10 @@ internal fun MultiEmaTogglesBar(
                     ),
                     interactionSource = interactionSource,
                     border = if (isFocused) BorderStroke(borderWidth, borderColor) else null,
-                    contentPadding = PaddingValues(horizontal = presetHorizontalPadding, vertical = 0.dp),
+                    contentPadding = PaddingValues(
+                        horizontal = presetHorizontalPadding,
+                        vertical = 0.dp
+                    ),
                     modifier = Modifier
                         .height(buttonHeight)
                         .zIndex(if (isFocused) 1f else 0f)

@@ -31,7 +31,6 @@ import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.color.ColorProvider as GlanceColorProvider
 import androidx.glance.unit.ColorProvider
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
@@ -45,6 +44,7 @@ import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.min
 import androidx.datastore.preferences.core.stringPreferencesKey as dsStringPreferencesKey
+import androidx.glance.color.ColorProvider as GlanceColorProvider
 
 private fun fixedColorProvider(color: Color): ColorProvider =
     GlanceColorProvider(day = color, night = color)

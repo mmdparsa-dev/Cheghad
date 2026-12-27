@@ -111,7 +111,8 @@ internal fun WelcomeLanguageStep(
             ) {
                 options.forEachIndexed { index, [code, label] ->
                     val isSelected = selectedLang == code
-                    val itemShapes = ListItemDefaults.segmentedShapes(index = index, count = options.size)
+                    val itemShapes =
+                        ListItemDefaults.segmentedShapes(index = index, count = options.size)
                     (val interactionSource, val isFocused, val scale, val borderWidth, val borderColor) = rememberTvFocusState(
                         isTv = isTv,
                         focusedScale = 1.02f,
@@ -132,7 +133,11 @@ internal fun WelcomeLanguageStep(
                                     }
                                     .then(
                                         if (isFocused) {
-                                            Modifier.border(borderWidth, borderColor, itemShapes.focusedShape)
+                                            Modifier.border(
+                                                borderWidth,
+                                                borderColor,
+                                                itemShapes.focusedShape
+                                            )
                                         } else {
                                             Modifier
                                         }
@@ -221,97 +226,97 @@ internal fun WelcomeFeaturesStep(
             verticalArrangement = Arrangement.Center
         ) {
             AnimatedContent(
-            targetState = activeIndex,
-            transitionSpec = {
-                (fadeIn(motionScheme.defaultEffectsSpec()) +
-                    slideInVertically(motionScheme.defaultSpatialSpec()) { it / 3 }) togetherWith
-                    (fadeOut(motionScheme.fastEffectsSpec()) +
-                        slideOutVertically(motionScheme.fastSpatialSpec()) { -it / 3 })
-            },
-            label = "welcomeFeatureHeader"
-        ) { index ->
-            Column(
+                targetState = activeIndex,
+                transitionSpec = {
+                    (fadeIn(motionScheme.defaultEffectsSpec()) +
+                            slideInVertically(motionScheme.defaultSpatialSpec()) { it / 3 }) togetherWith
+                            (fadeOut(motionScheme.fastEffectsSpec()) +
+                                    slideOutVertically(motionScheme.fastSpatialSpec()) { -it / 3 })
+                },
+                label = "welcomeFeatureHeader"
+            ) { index ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = adaptiveDp(12f)),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = titles[index],
+                        fontSize = if (isTv) 32.sp else adaptiveSp(38f),
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontFamily = fontFamily,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(adaptiveDp(10f)))
+                    Text(
+                        text = descriptions[index],
+                        fontSize = if (isTv) 15.sp else adaptiveSp(14f),
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontFamily = fontFamily,
+                        textAlign = TextAlign.Center,
+                        minLines = 2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(if (isTv) 20.dp else adaptiveDp(32f)))
+
+            HorizontalMultiBrowseCarousel(
+                state = carouselState,
+                preferredItemWidth = if (isTv) 320.dp else 268.dp,
+                itemSpacing = adaptiveDp(10f),
+                flingBehavior = CarouselDefaults.multiBrowseFlingBehavior(state = carouselState),
+                contentPadding = PaddingValues(horizontal = adaptiveDp(4f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = adaptiveDp(12f)),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = titles[index],
-                    fontSize = if (isTv) 32.sp else adaptiveSp(38f),
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontFamily = fontFamily,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(adaptiveDp(10f)))
-                Text(
-                    text = descriptions[index],
-                    fontSize = if (isTv) 15.sp else adaptiveSp(14f),
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontFamily = fontFamily,
-                    textAlign = TextAlign.Center,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(if (isTv) 20.dp else adaptiveDp(32f)))
-
-        HorizontalMultiBrowseCarousel(
-            state = carouselState,
-            preferredItemWidth = if (isTv) 320.dp else 268.dp,
-            itemSpacing = adaptiveDp(10f),
-            flingBehavior = CarouselDefaults.multiBrowseFlingBehavior(state = carouselState),
-            contentPadding = PaddingValues(horizontal = adaptiveDp(4f)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(if (isTv) 190.dp else adaptiveDp(224f))
-        ) { itemIndex ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .maskClip(MaterialTheme.shapes.extraLarge)
-            ) {
-                WelcomeCarouselPreview(feature = features[itemIndex])
-            }
-        }
-
-        if (isTv) {
-            Spacer(modifier = Modifier.height(14.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                FilledTonalIconButton(
-                    onClick = {
-                        val prev = (activeIndex - 1).coerceAtLeast(0)
-                        coroutineScope.launch { carouselState.animateScrollToItem(prev) }
-                    },
-                    enabled = activeIndex > 0
+                    .height(if (isTv) 190.dp else adaptiveDp(224f))
+            ) { itemIndex ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .maskClip(MaterialTheme.shapes.extraLarge)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = strings.back
-                    )
-                }
-                FilledTonalIconButton(
-                    onClick = {
-                        val next = (activeIndex + 1).coerceAtMost(features.lastIndex)
-                        coroutineScope.launch { carouselState.animateScrollToItem(next) }
-                    },
-                    enabled = activeIndex < features.lastIndex
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = strings.next
-                    )
+                    WelcomeCarouselPreview(feature = features[itemIndex])
                 }
             }
-        }
+
+            if (isTv) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FilledTonalIconButton(
+                        onClick = {
+                            val prev = (activeIndex - 1).coerceAtLeast(0)
+                            coroutineScope.launch { carouselState.animateScrollToItem(prev) }
+                        },
+                        enabled = activeIndex > 0
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = strings.back
+                        )
+                    }
+                    FilledTonalIconButton(
+                        onClick = {
+                            val next = (activeIndex + 1).coerceAtMost(features.lastIndex)
+                            coroutineScope.launch { carouselState.animateScrollToItem(next) }
+                        },
+                        enabled = activeIndex < features.lastIndex
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = strings.next
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -376,7 +381,8 @@ internal fun WelcomeCustomizeStep(
         Spacer(modifier = Modifier.height(adaptiveDp(10f)))
         ExpressiveConnectedButtonGroup(
             itemsCount = themeOptions.size,
-            selectedIndex = themeOptions.indexOfFirst { it.first == selectedTheme }.coerceAtLeast(0),
+            selectedIndex = themeOptions.indexOfFirst { it.first == selectedTheme }
+                .coerceAtLeast(0),
             height = if (isTv) 50.dp else adaptiveDp(50f),
             colors = toggleColors,
             onSelect = { index ->
@@ -397,6 +403,7 @@ internal fun WelcomeCustomizeStep(
                         )
                         Spacer(modifier = Modifier.width(adaptiveDp(6f)))
                     }
+
                     "light" -> {
                         Icon(
                             imageVector = Icons.Rounded.LightMode,
@@ -423,7 +430,8 @@ internal fun WelcomeCustomizeStep(
         Spacer(modifier = Modifier.height(adaptiveDp(10f)))
         ExpressiveConnectedButtonGroup(
             itemsCount = calendarOptions.size,
-            selectedIndex = calendarOptions.indexOfFirst { it.first == selectedCalendar }.coerceAtLeast(0),
+            selectedIndex = calendarOptions.indexOfFirst { it.first == selectedCalendar }
+                .coerceAtLeast(0),
             height = if (isTv) 50.dp else adaptiveDp(50f),
             colors = toggleColors,
             onSelect = { index ->

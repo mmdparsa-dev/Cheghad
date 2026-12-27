@@ -119,12 +119,17 @@ private fun PricesExpressivePreview(
                 }
                 close()
             }
-            drawPath(triPath, color = accentColor, style = Stroke(width = triRadius * 0.42f, cap = StrokeCap.Round))
+            drawPath(
+                triPath,
+                color = accentColor,
+                style = Stroke(width = triRadius * 0.42f, cap = StrokeCap.Round)
+            )
             drawPath(triPath, color = accentColor)
 
             // Scalloped burst on bottom-left
             val burstCenter = Offset(cx - triRadius * 0.95f, cy + triRadius * 0.85f)
-            val burstPath = buildBurstPath(burstCenter, triRadius * 0.82f, triRadius * 0.62f, lobes = 10)
+            val burstPath =
+                buildBurstPath(burstCenter, triRadius * 0.82f, triRadius * 0.62f, lobes = 10)
             drawPath(burstPath, color = accentColor)
 
             // Rounded square on bottom-right
@@ -143,7 +148,10 @@ private fun PricesExpressivePreview(
             tonalElevation = 2.dp
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = adaptiveDp(14f), vertical = adaptiveDp(9f)),
+                modifier = Modifier.padding(
+                    horizontal = adaptiveDp(14f),
+                    vertical = adaptiveDp(9f)
+                ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(adaptiveDp(8f))
             ) {
@@ -200,7 +208,8 @@ private fun ChartsExpressivePreview(
             val x = step * (idx + 1)
             val bodyBottomFrac = (bodyTopFrac + 0.15f).coerceAtMost(lowFrac)
             val isUp = idx != 2
-            val color = if (isUp) foregroundColor.copy(alpha = 0.78f) else accentColor.copy(alpha = 0.9f)
+            val color =
+                if (isUp) foregroundColor.copy(alpha = 0.78f) else accentColor.copy(alpha = 0.9f)
             drawLine(
                 color = color,
                 start = Offset(x, h * highFrac),

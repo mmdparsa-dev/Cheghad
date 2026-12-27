@@ -201,12 +201,16 @@ fun WelcomeScreen(
                 ) {
                     val primaryColor = MaterialTheme.colorScheme.primary
                     val progressTrackHeight = adaptiveDp(4f)
-                    val progressGapSize = if (currentStep == TOTAL_STEPS - 1) 0.dp else adaptiveDp(4f)
+                    val progressGapSize =
+                        if (currentStep == TOTAL_STEPS - 1) 0.dp else adaptiveDp(4f)
                     LinearProgressIndicator(
                         progress = { animatedProgress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = adaptiveDp(8f), bottom = if (isTv) 12.dp else adaptiveDp(20f))
+                            .padding(
+                                top = adaptiveDp(8f),
+                                bottom = if (isTv) 12.dp else adaptiveDp(20f)
+                            )
                             .height(progressTrackHeight),
                         color = primaryColor,
                         trackColor = MaterialTheme.colorScheme.primaryContainer,
@@ -232,9 +236,9 @@ fun WelcomeScreen(
                         transitionSpec = {
                             val dir = if (targetState > initialState) 1 else -1
                             (slideInHorizontally(motionScheme.defaultSpatialSpec()) { it / 4 * dir } +
-                                fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-                                (slideOutHorizontally(motionScheme.fastSpatialSpec()) { -it / 4 * dir } +
-                                    fadeOut(motionScheme.fastEffectsSpec()))
+                                    fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                                    (slideOutHorizontally(motionScheme.fastSpatialSpec()) { -it / 4 * dir } +
+                                            fadeOut(motionScheme.fastEffectsSpec()))
                         },
                         label = "welcomeStepTransition"
                     ) { step ->
@@ -247,6 +251,7 @@ fun WelcomeScreen(
                                     selectedCalendar = if (lang == "fa") "jalali" else "gregorian"
                                 }
                             )
+
                             1 -> WelcomeFeaturesStep(strings = strings)
                             2 -> WelcomeCustomizeStep(
                                 strings = strings,
@@ -260,6 +265,7 @@ fun WelcomeScreen(
                                 onCalendarSelected = { selectedCalendar = it },
                                 onNewsEnabledSelected = { newsEnabled = it }
                             )
+
                             else -> WelcomeReadyStep(strings = strings)
                         }
                     }

@@ -167,7 +167,7 @@ fun LiveNotificationSettingsCard(
                             allCurrencies.indexOfFirst { (val id, val symbol) ->
                                 symbol.equals(selectedCurrencySymbol, ignoreCase = true) ||
                                         id.equals(selectedCurrencySymbol, ignoreCase = true)
-                        }.coerceAtLeast(0)
+                            }.coerceAtLeast(0)
 
                         ExpressiveConnectedButtonGroup(
                             itemsCount = allCurrencies.size,

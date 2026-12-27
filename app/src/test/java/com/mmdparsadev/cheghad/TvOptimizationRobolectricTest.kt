@@ -42,8 +42,8 @@ import com.mmdparsadev.cheghad.ui.components.isTvDevice
 import com.mmdparsadev.cheghad.ui.home.AssetListItem
 import com.mmdparsadev.cheghad.ui.home.BentoGrid
 import com.mmdparsadev.cheghad.ui.settings.AutoRefreshSettingsCard
-import com.mmdparsadev.cheghad.ui.settings.SettingsScreen
 import com.mmdparsadev.cheghad.ui.settings.SegmentedSwitchListItem
+import com.mmdparsadev.cheghad.ui.settings.SettingsScreen
 import com.mmdparsadev.cheghad.ui.settings.TimeRangeReorderSection
 import com.mmdparsadev.cheghad.ui.technical.TechnicalCandlestickChart
 import com.mmdparsadev.cheghad.ui.welcome.WelcomeScreen

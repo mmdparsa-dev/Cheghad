@@ -553,57 +553,61 @@ fun BentoGrid(
                         rowsConfig.drop(1)
                             .forEach { (val id, val isMerged, val style, val isColored) ->
                                 val subSlots = slotIndices.getOrNull(id - 1) ?: emptyList()
-                            AnimatedContent(
-                                targetState = isMerged,
-                                transitionSpec = {
-                                    (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
-                                        animationSpec = motionScheme.defaultSpatialSpec(),
-                                        initialScale = 0.95f
-                                    ))
-                                        .togetherWith(
-                                            fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(
-                                                animationSpec = motionScheme.defaultSpatialSpec(),
-                                                targetScale = 0.95f
+                                AnimatedContent(
+                                    targetState = isMerged,
+                                    transitionSpec = {
+                                        (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
+                                            animationSpec = motionScheme.defaultSpatialSpec(),
+                                            initialScale = 0.95f
+                                        ))
+                                            .togetherWith(
+                                                fadeOut(motionScheme.defaultEffectsSpec()) + scaleOut(
+                                                    animationSpec = motionScheme.defaultSpatialSpec(),
+                                                    targetScale = 0.95f
+                                                )
                                             )
+                                    },
+                                    label = "TvSubRowMergeTransition_$id",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                ) { subMerged ->
+                                    if (subMerged) {
+                                        BentoSlotCard(
+                                            slotIdx = subSlots.getOrNull(0) ?: 0,
+                                            rowStyle = style,
+                                            isMerged = true,
+                                            isColored = isColored,
+                                            containerModifier = Modifier.fillMaxSize(),
+                                            cardModifier = Modifier.fillMaxSize()
                                         )
-                                },
-                                label = "TvSubRowMergeTransition_$id",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                            ) { subMerged ->
-                                if (subMerged) {
-                                    BentoSlotCard(
-                                        slotIdx = subSlots.getOrNull(0) ?: 0,
-                                        rowStyle = style,
-                                        isMerged = true,
-                                        isColored = isColored,
-                                        containerModifier = Modifier.fillMaxSize(),
-                                        cardModifier = Modifier.fillMaxSize()
-                                    )
-                                } else {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .height(IntrinsicSize.Max),
-                                        horizontalArrangement = Arrangement.spacedBy(adaptiveDp(12f))
-                                    ) {
-                                        subSlots.forEach { slotIdx ->
-                                            BentoSlotCard(
-                                                slotIdx = slotIdx,
-                                                rowStyle = style,
-                                                isMerged = false,
-                                                isColored = isColored,
-                                                containerModifier = Modifier
-                                                    .weight(1f)
-                                                    .fillMaxHeight(),
-                                                cardModifier = Modifier.fillMaxSize()
+                                    } else {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .height(IntrinsicSize.Max),
+                                            horizontalArrangement = Arrangement.spacedBy(
+                                                adaptiveDp(
+                                                    12f
+                                                )
                                             )
+                                        ) {
+                                            subSlots.forEach { slotIdx ->
+                                                BentoSlotCard(
+                                                    slotIdx = slotIdx,
+                                                    rowStyle = style,
+                                                    isMerged = false,
+                                                    isColored = isColored,
+                                                    containerModifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxHeight(),
+                                                    cardModifier = Modifier.fillMaxSize()
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
                     }
                 }
             } else {
