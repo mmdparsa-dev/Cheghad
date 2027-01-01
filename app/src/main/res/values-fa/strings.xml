@@ -354,4 +354,23 @@
     <string name="welcome_back">قبلی</string>
     <string name="welcome_skip">رد شدن</string>
     <string name="welcome_finish">شروع</string>
+    <string name="settings_proxy_title">شبکه و پروکسی</string>
+    <string name="settings_proxy_enable">فعال‌سازی پروکسی</string>
+    <string name="settings_proxy_enable_desc">مسیریابی درخواست‌های چقد از طریق پروکسی SOCKS5 یا HTTP</string>
+    <string name="settings_proxy_type">نوع پروکسی</string>
+    <string name="settings_proxy_socks5">SOCKS5</string>
+    <string name="settings_proxy_http">HTTP</string>
+    <string name="settings_proxy_socks5_dns_note">رزولوشن DNS از سمت پروکسی انجام می‌شود تا از نشت DNS جلوگیری شود (مثلاً Tor/Orbot روی 127.0.0.1:9050)</string>
+    <string name="settings_proxy_host">آدرس (Host)</string>
+    <string name="settings_proxy_port">پورت (Port)</string>
+    <string name="settings_proxy_auth_toggle">احراز هویت (اختیاری)</string>
+    <string name="settings_proxy_username">نام کاربری</string>
+    <string name="settings_proxy_password">رمز عبور</string>
+    <string name="settings_proxy_save">ذخیره</string>
+    <string name="settings_proxy_test">تست اتصال</string>
+    <string name="settings_proxy_testing">در حال تست…</string>
+    <string name="settings_proxy_saved">تنظیمات پروکسی ذخیره شد</string>
+    <string name="settings_proxy_invalid">آدرس و پورت معتبر (۱ تا ۶۵۵۳۵) وارد کنید</string>
+    <string name="settings_proxy_test_success">متصل شد (%1$s میلی‌ثانیه)</string>
+    <string name="settings_proxy_test_failed">خطا در اتصال: %1$s</string>
 </resources>

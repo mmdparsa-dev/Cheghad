@@ -4,6 +4,8 @@ import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.mmdparsadev.cheghad.data.api.NetworkProxyManager
+import com.mmdparsadev.cheghad.data.api.ProxyConfig
 import com.mmdparsadev.cheghad.data.repository.SettingsRepository
 import com.mmdparsadev.cheghad.data.repository.UserSettings
 import com.mmdparsadev.cheghad.notifications.LivePriceNotificationManager
@@ -184,6 +186,14 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
                 updated,
                 replaceExisting = true
             )
+        }
+    }
+
+    fun setProxyConfig(config: ProxyConfig) {
+        // Apply synchronously so the very next request uses the new route without waiting for DataStore I/O.
+        NetworkProxyManager.updateConfig(config, repository.context)
+        viewModelScope.launch {
+            repository.updateProxyConfig(config)
         }
     }
 

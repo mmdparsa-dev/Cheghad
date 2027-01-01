@@ -36,6 +36,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mmdparsadev.cheghad.data.api.ApiClient
+import com.mmdparsadev.cheghad.data.api.NetworkProxyManager
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.AlarmEntity
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
@@ -116,6 +117,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Load persisted proxy settings before ViewModels kick off initial network requests.
+        NetworkProxyManager.ensureInitialized(applicationContext)
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -131,6 +134,10 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val userSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
             if (!userSettings.isLoaded) return@setContent
+
+            LaunchedEffect(userSettings.proxyConfig) {
+                NetworkProxyManager.updateConfig(userSettings.proxyConfig, applicationContext)
+            }
 
             LaunchedEffect(true) {
                 BackgroundSyncScheduler.syncSchedule(
@@ -579,6 +586,9 @@ class MainActivity : AppCompatActivity() {
                                 },
                                 onAutoRefreshBackgroundMinutesChanged = {
                                     settingsViewModel.setAutoRefreshBackgroundMinutes(it)
+                                },
+                                onProxyConfigChanged = {
+                                    settingsViewModel.setProxyConfig(it)
                                 },
                                 selectedTechnicalAsset = selectedTechnicalAsset,
                                 selectedTechnicalSymbol = selectedTechnicalSymbol,

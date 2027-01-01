@@ -45,12 +45,10 @@ object ApiClient {
         isLenient = true
     }
 
-    private val ScraperOkHttpClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(12, TimeUnit.SECONDS)
-            .build()
-    }
+    private val scraperClient = ProxyAwareOkHttpClient(
+        connectTimeoutSeconds = 12,
+        readTimeoutSeconds = 12
+    )
 
     private val fetchExecutor = Executors.newFixedThreadPool(2) { runnable ->
         Thread(runnable, "tgju-fetch").apply { isDaemon = true }
@@ -445,7 +443,7 @@ object ApiClient {
                 .header("Accept", "application/json, text/plain, */*")
                 .build()
 
-            ScraperOkHttpClient.newCall(request).execute().use { response ->
+            scraperClient.get().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
                 val body = response.body.string()
                 if (body.isEmpty()) return null
@@ -476,7 +474,7 @@ object ApiClient {
                 .header("Accept", "application/json, text/plain, */*")
                 .build()
 
-            ScraperOkHttpClient.newCall(request).execute().use { response ->
+            scraperClient.get().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
                 val body = response.body.string()
                 if (body.isEmpty()) return null

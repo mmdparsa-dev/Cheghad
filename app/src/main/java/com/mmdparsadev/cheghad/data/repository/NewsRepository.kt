@@ -10,7 +10,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
+import com.mmdparsadev.cheghad.data.api.ProxyAwareOkHttpClient
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParser
 import java.io.StringReader
@@ -18,15 +18,14 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.TimeUnit
 
 class NewsRepository {
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(8, TimeUnit.SECONDS)
-        .readTimeout(8, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .build()
+    private val proxyClient = ProxyAwareOkHttpClient(
+        connectTimeoutSeconds = 8,
+        readTimeoutSeconds = 8,
+        followRedirects = true
+    )
 
     companion object {
         val AGENCIES = listOf(
@@ -215,7 +214,7 @@ class NewsRepository {
                             .header("Accept", "application/rss+xml, application/xml, text/xml, */*")
                             .build()
 
-                        client.newCall(request).execute().use { response ->
+                        proxyClient.get().newCall(request).execute().use { response ->
                             if (!response.isSuccessful) return@async emptyList()
                             val xmlData = response.body.string()
                             if (xmlData.isNotEmpty()) parseRssFeed(xmlData, agency) else emptyList()

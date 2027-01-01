@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.mmdparsadev.cheghad.data.api.ApiClient
+import com.mmdparsadev.cheghad.data.api.NetworkProxyManager
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.repository.CurrencyRepository
 import com.mmdparsadev.cheghad.data.repository.NetworkResult
@@ -19,6 +20,7 @@ class LiveCurrencyNotificationWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
+        NetworkProxyManager.ensureInitialized(applicationContext)
         return try {
             val settings = SettingsRepository(applicationContext).settingsFlow.first()
             if (!settings.liveNotificationEnabled) {

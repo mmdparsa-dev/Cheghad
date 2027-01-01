@@ -354,4 +354,23 @@
     <string name="welcome_back">Back</string>
     <string name="welcome_skip">Skip</string>
     <string name="welcome_finish">Finish</string>
+    <string name="settings_proxy_title">Network &amp; Proxy</string>
+    <string name="settings_proxy_enable">Enable Proxy</string>
+    <string name="settings_proxy_enable_desc">Route Cheghad requests through a custom SOCKS5 or HTTP proxy</string>
+    <string name="settings_proxy_type">Proxy protocol</string>
+    <string name="settings_proxy_socks5">SOCKS5</string>
+    <string name="settings_proxy_http">HTTP</string>
+    <string name="settings_proxy_socks5_dns_note">Remote DNS resolution is enabled to prevent DNS leaks (e.g. Tor/Orbot 127.0.0.1:9050)</string>
+    <string name="settings_proxy_host">Host</string>
+    <string name="settings_proxy_port">Port</string>
+    <string name="settings_proxy_auth_toggle">Authentication (optional)</string>
+    <string name="settings_proxy_username">Username</string>
+    <string name="settings_proxy_password">Password</string>
+    <string name="settings_proxy_save">Save</string>
+    <string name="settings_proxy_test">Test Connection</string>
+    <string name="settings_proxy_testing">Testing…</string>
+    <string name="settings_proxy_saved">Proxy settings saved</string>
+    <string name="settings_proxy_invalid">Enter a valid host and port (1–65535)</string>
+    <string name="settings_proxy_test_success">Connected (%1$s ms)</string>
+    <string name="settings_proxy_test_failed">Connection failed: %1$s</string>
 </resources>

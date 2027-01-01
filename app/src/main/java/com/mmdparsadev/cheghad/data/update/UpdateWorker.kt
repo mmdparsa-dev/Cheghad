@@ -20,6 +20,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.mmdparsadev.cheghad.BuildConfig
+import com.mmdparsadev.cheghad.data.api.NetworkProxyManager
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.repository.dataStore
@@ -36,6 +37,7 @@ class UpdateWorker(
 
     override suspend fun doWork(): Result {
         if (!BuildConfig.ENABLE_SELF_UPDATE) return Result.success()
+        NetworkProxyManager.ensureInitialized(appContext)
         return try {
             val downloadBeta = appContext.dataStore.data.map {
                 it[booleanPreferencesKey("download_beta_versions")] ?: false

@@ -16,6 +16,7 @@ import androidx.work.WorkerParameters
 import com.mmdparsadev.cheghad.MainActivity
 import com.mmdparsadev.cheghad.R
 import com.mmdparsadev.cheghad.data.api.ApiClient
+import com.mmdparsadev.cheghad.data.api.NetworkProxyManager
 import com.mmdparsadev.cheghad.data.database.AppDatabase
 import com.mmdparsadev.cheghad.data.models.AlarmEntity
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
@@ -34,6 +35,7 @@ class CurrencySyncWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
+        NetworkProxyManager.ensureInitialized(applicationContext)
         return try {
             val database = AppDatabase.getDatabase(applicationContext)
             val repository = CurrencyRepository(

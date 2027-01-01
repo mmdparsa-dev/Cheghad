@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.mmdparsadev.cheghad.R
+import com.mmdparsadev.cheghad.data.api.ProxyConfig
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.TimeRange
 import com.mmdparsadev.cheghad.ui.ExpressiveConnectedButtonGroup
@@ -116,6 +117,8 @@ fun SettingsScreen(
     onAutoRefreshForegroundSecondsChanged: (Int) -> Unit = {},
     autoRefreshBackgroundMinutes: Int = 15,
     onAutoRefreshBackgroundMinutesChanged: (Int) -> Unit = {},
+    proxyConfig: ProxyConfig = ProxyConfig(),
+    onProxyConfigChanged: (ProxyConfig) -> Unit = {},
     allCurrencies: List<CurrencyItem> = emptyList()
 ) {
     val isTv = isTvDevice()
@@ -420,6 +423,14 @@ fun SettingsScreen(
                 onForegroundIntervalChanged = onAutoRefreshForegroundSecondsChanged,
                 backgroundIntervalMinutes = autoRefreshBackgroundMinutes,
                 onBackgroundIntervalChanged = onAutoRefreshBackgroundMinutesChanged,
+                digitType = digitType
+            )
+
+            Spacer(modifier = Modifier.height(adaptiveDp(16f)))
+
+            ProxySettingsCard(
+                config = proxyConfig,
+                onConfigChanged = onProxyConfigChanged,
                 digitType = digitType
             )
 

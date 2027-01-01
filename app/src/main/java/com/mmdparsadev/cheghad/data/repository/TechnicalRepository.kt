@@ -14,10 +14,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
+import com.mmdparsadev.cheghad.data.api.ProxyAwareOkHttpClient
 import okhttp3.Request
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -29,10 +28,10 @@ class TechnicalRepository {
         isLenient = true
     }
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(10, TimeUnit.SECONDS)
-        .build()
+    private val proxyClient = ProxyAwareOkHttpClient(
+        connectTimeoutSeconds = 10,
+        readTimeoutSeconds = 10
+    )
 
     private val candleCache = ConcurrentHashMap<String, Pair<Long, List<CandleData>>>()
 
@@ -89,7 +88,7 @@ class TechnicalRepository {
                     .header("Accept", "application/json, text/plain, */*")
                     .build()
 
-                client.newCall(request).execute().use { response ->
+                proxyClient.get().newCall(request).execute().use { response ->
                     if (response.isSuccessful) {
                         val responseBody = response.body.string()
                         if (responseBody.isNotEmpty()) {

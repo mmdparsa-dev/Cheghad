@@ -9,6 +9,9 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.mmdparsadev.cheghad.data.api.NetworkProxyManager
+import com.mmdparsadev.cheghad.data.api.ProxyConfig
+import com.mmdparsadev.cheghad.data.api.ProxyProtocol
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -40,6 +43,12 @@ class SettingsRepository(val context: Context) {
             intPreferencesKey("auto_refresh_foreground_seconds")
         val AUTO_REFRESH_BACKGROUND_MINUTES =
             intPreferencesKey("auto_refresh_background_minutes")
+        val PROXY_ENABLED = booleanPreferencesKey("proxy_enabled")
+        val PROXY_TYPE = stringPreferencesKey("proxy_type")
+        val PROXY_HOST = stringPreferencesKey("proxy_host")
+        val PROXY_PORT = intPreferencesKey("proxy_port")
+        val PROXY_USERNAME = stringPreferencesKey("proxy_username")
+        val PROXY_PASSWORD = stringPreferencesKey("proxy_password")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data
@@ -79,6 +88,15 @@ class SettingsRepository(val context: Context) {
             val autoRefreshBackgroundMinutes =
                 (preferences[PreferencesKeys.AUTO_REFRESH_BACKGROUND_MINUTES] ?: 15)
                     .coerceAtLeast(15)
+            val proxyConfig = ProxyConfig(
+                enabled = preferences[PreferencesKeys.PROXY_ENABLED] ?: false,
+                type = ProxyProtocol.fromId(preferences[PreferencesKeys.PROXY_TYPE]),
+                host = preferences[PreferencesKeys.PROXY_HOST] ?: ProxyConfig.DEFAULT_HOST,
+                port = (preferences[PreferencesKeys.PROXY_PORT] ?: ProxyConfig.DEFAULT_PORT)
+                    .coerceIn(1, 65535),
+                username = preferences[PreferencesKeys.PROXY_USERNAME] ?: "",
+                password = preferences[PreferencesKeys.PROXY_PASSWORD] ?: ""
+            )
 
             UserSettings(
                 themeMode = themeMode,
@@ -99,6 +117,7 @@ class SettingsRepository(val context: Context) {
                 autoRefreshEnabled = autoRefreshEnabled,
                 autoRefreshForegroundSeconds = autoRefreshForegroundSeconds,
                 autoRefreshBackgroundMinutes = autoRefreshBackgroundMinutes,
+                proxyConfig = proxyConfig,
                 isLoaded = true,
             )
         }
@@ -210,6 +229,22 @@ class SettingsRepository(val context: Context) {
             preferences[PreferencesKeys.AUTO_REFRESH_BACKGROUND_MINUTES] = minutes.coerceAtLeast(15)
         }
     }
+
+    suspend fun updateProxyConfig(config: ProxyConfig) {
+        val sanitized = config.copy(
+            host = config.trimmedHost,
+            port = config.port.coerceIn(1, 65535)
+        )
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PROXY_ENABLED] = sanitized.enabled
+            preferences[PreferencesKeys.PROXY_TYPE] = sanitized.type.id
+            preferences[PreferencesKeys.PROXY_HOST] = sanitized.host
+            preferences[PreferencesKeys.PROXY_PORT] = sanitized.port
+            preferences[PreferencesKeys.PROXY_USERNAME] = sanitized.username
+            preferences[PreferencesKeys.PROXY_PASSWORD] = sanitized.password
+        }
+        NetworkProxyManager.updateConfig(sanitized, context)
+    }
 }
 
 data class UserSettings(
@@ -231,5 +266,6 @@ data class UserSettings(
     val autoRefreshEnabled: Boolean = true,
     val autoRefreshForegroundSeconds: Int = 180,
     val autoRefreshBackgroundMinutes: Int = 15,
+    val proxyConfig: ProxyConfig = ProxyConfig(),
     val isLoaded: Boolean = false
 )

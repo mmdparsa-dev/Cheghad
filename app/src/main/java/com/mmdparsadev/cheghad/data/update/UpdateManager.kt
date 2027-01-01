@@ -20,12 +20,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.OkHttpClient
+import com.mmdparsadev.cheghad.data.api.ProxyAwareOkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
 
 @Serializable
 data class GitHubRelease(
@@ -71,10 +70,10 @@ object UpdateManager {
     fun decodeRelease(jsonString: String): GitHubRelease? =
         runCatching { json.decodeFromString<GitHubRelease>(jsonString) }.getOrNull()
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .build()
+    private val proxyClient = ProxyAwareOkHttpClient(
+        connectTimeoutSeconds = 15,
+        readTimeoutSeconds = 15
+    )
 
     suspend fun checkForUpdate(
         currentVersionName: String,
@@ -90,7 +89,7 @@ object UpdateManager {
                 .header("Accept", "application/vnd.github.v3+json")
                 .build()
 
-            val releases = client.newCall(request).execute().use { response ->
+            val releases = proxyClient.get().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@runCatching null
                 val responseBody = response.body.string()
                 if (responseBody.isEmpty()) return@runCatching null
@@ -177,7 +176,7 @@ object UpdateManager {
                 .header("User-Agent", "Cheghad-App")
                 .build()
 
-            client.newCall(request).execute().use { response ->
+            proxyClient.get().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
                 val body = response.body
                 val contentLength = body.contentLength()

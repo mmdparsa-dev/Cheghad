@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.mmdparsadev.cheghad.data.api.ProxyConfig
 import com.mmdparsadev.cheghad.data.models.AlarmEntity
 import com.mmdparsadev.cheghad.data.models.CurrencyItem
 import com.mmdparsadev.cheghad.data.models.CurrencyType
@@ -356,6 +357,7 @@ internal fun CheghadAppContent(
     onAutoRefreshEnabledChanged: (Boolean) -> Unit = {},
     onAutoRefreshForegroundSecondsChanged: (Int) -> Unit = {},
     onAutoRefreshBackgroundMinutesChanged: (Int) -> Unit = {},
+    onProxyConfigChanged: (ProxyConfig) -> Unit = {},
     selectedTechnicalAsset: CurrencyItem?,
     selectedTechnicalSymbol: String?,
     onBackFromTechnical: () -> Unit,
@@ -496,6 +498,8 @@ internal fun CheghadAppContent(
                 onAutoRefreshForegroundSecondsChanged = onAutoRefreshForegroundSecondsChanged,
                 autoRefreshBackgroundMinutes = userSettings.autoRefreshBackgroundMinutes,
                 onAutoRefreshBackgroundMinutesChanged = onAutoRefreshBackgroundMinutesChanged,
+                proxyConfig = userSettings.proxyConfig,
+                onProxyConfigChanged = onProxyConfigChanged,
                 allCurrencies = uiState.items
             )
 
